@@ -201,4 +201,104 @@ class Kv_ops extends AdminController
         $data['stages'] = kv_production_stages();
         $this->load->view('kv_suite/spk_scan', $data);
     }
+
+    // =========================================================================
+    // 6. CUSTOM PLAQUE PRICE CALCULATOR
+    // =========================================================================
+
+    public function calculator()
+    {
+        $this->require_access('kv_catalog', 'view');
+        $data['title'] = 'Kalkulator Harga Custom Plakat';
+        $this->load->view('kv_suite/calculator', $data);
+    }
+
+    // =========================================================================
+    // 7. PAYMENT PROOFS VERIFICATION
+    // =========================================================================
+
+    public function payment_proofs()
+    {
+        $this->require_access('payments', 'view');
+        $status = trim((string) ($this->input->get('status') ?? ''));
+        $data['title']  = 'Verifikasi Bukti Transfer Klien';
+        $data['status'] = $status;
+        $data['proofs'] = $this->kv_ops_model->get_payment_proofs($status);
+        $this->load->view('kv_suite/payment_proofs', $data);
+    }
+
+    public function approve_proof($id)
+    {
+        $this->require_access('payments', 'create');
+        $payId = $this->kv_ops_model->approve_payment_proof((int) $id, get_staff_user_id());
+        set_alert($payId ? 'success' : 'warning', $payId
+            ? 'Bukti transfer disetujui! Pembayaran otomatis tercatat di Invoice dan Kwitansi A4 siap diunduh.'
+            : 'Gagal memverifikasi bukti transfer atau sudah diproses.');
+        redirect(admin_url('kv_suite/kv_ops/payment_proofs'));
+    }
+
+    public function reject_proof($id)
+    {
+        $this->require_access('payments', 'edit');
+        $this->kv_ops_model->reject_payment_proof((int) $id, get_staff_user_id());
+        set_alert('info', 'Bukti transfer ditandai ditolak.');
+        redirect(admin_url('kv_suite/kv_ops/payment_proofs'));
+    }
+
+    // =========================================================================
+    // 8. QC, RETURNS & COMPLAINTS LOG
+    // =========================================================================
+
+    public function qc_returns()
+    {
+        $this->require_access('kv_production', 'view');
+        $status = trim((string) ($this->input->get('status') ?? ''));
+        $data['title']   = 'Catatan QC, Retur & Komplain';
+        $data['status']  = $status;
+        $data['returns'] = $this->kv_ops_model->get_qc_returns($status);
+        $this->load->view('kv_suite/qc_returns', $data);
+    }
+
+    public function save_qc_return()
+    {
+        $this->require_access('kv_production', 'create');
+        if ($this->input->post()) {
+            $id = $this->kv_ops_model->save_qc_return($this->input->post(), get_staff_user_id());
+            set_alert($id ? 'success' : 'warning', $id ? 'Catatan QC / Retur berhasil disimpan.' : 'Nama klien dan kronologi wajib diisi.');
+        }
+        redirect(admin_url('kv_suite/kv_ops/qc_returns'));
+    }
+
+    public function update_qc_status($id, $status)
+    {
+        $this->require_access('kv_production', 'edit');
+        $this->kv_ops_model->update_qc_status((int) $id, (string) $status);
+        set_alert('success', 'Status QC / Retur berhasil diperbarui.');
+        redirect(admin_url('kv_suite/kv_ops/qc_returns'));
+    }
+
+    public function delete_qc_return($id)
+    {
+        $this->require_access('kv_production', 'delete');
+        $this->kv_ops_model->delete_qc_return((int) $id);
+        set_alert('success', 'Data QC / Retur dihapus.');
+        redirect(admin_url('kv_suite/kv_ops/qc_returns'));
+    }
+
+    // =========================================================================
+    // 9. WIN-BACK CAMPAIGN (PELANGGAN LAMA)
+    // =========================================================================
+
+    public function winback()
+    {
+        $this->require_access('kv_whatsapp', 'view');
+        $days = (int) ($this->input->get('days') ?: 90);
+        if (!in_array($days, [60, 90, 180, 365], true)) {
+            $days = 90;
+        }
+        $data['title']   = 'Follow-Up Pelanggan Lama (Win-Back)';
+        $data['days']    = $days;
+        $data['clients'] = $this->kv_ops_model->get_winback_clients($days);
+        $this->load->view('kv_suite/winback', $data);
+    }
 }

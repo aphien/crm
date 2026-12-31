@@ -337,6 +337,78 @@ class Authentication extends ClientsController
         ]);
     }
 
+    /**
+     * Public/Client endpoint to upload transfer proof (DP / Pelunasan) for Admin verification.
+     */
+    public function upload_payment_proof()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (!$this->input->post()) {
+            echo json_encode(['success' => false, 'message' => 'Metode tidak valid.']);
+            return;
+        }
+        $invId  = (int) $this->input->post('invoice_id');
+        $invNo  = trim((string) $this->input->post('invoice_number'));
+        $sender = trim((string) $this->input->post('sender_name'));
+        $bank   = trim((string) $this->input->post('bank_name'));
+        $amount = (float) preg_replace('/[^0-9.]/', '', (string) $this->input->post('amount'));
+        $notes  = trim((string) $this->input->post('notes'));
+
+        if ($invId <= 0 || $sender === '' || $amount <= 0) {
+            echo json_encode(['success' => false, 'message' => 'Nama pengirim dan nominal transfer wajib diisi.']);
+            return;
+        }
+
+        $inv = $this->db->select('id, clientid')->where('id', $invId)->get(db_prefix() . 'invoices')->row_array();
+        if (!$inv) {
+            echo json_encode(['success' => false, 'message' => 'Invoice tidak ditemukan.']);
+            return;
+        }
+
+        $proofFile = '';
+        if (!empty($_FILES['proof_file']['name']) && is_uploaded_file($_FILES['proof_file']['tmp_name'])) {
+            $ext = strtolower(pathinfo($_FILES['proof_file']['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)) {
+                echo json_encode(['success' => false, 'message' => 'Format bukti harus JPG, PNG, WEBP, atau PDF.']);
+                return;
+            }
+            if ((int) $_FILES['proof_file']['size'] > 5 * 1024 * 1024) {
+                echo json_encode(['success' => false, 'message' => 'Ukuran file maksimal 5 MB.']);
+                return;
+            }
+            $dir = FCPATH . 'uploads/kv_suite/proofs/';
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            if (!is_file($dir . '.htaccess')) {
+                @file_put_contents($dir . '.htaccess', "<FilesMatch \"\\.(php|phtml|php5|phar)$\">\n    Require all denied\n</FilesMatch>\n");
+            }
+            $fname = 'proof_' . $invId . '_' . time() . '_' . mt_rand(100, 999) . '.' . $ext;
+            if (move_uploaded_file($_FILES['proof_file']['tmp_name'], $dir . $fname)) {
+                $proofFile = $fname;
+            }
+        }
+
+        $this->load->model('kv_suite/kv_ops_model');
+        $id = $this->kv_ops_model->create_payment_proof([
+            'invoice_id'     => $invId,
+            'invoice_number' => $invNo ?: format_invoice_number($invId),
+            'client_id'      => (int) $inv['clientid'],
+            'sender_name'    => $sender,
+            'bank_name'      => $bank ?: 'Transfer Bank',
+            'amount'         => $amount,
+            'proof_file'     => $proofFile,
+            'notes'          => $notes,
+        ]);
+
+        echo json_encode([
+            'success' => (bool) $id,
+            'message' => $id
+                ? 'Bukti transfer berhasil dikirim! Admin kami akan segera memverifikasi pembayaran Anda.'
+                : 'Gagal menyimpan konfirmasi pembayaran.',
+        ]);
+    }
+
     private function _build_public_order_progress($inv, $standaloneSpk, array $stagesMap, array $shipStatMap)
     {
         $p = db_prefix();
@@ -553,6 +625,7 @@ class Authentication extends ClientsController
         }
 
         return [
+            'invoice_id'      => $invId,
             'invoice_number'  => $invNumber,
             'spk_number'      => $spkNumber,
             'client_name'     => $clientName,

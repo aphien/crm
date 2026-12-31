@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.0.0
+Version: 6.1.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.0.0');
+define('KV_SUITE_ASSETS_VER', '6.1.0');
 
 $CI = &get_instance();
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
@@ -141,12 +141,27 @@ function kv_suite_init_menu_items()
         ]);
     }
 
+    if (has_permission('payments', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-payment-proofs', [
+            'name'     => 'Bukti Transfer',
+            'href'     => admin_url('kv_suite/kv_ops/payment_proofs'),
+            'position' => 15,
+            'icon'     => 'fa-solid fa-money-bill-transfer',
+        ]);
+    }
+
     if (has_permission('kv_whatsapp', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-whatsapp', [
             'name'     => 'WhatsApp & Tagihan',
             'href'     => admin_url('kv_suite/whatsapp'),
             'position' => 16,
             'icon'     => 'fa-brands fa-whatsapp',
+        ]);
+        $CI->app_menu->add_sidebar_menu_item('kv-winback', [
+            'name'     => 'Follow-Up Win-Back',
+            'href'     => admin_url('kv_suite/kv_ops/winback'),
+            'position' => 17,
+            'icon'     => 'fa-solid fa-bullhorn',
         ]);
     }
 
@@ -183,12 +198,27 @@ function kv_suite_init_menu_items()
         ]);
     }
 
+    if (has_permission('kv_production', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-qc-returns', [
+            'name'     => 'QC & Retur',
+            'href'     => admin_url('kv_suite/kv_ops/qc_returns'),
+            'position' => 25,
+            'icon'     => 'fa-solid fa-shield-halved',
+        ]);
+    }
+
     if (has_permission('kv_catalog', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-catalog', [
             'name'     => 'Katalog & Grosir',
             'href'     => admin_url('kv_suite/catalog'),
             'position' => 26,
             'icon'     => 'fa-solid fa-boxes-stacked',
+        ]);
+        $CI->app_menu->add_sidebar_menu_item('kv-calculator', [
+            'name'     => 'Kalkulator Harga',
+            'href'     => admin_url('kv_suite/kv_ops/calculator'),
+            'position' => 27,
+            'icon'     => 'fa-solid fa-calculator',
         ]);
     }
 

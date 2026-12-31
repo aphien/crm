@@ -123,20 +123,16 @@
                </ul>
             </div>
          </div>
-         <div class="row mtop10">
-            <div class="col-md-3">
-               <?php echo format_invoice_status($invoice->status,'mtop5'); ?>
+         <div class="kv-inv-action-bar mtop15">
+            <div class="kv-inv-action-status">
+               <?php echo format_invoice_status($invoice->status, ''); ?>
                <?php
                   if(is_invoice_overdue($invoice)){
-                       echo '<p class="text-danger mtop15 no-mbot">'._l('invoice_is_overdue', get_total_days_overdue($invoice->duedate)).'</p>';
+                       echo '<span class="kv-inv-overdue-pill"><i class="fa-solid fa-clock" aria-hidden="true"></i> '._l('invoice_is_overdue', get_total_days_overdue($invoice->duedate)).'</span>';
                      }
                ?>
             </div>
-            <div class="col-md-9 _buttons">
-               <div class="visible-xs">
-                  <div class="mtop10"></div>
-               </div>
-               <div class="pull-right">
+            <div class="kv-inv-action-btns _buttons">
                   <?php
                      $_tooltip = _l('invoice_sent_to_email_tooltip');
                      $_tooltip_already_send = '';
@@ -145,10 +141,10 @@
                      }
                      ?>
                   <?php if(has_permission('invoices','','edit')){ ?>
-                  <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>" data-toggle="tooltip" title="<?php echo _l('edit_invoice_tooltip'); ?>" class="btn btn-default btn-with-tooltip" data-placement="bottom"><i class="fa fa-pencil-square-o"></i></a>
+                  <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>" data-toggle="tooltip" title="<?php echo _l('edit_invoice_tooltip'); ?>" class="btn btn-default kv-act-btn" data-placement="bottom"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Edit</span></a>
                   <?php } ?>
                   <div class="btn-group">
-                     <a href="#" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-file-pdf-o"></i><?php if(is_mobile()){echo ' PDF';} ?> <span class="caret"></span></a>
+                     <a href="#" class="btn btn-default dropdown-toggle kv-act-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-file-pdf text-danger" aria-hidden="true"></i> <span>PDF</span> <span class="caret"></span></a>
                      <ul class="dropdown-menu dropdown-menu-right">
                         <li class="hidden-xs"><a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?output_type=I'); ?>"><?php echo _l('view_pdf'); ?></a></li>
                         <li class="hidden-xs"><a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?output_type=I'); ?>" target="_blank"><?php echo _l('view_pdf_in_new_window'); ?></a></li>
@@ -162,12 +158,11 @@
                   </div>
                   <?php if(!empty($invoice->clientid)){ ?>
                   <span<?php if($invoice->status == Invoices_model::STATUS_CANCELLED){ ?> data-toggle="tooltip" data-title="<?php echo _l('invoice_cancelled_email_disabled'); ?>"<?php } ?>>
-                  <a href="#" class="invoice-send-to-client btn-with-tooltip btn btn-default<?php if($invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>" data-toggle="tooltip" title="<?php echo $_tooltip; ?>" data-placement="bottom"><span data-toggle="tooltip" data-title="<?php echo $_tooltip_already_send; ?>"><i class="fa fa-envelope"></i></span></a>
+                  <a href="#" class="invoice-send-to-client btn btn-default kv-act-btn<?php if($invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>" data-toggle="tooltip" title="<?php echo $_tooltip; ?>" data-placement="bottom"><span data-toggle="tooltip" data-title="<?php echo $_tooltip_already_send; ?>"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span></a>
                   </span>
                   <?php } ?>
-                  <!-- Single button -->
                   <div class="btn-group">
-                     <button type="button" class="btn btn-default pull-left dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                     <button type="button" class="btn btn-default dropdown-toggle kv-act-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                      <?php echo _l('more'); ?> <span class="caret"></span>
                      </button>
                      <ul class="dropdown-menu dropdown-menu-right">
@@ -235,10 +230,9 @@
                      </ul>
                   </div>
                   <?php if(has_permission('payments','','create') && abs($invoice->total) > 0){ ?>
-                  <a href="#" onclick="record_payment(<?php echo $invoice->id; ?>); return false;"  class="mleft10 pull-right btn btn-success<?php if($invoice->status == Invoices_model::STATUS_PAID || $invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>">
-                     <i class="fa fa-plus-square"></i> <?php echo _l('payment'); ?></a>
+                  <a href="#" onclick="record_payment(<?php echo $invoice->id; ?>); return false;" class="btn btn-success kv-act-btn kv-act-pay-btn<?php if($invoice->status == Invoices_model::STATUS_PAID || $invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>">
+                     <i class="fa-solid fa-plus" aria-hidden="true"></i> <span><?php echo _l('payment'); ?></span></a>
                   <?php } ?>
-               </div>
             </div>
          </div>
          <div class="clearfix"></div>

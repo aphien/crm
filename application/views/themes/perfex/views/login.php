@@ -266,6 +266,9 @@ $initialTrack = trim((string) ($this->input->get('track') ?? ''));
          if (o.total_formatted && o.total_formatted !== '-') {
             html += '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;"><span>Total Tagihan</span><strong>' + esc(o.total_formatted) + '</strong></div>';
          }
+         if (o.invoice_id && (o.payment_key === 'unpaid' || o.payment_key === 'partial')) {
+            html += '<div style="margin-top:10px;"><button type="button" class="btn btn-success btn-xs kv-open-proof-btn" data-inv-id="' + parseInt(o.invoice_id, 10) + '" data-inv-no="' + esc(o.invoice_number) + '"><i class="fa-solid fa-upload"></i> Upload Bukti Transfer</button></div>';
+         }
          html += '</div>';
 
          html += '<div class="kv-detail-box">';
@@ -385,5 +388,95 @@ $initialTrack = trim((string) ($this->input->get('track') ?? ''));
    if (input.value.trim().length >= 4) {
       runTrack(input.value);
    }
+
+   resultsEl.addEventListener('click', function(e) {
+      var pbtn = e.target.closest('.kv-open-proof-btn');
+      if (!pbtn) return;
+      document.getElementById('kv_pf_inv_id').value = pbtn.getAttribute('data-inv-id') || '';
+      document.getElementById('kv_pf_inv_no').value = pbtn.getAttribute('data-inv-no') || '';
+      document.getElementById('kv_pf_inv_lbl').textContent = pbtn.getAttribute('data-inv-no') || '';
+      document.getElementById('kv_pf_msg').innerHTML = '';
+      if (window.jQuery && jQuery('#kvProofModal').modal) {
+         jQuery('#kvProofModal').modal('show');
+      }
+   });
+
+   var pfForm = document.getElementById('kvProofForm');
+   if (pfForm) {
+      pfForm.addEventListener('submit', function(e) {
+         e.preventDefault();
+         var msgEl = document.getElementById('kv_pf_msg');
+         msgEl.innerHTML = '<div class="alert alert-info">Mengirim bukti transfer...</div>';
+         var fd = new FormData(pfForm);
+         fetch(<?php echo json_encode(site_url('authentication/upload_payment_proof')); ?>, {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin'
+         }).then(function(r){ return r.json(); }).then(function(d){
+            if (d && d.success) {
+               msgEl.innerHTML = '<div class="alert alert-success">' + esc(d.message) + '</div>';
+               pfForm.reset();
+            } else {
+               msgEl.innerHTML = '<div class="alert alert-danger">' + esc((d && d.message) || 'Gagal mengirim bukti.') + '</div>';
+            }
+         }).catch(function(){
+            msgEl.innerHTML = '<div class="alert alert-danger">Koneksi gagal. Silakan coba lagi.</div>';
+         });
+      });
+   }
 })();
 </script>
+
+<!-- Modal Upload Bukti Transfer Klien -->
+<div class="modal fade" id="kvProofModal" tabindex="-1" role="dialog">
+   <div class="modal-dialog" role="document">
+      <form id="kvProofForm" enctype="multipart/form-data">
+         <?php if ($this->security->get_csrf_token_name()): ?>
+            <input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>" />
+         <?php endif; ?>
+         <input type="hidden" name="invoice_id" id="kv_pf_inv_id" value="" />
+         <input type="hidden" name="invoice_number" id="kv_pf_inv_no" value="" />
+         <div class="modal-content">
+            <div class="modal-header">
+               <button type="button" class="close" data-dismiss="modal">&times;</button>
+               <h4 class="modal-title"><i class="fa-solid fa-money-bill-transfer"></i> Konfirmasi Transfer <span id="kv_pf_inv_lbl"></span></h4>
+            </div>
+            <div class="modal-body">
+               <div id="kv_pf_msg"></div>
+               <div class="form-group">
+                  <label>Nama Pengirim / Pemilik Rekening *</label>
+                  <input type="text" name="sender_name" class="form-control" required placeholder="Contoh: Budi Santoso" />
+               </div>
+               <div class="row">
+                  <div class="col-md-6 form-group">
+                     <label>Bank / Metode *</label>
+                     <select name="bank_name" class="form-control">
+                        <option value="Transfer BCA">Transfer BCA</option>
+                        <option value="Transfer BRI">Transfer BRI</option>
+                        <option value="Transfer Mandiri">Transfer Mandiri</option>
+                        <option value="Transfer BNI">Transfer BNI</option>
+                        <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                     </select>
+                  </div>
+                  <div class="col-md-6 form-group">
+                     <label>Nominal Transfer (Rp) *</label>
+                     <input type="number" name="amount" min="1000" class="form-control" required placeholder="Contoh: 500000" />
+                  </div>
+               </div>
+               <div class="form-group">
+                  <label>Foto Bukti Transfer (JPG/PNG/PDF, maks 5MB)</label>
+                  <input type="file" name="proof_file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" />
+               </div>
+               <div class="form-group">
+                  <label>Catatan (Opsional)</label>
+                  <input type="text" name="notes" class="form-control" placeholder="Contoh: DP 50% atau Pelunasan" />
+               </div>
+            </div>
+            <div class="modal-footer">
+               <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+               <button type="submit" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Kirim Bukti Transfer</button>
+            </div>
+         </div>
+      </form>
+   </div>
+</div>

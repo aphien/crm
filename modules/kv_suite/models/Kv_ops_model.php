@@ -82,6 +82,43 @@ class Kv_ops_model extends App_Model
                 ADD COLUMN `design_approval_status` VARCHAR(20) NOT NULL DEFAULT 'pending' AFTER `revision_notes`,
                 ADD COLUMN `design_approved_at` DATETIME NULL AFTER `design_approval_status`;");
         }
+        if (!$this->db->table_exists($p . 'kv_payment_proofs')) {
+            $this->db->query("CREATE TABLE `{$p}kv_payment_proofs` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT,
+                `invoice_id` INT(11) NOT NULL,
+                `invoice_number` VARCHAR(80) NOT NULL,
+                `client_id` INT(11) NULL,
+                `sender_name` VARCHAR(150) NOT NULL,
+                `bank_name` VARCHAR(80) NOT NULL DEFAULT 'Transfer Bank',
+                `amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                `proof_file` VARCHAR(255) NULL,
+                `notes` TEXT NULL,
+                `status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+                `reviewed_by` INT(11) NULL,
+                `reviewed_at` DATETIME NULL,
+                `created_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_kv_pp_inv` (`invoice_id`),
+                KEY `idx_kv_pp_st` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        }
+        if (!$this->db->table_exists($p . 'kv_qc_returns')) {
+            $this->db->query("CREATE TABLE `{$p}kv_qc_returns` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT,
+                `invoice_id` INT(11) NULL,
+                `spk_number` VARCHAR(80) NULL,
+                `client_name` VARCHAR(180) NOT NULL,
+                `issue_type` VARCHAR(80) NOT NULL DEFAULT 'Cacat Cetak',
+                `description` TEXT NOT NULL,
+                `replacement_cost` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                `status` VARCHAR(20) NOT NULL DEFAULT 'open',
+                `created_by` INT(11) NULL,
+                `created_at` DATETIME NOT NULL,
+                `updated_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_kv_qc_st` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        }
     }
 
     // =========================================================================
@@ -561,5 +598,193 @@ class Kv_ops_model extends App_Model
             'status'     => $status,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
+    }
+
+    // =========================================================================
+    // 6. CLIENT PAYMENT PROOFS (UPLOAD BUKTI TRANSFER & VERIFIKASI)
+    // =========================================================================
+
+    public function create_payment_proof(array $data)
+    {
+        $p = db_prefix();
+        $invId = (int) ($data['invoice_id'] ?? 0);
+        $amount = (float) ($data['amount'] ?? 0);
+        $sender = trim((string) ($data['sender_name'] ?? ''));
+        if ($invId <= 0 || $amount <= 0 || $sender === '') {
+            return false;
+        }
+        $this->db->insert($p . 'kv_payment_proofs', [
+            'invoice_id'     => $invId,
+            'invoice_number' => trim((string) ($data['invoice_number'] ?? ('INV-' . $invId))),
+            'client_id'      => !empty($data['client_id']) ? (int) $data['client_id'] : null,
+            'sender_name'    => $sender,
+            'bank_name'      => trim((string) ($data['bank_name'] ?? 'Transfer Bank')) ?: 'Transfer Bank',
+            'amount'         => $amount,
+            'proof_file'     => trim((string) ($data['proof_file'] ?? '')),
+            'notes'          => trim((string) ($data['notes'] ?? '')),
+            'status'         => 'pending',
+            'created_at'     => date('Y-m-d H:i:s'),
+        ]);
+        return (int) $this->db->insert_id();
+    }
+
+    public function get_payment_proofs($status = '')
+    {
+        $p = db_prefix();
+        $this->db->select('pp.*, c.company AS client_name, c.phonenumber AS client_phone', false)
+            ->from($p . 'kv_payment_proofs pp')
+            ->join($p . 'clients c', 'c.userid = pp.client_id', 'left');
+        if ($status !== '') {
+            $this->db->where('pp.status', $status);
+        }
+        return $this->db->order_by("FIELD(pp.status, 'pending', 'approved', 'rejected')", '', false)
+            ->order_by('pp.id', 'DESC')
+            ->limit(100)
+            ->get()->result_array();
+    }
+
+    public function approve_payment_proof($id, $staff_id)
+    {
+        $p = db_prefix();
+        $row = $this->db->where('id', (int) $id)->get($p . 'kv_payment_proofs')->row_array();
+        if (!$row || $row['status'] !== 'pending') {
+            return false;
+        }
+        $this->load->model('payments_model');
+        $modeRow = $this->db->where('active', 1)->order_by('id', 'ASC')->get($p . 'payment_modes')->row();
+        $modeId  = $modeRow ? (int) $modeRow->id : 1;
+
+        $paymentId = $this->payments_model->add([
+            'invoiceid'     => (int) $row['invoice_id'],
+            'amount'        => (float) $row['amount'],
+            'date'          => date('Y-m-d'),
+            'paymentmode'   => $modeId,
+            'paymentmethod' => $row['bank_name'],
+            'transactionid' => 'PROOF-' . (int) $row['id'],
+            'note'          => 'Verifikasi bukti transfer dari ' . $row['sender_name'] . ($row['notes'] ? ' (' . $row['notes'] . ')' : ''),
+            'do_not_send_email_template' => true,
+        ]);
+
+        if ($paymentId) {
+            $this->db->where('id', (int) $id)->update($p . 'kv_payment_proofs', [
+                'status'      => 'approved',
+                'reviewed_by' => (int) $staff_id,
+                'reviewed_at' => date('Y-m-d H:i:s'),
+            ]);
+            return $paymentId;
+        }
+        return false;
+    }
+
+    public function reject_payment_proof($id, $staff_id)
+    {
+        $p = db_prefix();
+        return $this->db->where('id', (int) $id)->update($p . 'kv_payment_proofs', [
+            'status'      => 'rejected',
+            'reviewed_by' => (int) $staff_id,
+            'reviewed_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    // =========================================================================
+    // 7. QC, RETURNS & COMPLAINTS LOG
+    // =========================================================================
+
+    public function get_qc_returns($status = '')
+    {
+        $p = db_prefix();
+        $this->db->from($p . 'kv_qc_returns');
+        if ($status !== '') {
+            $this->db->where('status', $status);
+        }
+        return $this->db->order_by("FIELD(status, 'open', 'replacing', 'resolved')", '', false)
+            ->order_by('id', 'DESC')
+            ->limit(100)
+            ->get()->result_array();
+    }
+
+    public function save_qc_return(array $data, $staff_id = 0)
+    {
+        $p = db_prefix();
+        $client = trim((string) ($data['client_name'] ?? ''));
+        $desc   = trim((string) ($data['description'] ?? ''));
+        if ($client === '' || $desc === '') {
+            return false;
+        }
+        $now = date('Y-m-d H:i:s');
+        $this->db->insert($p . 'kv_qc_returns', [
+            'invoice_id'       => !empty($data['invoice_id']) ? (int) $data['invoice_id'] : null,
+            'spk_number'       => trim((string) ($data['spk_number'] ?? '')),
+            'client_name'      => $client,
+            'issue_type'       => trim((string) ($data['issue_type'] ?? 'Cacat Cetak')) ?: 'Cacat Cetak',
+            'description'      => $desc,
+            'replacement_cost' => (float) ($data['replacement_cost'] ?? 0),
+            'status'           => 'open',
+            'created_by'       => (int) $staff_id,
+            'created_at'       => $now,
+            'updated_at'       => $now,
+        ]);
+        return (int) $this->db->insert_id();
+    }
+
+    public function update_qc_status($id, $status)
+    {
+        $p = db_prefix();
+        if (!in_array($status, ['open', 'replacing', 'resolved'], true)) {
+            return false;
+        }
+        return $this->db->where('id', (int) $id)->update($p . 'kv_qc_returns', [
+            'status'     => $status,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function delete_qc_return($id)
+    {
+        $p = db_prefix();
+        return $this->db->where('id', (int) $id)->delete($p . 'kv_qc_returns');
+    }
+
+    // =========================================================================
+    // 8. WIN-BACK CAMPAIGN (PELANGGAN LAMA / DORMANT CLIENTS)
+    // =========================================================================
+
+    public function get_winback_clients($inactive_days = 90)
+    {
+        $this->db->query("SET sql_mode = ''");
+        $p = db_prefix();
+        $days = max(30, (int) $inactive_days);
+        $cutoff = date('Y-m-d', strtotime('-' . $days . ' days'));
+        $recent30 = date('Y-m-d H:i:s', strtotime('-30 days'));
+
+        $rows = $this->db->query("SELECT c.userid, c.company, c.phonenumber,
+                MAX(i.date) AS last_order_date,
+                COUNT(i.id) AS total_orders,
+                COALESCE(SUM(i.total), 0) AS lifetime_value,
+                DATEDIFF(CURDATE(), MAX(i.date)) AS days_inactive
+            FROM `{$p}clients` c
+            JOIN `{$p}invoices` i ON i.clientid = c.userid AND i.status != 5
+            WHERE c.phonenumber IS NOT NULL AND TRIM(c.phonenumber) != ''
+            GROUP BY c.userid
+            HAVING MAX(i.date) <= ?
+            ORDER BY lifetime_value DESC, last_order_date ASC
+            LIMIT 60", [$cutoff])->result_array();
+
+        $contactedIds = [];
+        if ($this->db->table_exists($p . 'kv_wa_logs')) {
+            $cRows = $this->db->select('DISTINCT client_id', false)
+                ->where('category', 'winback')
+                ->where('created_at >=', $recent30)
+                ->get($p . 'kv_wa_logs')->result_array();
+            foreach ($cRows as $cr) {
+                $contactedIds[(int) $cr['client_id']] = true;
+            }
+        }
+
+        foreach ($rows as &$r) {
+            $r['contacted_recently'] = isset($contactedIds[(int) $r['userid']]);
+        }
+        unset($r);
+        return $rows;
     }
 }
