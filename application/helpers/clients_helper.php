@@ -37,7 +37,8 @@ function is_contact_email_verified($id = null)
  */
 function is_email_verification_enabled()
 {
-    return total_rows(db_prefix() . 'emailtemplates', ['slug' => 'contact-verification-email', 'active' => 0]) == 0;
+    // Disabled: Client / Reseller accounts are activated directly by Admin in Menu Klien
+    return false;
 }
 /**
  * Check if client id is used in the system

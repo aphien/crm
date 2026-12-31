@@ -3404,7 +3404,7 @@ html.kv-dark code {
     margin-bottom: 18px;
 }
 .kv-inv-preview-logo {
-    max-height: 44px;
+    max-height: 49px;
     width: auto;
     object-fit: contain;
     margin-bottom: 8px;
@@ -3983,4 +3983,154 @@ body.admin h6,
 body.admin .panel-title,
 body.admin .modal-title {
     color: var(--ay-ink);
+}
+
+/* ============================================================================
+   Professional Client / Reseller Activation Center (v5.3.0)
+   ============================================================================ */
+
+.kv-act-panel {
+    background: var(--ay-card);
+    border: 1.5px solid var(--ay-peach-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ay-shadow-sm);
+}
+
+.kv-act-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    background: var(--ay-peach-soft);
+    border-bottom: 1px solid var(--ay-peach-border);
+}
+
+.kv-act-head-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.kv-act-badge-ic {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #b45309;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.kv-act-title {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ay-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kv-act-count {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #b45309;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.kv-act-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ay-ink-soft);
+}
+
+.kv-act-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.kv-act-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--ay-border);
+}
+
+.kv-act-item:last-child {
+    border-bottom: none;
+}
+
+.kv-act-user {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 360px;
+}
+
+.kv-act-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--ay-blue-soft);
+    border: 1px solid var(--ay-blue-border);
+    color: var(--ay-blue-text);
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kv-act-info {
+    min-width: 0;
+}
+
+.kv-act-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.kv-act-name-row strong {
+    font-size: 14px;
+    color: var(--ay-ink);
+}
+
+.kv-act-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--ay-ink-soft);
+}
+
+.kv-act-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.kv-act-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
 }

@@ -60,7 +60,7 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
     $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
 }
 if ($logoFile !== '') {
-    $logoHtml = '<img src="' . $logoFile . '" height="34" /><br />';
+    $logoHtml = '<img src="' . $logoFile . '" height="38" /><br />';
 } else {
     $logoHtml = pdf_logo_url() . '<br />';
 }

@@ -34,7 +34,7 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Seg
 .lbl { font-size: 9.5px; text-transform: uppercase; color: #444; font-weight: 800; letter-spacing: 0.4px; }
 .val { font-size: 12.5px; margin-top: 2px; line-height: 1.35; }
 .sender-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
-.sender-logo { max-height: 30px; max-width: 72px; width: auto; height: auto; object-fit: contain; flex-shrink: 0; }
+.sender-logo { max-height: 33px; max-width: 79px; width: auto; height: auto; object-fit: contain; flex-shrink: 0; }
 .items-list { font-size: 11px; margin: 4px 0 0 15px; padding: 0; line-height: 1.35; }
 @media print {
     .no-print { display: none !important; }

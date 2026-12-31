@@ -22,7 +22,7 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 } elseif ($mainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $mainLogo)) {
     $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
 }
-$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="38" /><br />' : (pdf_logo_url() . '<br />');
+$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="42" /><br />' : (pdf_logo_url() . '<br />');
 
 $statusBg = '#EFF6FF';
 $statusColor = '#1D4ED8';

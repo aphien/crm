@@ -22,7 +22,7 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Seg
 .slip-sheet { max-width: 780px; margin: 0 auto; background: #fff; border: 1.5px solid #071a3f; border-radius: 10px; padding: 20px 24px; }
 .slip-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #071a3f; padding-bottom: 12px; margin-bottom: 14px; }
 .brand-row { display: flex; align-items: center; gap: 12px; }
-.company-logo { max-height: 52px; max-width: 140px; width: auto; height: auto; object-fit: contain; display: block; }
+.company-logo { max-height: 57px; max-width: 154px; width: auto; height: auto; object-fit: contain; display: block; }
 .doc-title { font-size: 18px; font-weight: 800; color: #071a3f; letter-spacing: 0.4px; }
 .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; background: #e2e8f0; color: #0f172a; margin-top: 4px; }
 .status-badge.is-paid { background: #d1fae5; color: #065f46; }

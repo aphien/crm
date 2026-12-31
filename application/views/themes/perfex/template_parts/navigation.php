@@ -30,6 +30,12 @@
                </li>
             <?php } ?>
             <?php hooks()->do_action('customers_navigation_end'); ?>
+            <li class="customers-nav-item-theme">
+               <button type="button" id="kvClientThemeBtn" class="kv-cli-theme-btn" aria-label="Ganti tema Light atau Dark">
+                  <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                  <span>Mode Gelap</span>
+               </button>
+            </li>
             <?php if(is_client_logged_in()) { ?>
                <li class="dropdown customers-nav-item-profile">
                   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
@@ -115,3 +121,24 @@
    </div>
    <!-- /.container-fluid -->
 </nav>
+<script>
+(function() {
+   var btn = document.getElementById('kvClientThemeBtn');
+   if (!btn) return;
+   function syncBtn() {
+      var isDark = document.documentElement.classList.contains('kv-dark') || document.documentElement.getAttribute('data-kv-theme') === 'dark';
+      btn.innerHTML = isDark
+         ? '<i class="fa-solid fa-sun" aria-hidden="true"></i><span>Mode Terang</span>'
+         : '<i class="fa-solid fa-moon" aria-hidden="true"></i><span>Mode Gelap</span>';
+   }
+   syncBtn();
+   btn.addEventListener('click', function() {
+      var isDark = document.documentElement.classList.contains('kv-dark');
+      var next = isDark ? 'light' : 'dark';
+      document.documentElement.classList.toggle('kv-dark', next === 'dark');
+      document.documentElement.setAttribute('data-kv-theme', next);
+      try { localStorage.setItem('kv_theme', next); } catch (e) {}
+      syncBtn();
+   });
+})();
+</script>

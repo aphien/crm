@@ -153,49 +153,60 @@
                      </div>
                   </div>
                   <?php if (!empty($pendingList) && (is_admin() || has_permission('customers', '', 'edit'))) { ?>
-                  <div class="panel panel-warning mbot15" style="border-radius:14px;overflow:hidden;border:1.5px solid #d97706;">
-                     <div class="panel-heading" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                        <strong style="font-size:14px;"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Antrean Aktivasi Klien / Reseller (<?php echo count($pendingList); ?>)</strong>
-                        <span style="font-size:12px;">Klik Aktivasi agar akun dapat langsung masuk ke Portal Klien.</span>
+                  <div class="kv-act-panel mbot15">
+                     <div class="kv-act-head">
+                        <div class="kv-act-head-left">
+                           <span class="kv-act-badge-ic" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></span>
+                           <div>
+                              <h4 class="kv-act-title">Pusat Aktivasi Klien / Reseller <span class="kv-act-count"><?php echo count($pendingList); ?> Menunggu</span></h4>
+                              <p class="kv-act-sub">Verifikasi pendaftaran baru secara langsung tanpa verifikasi email. Akun langsung aktif setelah disetujui.</p>
+                           </div>
+                        </div>
+                        <?php if (count($pendingList) >= 2) { ?>
+                        <a href="<?php echo admin_url('clients/activate_all_pending'); ?>" class="btn btn-success btn-sm" onclick="return confirm('Aktifkan semua akun Klien / Reseller yang menunggu?');">
+                           <i class="fa-solid fa-check-double" aria-hidden="true"></i> Aktivasi Semua (<?php echo count($pendingList); ?>)
+                        </a>
+                        <?php } ?>
                      </div>
-                     <div class="table-responsive">
-                        <table class="table table-condensed no-margin">
-                           <thead>
-                              <tr>
-                                 <th>Nama / Usaha</th>
-                                 <th>No. HP / WA</th>
-                                 <th>Email</th>
-                                 <th>Alamat</th>
-                                 <th>Tanggal Daftar</th>
-                                 <th class="text-right">Aksi Aktivasi</th>
-                              </tr>
-                           </thead>
-                           <tbody>
-                              <?php foreach ($pendingList as $pc) {
-                                 $pcWa = function_exists('kv_format_wa_phone') ? kv_format_wa_phone($pc['phonenumber'] ?? '') : preg_replace('/[^0-9]/', '', (string) ($pc['phonenumber'] ?? ''));
-                                 $waMsg = rawurlencode('Halo ' . ($pc['company'] ?: $pc['firstname']) . ', akun Klien/Reseller Anda di Karya Veteran CRM telah diaktivasi. Silakan login melalui ' . site_url('authentication/login'));
-                              ?>
-                              <tr>
-                                 <td><strong><?php echo html_escape($pc['company'] ?: trim($pc['firstname'] . ' ' . $pc['lastname'])); ?></strong></td>
-                                 <td>
-                                    <?php echo html_escape($pc['phonenumber'] ?: '-'); ?>
-                                    <?php if ($pcWa !== '') { ?>
-                                       <a href="https://wa.me/<?php echo html_escape($pcWa); ?>?text=<?php echo $waMsg; ?>" target="_blank" class="btn btn-default btn-xs" title="Kirim info aktivasi via WA"><i class="fa-brands fa-whatsapp text-success"></i></a>
-                                    <?php } ?>
-                                 </td>
-                                 <td><?php echo html_escape($pc['email'] ?: '-'); ?></td>
-                                 <td><?php echo html_escape($pc['address'] ?: '-'); ?></td>
-                                 <td><?php echo _dt($pc['datecreated']); ?></td>
-                                 <td class="text-right" style="white-space:nowrap;">
-                                    <a href="<?php echo admin_url('clients/activate_client/' . (int) $pc['userid']); ?>" class="btn btn-success btn-xs">
-                                       <i class="fa-solid fa-check" aria-hidden="true"></i> Aktivasi Akun
-                                    </a>
-                                    <a href="<?php echo admin_url('clients/client/' . (int) $pc['userid']); ?>" class="btn btn-default btn-xs">Detail</a>
-                                 </td>
-                              </tr>
+                     <div class="kv-act-list">
+                        <?php foreach ($pendingList as $pc) {
+                           $dispName = trim((string) ($pc['company'] ?: trim(($pc['firstname'] ?? '') . ' ' . ($pc['lastname'] ?? ''))));
+                           $initials = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $dispName), 0, 2) ?: 'KL');
+                           $pcWa = function_exists('kv_format_wa_phone') ? kv_format_wa_phone($pc['phonenumber'] ?? '') : preg_replace('/[^0-9]/', '', (string) ($pc['phonenumber'] ?? ''));
+                           $waMsg = rawurlencode('Halo ' . $dispName . ', akun Klien/Reseller Anda di Karya Veteran CRM telah diaktivasi oleh Admin. Silakan masuk melalui ' . site_url('authentication/login'));
+                        ?>
+                        <div class="kv-act-item">
+                           <div class="kv-act-user">
+                              <span class="kv-act-avatar" aria-hidden="true"><?php echo html_escape($initials); ?></span>
+                              <div class="kv-act-info">
+                                 <div class="kv-act-name-row">
+                                    <strong><?php echo html_escape($dispName); ?></strong>
+                                    <span class="label label-warning">Menunggu Aktivasi</span>
+                                 </div>
+                                 <div class="kv-act-meta">
+                                    <span><i class="fa-brands fa-whatsapp text-success" aria-hidden="true"></i> <?php echo html_escape($pc['phonenumber'] ?: '-'); ?></span>
+                                    <span><i class="fa-solid fa-envelope" aria-hidden="true"></i> <?php echo html_escape($pc['email'] ?: '-'); ?></span>
+                                    <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <?php echo html_escape($pc['address'] ?: '-'); ?></span>
+                                    <span><i class="fa-regular fa-clock" aria-hidden="true"></i> <?php echo _dt($pc['datecreated']); ?></span>
+                                 </div>
+                              </div>
+                           </div>
+                           <div class="kv-act-actions">
+                              <a href="<?php echo admin_url('clients/activate_client/' . (int) $pc['userid']); ?>" class="btn btn-success btn-sm">
+                                 <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Aktivasi Akun
+                              </a>
+                              <?php if ($pcWa !== '') { ?>
+                                 <a href="https://wa.me/<?php echo html_escape($pcWa); ?>?text=<?php echo $waMsg; ?>" target="_blank" class="btn btn-default btn-sm" title="Kirim info aktivasi ke WhatsApp">
+                                    <i class="fa-brands fa-whatsapp text-success" aria-hidden="true"></i> Info WA
+                                 </a>
                               <?php } ?>
-                           </tbody>
-                        </table>
+                              <a href="<?php echo admin_url('clients/client/' . (int) $pc['userid']); ?>" class="btn btn-default btn-sm">Detail</a>
+                              <?php if (has_permission('customers', '', 'delete')) { ?>
+                                 <a href="<?php echo admin_url('clients/delete/' . (int) $pc['userid']); ?>" class="btn btn-danger btn-sm _delete" title="Tolak &amp; Hapus"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                              <?php } ?>
+                           </div>
+                        </div>
+                        <?php } ?>
                      </div>
                   </div>
                   <?php } ?>

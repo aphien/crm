@@ -14,7 +14,7 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Seg
 .sheet { max-width:780px; margin:0 auto; border:2px solid #111; padding:20px; }
 .header { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:2px solid #111; padding-bottom:12px; margin-bottom:15px; }
 .brand-block { display:flex; align-items:center; gap:14px; }
-.company-logo { max-height:58px; max-width:150px; width:auto; height:auto; object-fit:contain; display:block; }
+.company-logo { max-height:64px; max-width:165px; width:auto; height:auto; object-fit:contain; display:block; }
 .title { font-size:20px; font-weight:bold; letter-spacing:0.6px; }
 .meta-table, .items-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
 .meta-table td { padding:5px 8px; vertical-align:top; }

@@ -464,6 +464,34 @@ class Clients extends AdminController
     }
 
     /**
+     * Activate all pending Klien / Reseller registrations at once.
+     */
+    public function activate_all_pending()
+    {
+        if (!is_admin() && !has_permission('customers', '', 'edit')) {
+            access_denied('Activate All Pending Clients');
+        }
+        $p = db_prefix();
+        $pending = $this->db->select('userid')->where('registration_confirmed', 0)->get($p . 'clients')->result_array();
+        $count = 0;
+        foreach ($pending as $row) {
+            $cid = (int) $row['userid'];
+            if ($cid > 0) {
+                $this->clients_model->confirm_registration($cid);
+                $this->db->where('userid', $cid)->update($p . 'clients', ['active' => 1, 'registration_confirmed' => 1]);
+                $this->db->where('userid', $cid)->update($p . 'contacts', ['active' => 1]);
+                if ($this->db->field_exists('email_verified_at', $p . 'contacts')) {
+                    $this->db->where('userid', $cid)->where('email_verified_at IS NULL', null, false)
+                        ->update($p . 'contacts', ['email_verified_at' => date('Y-m-d H:i:s')]);
+                }
+                $count++;
+            }
+        }
+        set_alert('success', $count > 0 ? ($count . ' akun Klien / Reseller berhasil diaktivasi.') : 'Tidak ada akun yang menunggu aktivasi.');
+        redirect(admin_url('clients'));
+    }
+
+    /**
      * Toggle "Reseller" group tag for a client/reseller account.
      */
     public function toggle_reseller($client_id)

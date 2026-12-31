@@ -155,16 +155,13 @@ $initialTrack = trim((string) ($this->input->get('track') ?? ''));
                <?php } ?>
             </div>
 
-            <div class="kv-login-footer-links">
-               <a href="<?php echo admin_url('authentication'); ?>">
-                  <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Login Admin
+            <?php if ($csWaDigits !== ''): ?>
+            <div class="kv-login-footer-links" style="justify-content:center;">
+               <a href="https://wa.me/<?php echo html_escape($csWaDigits); ?>" target="_blank" rel="noopener">
+                  <i class="fa-brands fa-whatsapp text-success" aria-hidden="true"></i> Butuh Bantuan? Hubungi CS via WhatsApp
                </a>
-               <?php if ($csWaDigits !== ''): ?>
-                  <a href="https://wa.me/<?php echo html_escape($csWaDigits); ?>" target="_blank" rel="noopener">
-                     <i class="fa-brands fa-whatsapp text-success" aria-hidden="true"></i> Hubungi CS
-                  </a>
-               <?php endif; ?>
             </div>
+            <?php endif; ?>
 
             <?php hooks()->do_action('clients_login_form_end'); ?>
             <?php echo form_close(); ?>

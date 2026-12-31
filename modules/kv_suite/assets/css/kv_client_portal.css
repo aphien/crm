@@ -1183,3 +1183,176 @@ body.customers nav.navbar.header .navbar-nav > li.customers-nav-item-login > a:f
         padding: 24px 20px;
     }
 }
+
+/* ============================================================================
+   Client Portal & Login / Register Light & Dark Mode Toggle (v5.3.0)
+   ============================================================================ */
+
+.kv-cli-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kv-cli-theme-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+html.kv-dark body.customers,
+html[data-kv-theme="dark"] body.customers {
+    background: #0b0d14 !important;
+    color: #f1f5f9 !important;
+}
+
+html.kv-dark body.customers nav.navbar.header,
+html[data-kv-theme="dark"] body.customers nav.navbar.header {
+    background: #11141d !important;
+    border-bottom: 1px solid #272c3d !important;
+}
+
+html.kv-dark body.customers .panel_s,
+html.kv-dark body.customers .kv-track-card,
+html.kv-dark body.customers .kv-login-card,
+html.kv-dark body.customers .kv-reg-card,
+html[data-kv-theme="dark"] body.customers .panel_s,
+html[data-kv-theme="dark"] body.customers .kv-track-card,
+html[data-kv-theme="dark"] body.customers .kv-login-card,
+html[data-kv-theme="dark"] body.customers .kv-reg-card {
+    background: #161923 !important;
+    border-color: #272c3d !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48) !important;
+}
+
+html.kv-dark body.customers .kv-login-head,
+html[data-kv-theme="dark"] body.customers .kv-login-head {
+    border-bottom-color: #272c3d !important;
+}
+
+html.kv-dark body.customers .kv-login-head h2,
+html.kv-dark body.customers .kv-reg-form-head h2,
+html.kv-dark body.customers .kv-order-inv,
+html.kv-dark body.customers .kv-guide-item strong,
+html.kv-dark body.customers .kv-step-title,
+html.kv-dark body.customers .kv-prog-head strong,
+html.kv-dark body.customers .kv-track-guide-title,
+html.kv-dark body.customers .kv-order-meta-bar strong,
+html.kv-dark body.customers .kv-courier-chip,
+html[data-kv-theme="dark"] body.customers .kv-login-head h2,
+html[data-kv-theme="dark"] body.customers .kv-reg-form-head h2,
+html[data-kv-theme="dark"] body.customers .kv-order-inv,
+html[data-kv-theme="dark"] body.customers .kv-guide-item strong,
+html[data-kv-theme="dark"] body.customers .kv-step-title {
+    color: #f8fafc !important;
+}
+
+html.kv-dark body.customers .kv-login-head p,
+html.kv-dark body.customers .kv-reg-form-head p,
+html.kv-dark body.customers .kv-track-hints,
+html.kv-dark body.customers .kv-guide-item span,
+html.kv-dark body.customers .kv-step-desc,
+html.kv-dark body.customers .kv-order-client,
+html.kv-dark body.customers .kv-detail-label,
+html.kv-dark body.customers .kv-item-list li,
+html.kv-dark body.customers .kv-reg-bottom,
+html.kv-dark body.customers .text-muted,
+html[data-kv-theme="dark"] body.customers .kv-login-head p,
+html[data-kv-theme="dark"] body.customers .kv-reg-form-head p,
+html[data-kv-theme="dark"] body.customers .kv-track-hints,
+html[data-kv-theme="dark"] body.customers .kv-guide-item span {
+    color: #cbd5e1 !important;
+}
+
+html.kv-dark body.customers label,
+html.kv-dark body.customers .control-label,
+html.kv-dark body.customers .kv-login-body .form-group label,
+html.kv-dark body.customers .kv-reg-form .control-label,
+html[data-kv-theme="dark"] body.customers label {
+    color: #e2e8f0 !important;
+}
+
+html.kv-dark body.customers .form-control,
+html.kv-dark body.customers .kv-input-icon-wrap .form-control,
+html.kv-dark body.customers .kv-track-input,
+html[data-kv-theme="dark"] body.customers .form-control {
+    background: #11141d !important;
+    border-color: #373e54 !important;
+    color: #f8fafc !important;
+}
+
+html.kv-dark body.customers .kv-input-ic,
+html.kv-dark body.customers .kv-track-input-ic,
+html.kv-dark body.customers .kv-pw-toggle {
+    color: #94a3b8 !important;
+}
+
+html.kv-dark body.customers .kv-pw-toggle:hover {
+    background: #272c3d !important;
+    color: #ffffff !important;
+}
+
+html.kv-dark body.customers .kv-login-eyebrow {
+    background: #172540 !important;
+    color: #93c5fd !important;
+}
+
+html.kv-dark body.customers .kv-track-hint-tag,
+html.kv-dark body.customers .kv-guide-item,
+html.kv-dark body.customers .kv-order-card,
+html.kv-dark body.customers .kv-detail-box,
+html.kv-dark body.customers .kv-step,
+html.kv-dark body.customers .kv-order-meta-bar,
+html.kv-dark body.customers .kv-track-state {
+    background: #1d2130 !important;
+    border-color: #2e354a !important;
+    color: #e2e8f0 !important;
+}
+
+html.kv-dark body.customers .kv-resi-code,
+html.kv-dark body.customers .kv-copy-resi {
+    background: #11141d !important;
+    border-color: #373e54 !important;
+    color: #f8fafc !important;
+}
+
+html.kv-dark body.customers .kv-login-register-btn {
+    background: #1d2130 !important;
+    border-color: #373e54 !important;
+    color: #f1f5f9 !important;
+}
+
+html.kv-dark body.customers .kv-login-register-btn:hover {
+    background: #272c3d !important;
+    border-color: #8ab8ff !important;
+    color: #ffffff !important;
+}
+
+html.kv-dark body.customers .kv-login-fp-link,
+html.kv-dark body.customers .kv-reg-bottom a,
+html.kv-dark body.customers .kv-login-footer-links a {
+    color: #93c5fd !important;
+}
+
+html.kv-dark body.customers .kv-login-submit,
+html.kv-dark body.customers .kv-reg-submit,
+html.kv-dark body.customers .kv-track-submit {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+html.kv-dark body.customers footer {
+    background: #11141d !important;
+    border-top-color: #272c3d !important;
+    color: #94a3b8 !important;
+}
