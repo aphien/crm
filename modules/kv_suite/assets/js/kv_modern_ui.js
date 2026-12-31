@@ -736,16 +736,16 @@
     }
 
     function initDesktopLayoutSettings() {
-        var KEY = 'kv_desktop_layout';
-        var allowed = ['golden', 'compact', 'wide'];
-        var saved = 'golden';
+        var KEY = 'kv_desktop_layout_v2';
+        var allowed = ['wide', 'golden', 'compact'];
+        var saved = 'wide';
         try {
             var raw = localStorage.getItem(KEY);
             if (raw && allowed.indexOf(raw) !== -1) saved = raw;
         } catch (e) {}
 
         function applyLayout(mode) {
-            if (allowed.indexOf(mode) === -1) mode = 'golden';
+            if (allowed.indexOf(mode) === -1) mode = 'wide';
             document.documentElement.setAttribute('data-desktop-layout', mode);
             try { localStorage.setItem(KEY, mode); } catch (e) {}
             document.querySelectorAll('.kv-dui-opt').forEach(function (btn) {
@@ -765,7 +765,7 @@
         if (window.jQuery) {
             window.jQuery(document).on('click', '.kv-dui-opt', function (e) {
                 e.preventDefault();
-                var mode = window.jQuery(this).attr('data-desktop-layout') || 'golden';
+                var mode = window.jQuery(this).attr('data-desktop-layout') || 'wide';
                 applyLayout(mode);
             });
         }

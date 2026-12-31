@@ -64,7 +64,13 @@ ob_end_clean();
             <ul class="dropdown-menu dropdown-menu-right kv-desktop-ui-menu animated fadeIn">
                <li class="kv-dui-hdr">
                   <strong>Tampilan Desktop</strong>
-                  <span class="kv-dui-phi-badge">&phi; 1.618</span>
+                  <span class="kv-dui-phi-badge">UI 2026</span>
+               </li>
+               <li>
+                  <button type="button" class="kv-dui-opt" data-desktop-layout="wide">
+                     <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
+                     <span><strong>Lebar Penuh (Default)</strong><small>Memanfaatkan 100% lebar layar monitor</small></span>
+                  </button>
                </li>
                <li>
                   <button type="button" class="kv-dui-opt" data-desktop-layout="golden">
@@ -76,12 +82,6 @@ ob_end_clean();
                   <button type="button" class="kv-dui-opt" data-desktop-layout="compact">
                      <i class="fa-solid fa-compress" aria-hidden="true"></i>
                      <span><strong>Ringkas (Compact)</strong><small>Baris tabel padat untuk data banyak</small></span>
-                  </button>
-               </li>
-               <li>
-                  <button type="button" class="kv-dui-opt" data-desktop-layout="wide">
-                     <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
-                     <span><strong>Lebar Penuh</strong><small>Memanfaatkan 100% lebar layar monitor</small></span>
                   </button>
                </li>
             </ul>
