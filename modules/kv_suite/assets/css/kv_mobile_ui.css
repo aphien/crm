@@ -3,7 +3,7 @@
    Active strictly on mobile viewports (<= 768px), cleanly separated from Desktop
    ============================================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 991px) {
     html,
     body {
         overflow-x: hidden !important;

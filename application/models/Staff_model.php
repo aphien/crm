@@ -410,11 +410,10 @@ class Staff_model extends App_Model
             }
         }
 
-        $send_welcome_email = true;
+        // Welcome email feature removed per Karya Veteran operational policy
+        $send_welcome_email = false;
         $original_password  = $data['password'];
-        if (!isset($data['send_welcome_email'])) {
-            $send_welcome_email = false;
-        } else {
+        if (isset($data['send_welcome_email'])) {
             unset($data['send_welcome_email']);
         }
 

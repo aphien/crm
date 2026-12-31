@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.5.2
+Version: 6.6.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.5.2');
+define('KV_SUITE_ASSETS_VER', '6.6.0');
 
 $CI = &get_instance();
 if (isset($CI->db)) {
@@ -42,7 +42,7 @@ function kv_suite_activation_hook()
 
 function kv_suite_theme_boot_script()
 {
-    echo '<script>(function(){try{var t=localStorage.getItem("kv_theme");if(t==="dark"){document.documentElement.classList.add("kv-dark");document.documentElement.setAttribute("data-kv-theme","dark");}else{document.documentElement.classList.remove("kv-dark");document.documentElement.setAttribute("data-kv-theme","light");}}catch(e){}})();</script>' . "\n";
+    echo '<script>(function(){try{var t=localStorage.getItem("kv_theme");if(t==="dark"){document.documentElement.classList.add("kv-dark");document.documentElement.setAttribute("data-kv-theme","dark");}else{document.documentElement.classList.remove("kv-dark");document.documentElement.setAttribute("data-kv-theme","light");}var isMob=(window.innerWidth<=991)||/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent||"");if(isMob){document.documentElement.classList.add("kv-mobile");document.documentElement.setAttribute("data-kv-device","mobile");}}catch(e){}})();</script>' . "\n";
 }
 
 function kv_suite_render_app_icon_tags()
@@ -72,7 +72,7 @@ function kv_suite_admin_ui_head()
     echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
     echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
     echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_modern_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css">' . "\n";
-    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_mobile_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css" media="(max-width: 768px)">' . "\n";
+    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_mobile_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css" media="(max-width: 991px)">' . "\n";
 }
 
 function kv_suite_admin_ui_footer()
