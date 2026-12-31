@@ -81,7 +81,19 @@
                   <?php if(has_permission('invoices','','edit')){ ?>
                   <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>" data-toggle="tooltip" title="<?php echo _l('edit_invoice_tooltip'); ?>" class="btn btn-default kv-act-btn" data-placement="bottom"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Edit</span></a>
                   <?php } ?>
-                  <a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?output_type=I'); ?>" target="_blank" data-toggle="tooltip" title="<?php echo _l('view_pdf'); ?>" class="btn btn-default kv-act-btn" data-placement="bottom"><i class="fa-solid fa-file-pdf text-danger" aria-hidden="true"></i> <span>PDF</span></a>
+                  <div class="btn-group">
+                     <a href="#" class="btn btn-default dropdown-toggle kv-act-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-file-pdf text-danger" aria-hidden="true"></i> <span>PDF</span> <span class="caret"></span></a>
+                     <ul class="dropdown-menu dropdown-menu-right">
+                        <li class="hidden-xs"><a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?output_type=I'); ?>"><?php echo _l('view_pdf'); ?></a></li>
+                        <li class="hidden-xs"><a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?output_type=I'); ?>" target="_blank"><?php echo _l('view_pdf_in_new_window'); ?></a></li>
+                        <li><a href="<?php echo admin_url('invoices/pdf/'.$invoice->id); ?>"><?php echo _l('download'); ?></a></li>
+                        <li>
+                           <a href="<?php echo admin_url('invoices/pdf/'.$invoice->id.'?print=true'); ?>" target="_blank">
+                           <?php echo _l('print'); ?>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
                   <?php if(has_permission('payments','','create') && abs($invoice->total) > 0){ ?>
                   <a href="#" onclick="record_payment(<?php echo $invoice->id; ?>); return false;" class="btn btn-success kv-act-btn kv-act-pay-btn<?php if($invoice->status == Invoices_model::STATUS_PAID || $invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>">
                      <i class="fa-solid fa-plus" aria-hidden="true"></i> <span><?php echo _l('payment'); ?></span></a>
