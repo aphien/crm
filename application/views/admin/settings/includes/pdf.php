@@ -84,36 +84,66 @@
     <?php hooks()->do_action('after_pdf_signature_settings_fields'); ?>
 </div>
 <div role="tabpanel" class="tab-pane" id="formats">
-<?php
-$kvPdfFormatDocs = [
-    'pdf_format_invoice'     => _l('invoice'),
-    'pdf_format_estimate'    => _l('estimate') . ' (Penawaran)',
-    'pdf_format_payment'     => _l('payment') . ' (Kwitansi)',
-    'pdf_format_expense'     => 'Kwitansi Pengeluaran (BKK)',
-    'pdf_format_proposal'    => _l('proposal'),
-    'pdf_format_credit_note' => _l('credit_note'),
-    'pdf_format_contract'    => _l('contract'),
-    'pdf_format_statement'   => _l('customer_statement'),
-];
-$kvPaperChoices = [
-    'A4-PORTRAIT'      => 'A4 Portrait Full (210 x 297 mm)',
-    'A4-LANDSCAPE'     => 'A4 Landscape Full (297 x 210 mm)',
-    'F4-PORTRAIT'      => 'F4 / Folio Portrait Full (215 x 330 mm)',
-    'F4-LANDSCAPE'     => 'F4 / Folio Landscape Full (330 x 215 mm)',
-    'LETTER-PORTRAIT'  => 'Letter Portrait',
-    'LETTER-LANDSCAPE' => 'Letter Landscape',
-];
-foreach ($kvPdfFormatDocs as $optKey => $docLabel):
-    $curVal = strtoupper((string) get_option($optKey)) ?: 'A4-PORTRAIT';
-?>
-  <label for="<?php echo $optKey; ?>" class="control-label"><?php echo $docLabel; ?></label>
-  <select name="settings[<?php echo $optKey; ?>]" id="<?php echo $optKey; ?>" class="selectpicker" data-width="100%">
-    <?php foreach ($kvPaperChoices as $pVal => $pLabel): ?>
-        <option value="<?php echo $pVal; ?>" <?php echo ($curVal === $pVal) ? 'selected' : ''; ?>><?php echo $pLabel; ?></option>
-    <?php endforeach; ?>
-  </select>
-  <hr />
-<?php endforeach; ?>
+  <label for="pdf_format_invoice" class="control-label"><?php echo _l('invoice'); ?></label>
+  <select name="settings[pdf_format_invoice]" id="pdf_format_invoice" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_invoice') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_invoice') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_invoice') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_invoice') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+
+</select>
+<hr />
+<label for="pdf_format_estimate" class="control-label"><?php echo _l('estimate'); ?></label>
+<select name="settings[pdf_format_estimate]" id="pdf_format_estimate" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_estimate') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_estimate') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_estimate') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_estimate') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+
+</select>
+<hr />
+<label for="pdf_format_proposal" class="control-label"><?php echo _l('proposal'); ?></label>
+<select name="settings[pdf_format_proposal]" id="pdf_format_proposal" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_proposal') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_proposal') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_proposal') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_proposal') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+
+</select>
+<hr />
+<label for="pdf_format_payment" class="control-label"><?php echo _l('payment'); ?></label>
+<select name="settings[pdf_format_payment]" id="pdf_format_payment" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_payment') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_payment') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_payment') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_payment') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+</select>
+<hr />
+<label for="pdf_format_credit_note" class="control-label"><?php echo _l('credit_note'); ?></label>
+<select name="settings[pdf_format_credit_note]" id="pdf_format_credit_note" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_credit_note') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_credit_note') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_credit_note') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_credit_note') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+</select>
+<hr />
+<label for="pdf_format_contract" class="control-label"><?php echo _l('contract'); ?></label>
+<select name="settings[pdf_format_contract]" id="pdf_format_contract" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_contract') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_contract') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_contract') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_contract') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+</select>
+<hr />
+<label for="pdf_format_statement" class="control-label"><?php echo _l('customer_statement'); ?></label>
+<select name="settings[pdf_format_statement]" id="pdf_format_statement" class="selectpicker" data-width="100%">
+    <option value="A4-PORTRAIT" <?php if(get_option('pdf_format_statement') == 'A4-PORTRAIT'){echo 'selected'; }?>>A4 <?php echo _l('format_a4_portrait_size'); ?></option>
+    <option value="A4-LANDSCAPE" <?php if(get_option('pdf_format_statement') == 'A4-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_size'); ?></option>
+    <option value="LETTER-PORTRAIT" <?php if(get_option('pdf_format_statement') == 'LETTER-PORTRAIT'){echo 'selected'; }?>><?php echo _l('format_letter_portrait'); ?></option>
+    <option value="LETTER-LANDSCAPE" <?php if(get_option('pdf_format_statement') == 'LETTER-LANDSCAPE'){echo 'selected'; }?>><?php echo _l('format_letter_landscape'); ?></option>
+</select>
 
 <?php hooks()->do_action('after_pdf_document_formats'); ?>
 

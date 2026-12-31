@@ -272,8 +272,7 @@ $estStatuses = [
                                                     <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                                                 </button>
                                                 <?php endif; ?>
-                                                <a href="<?php echo admin_url('estimates/pdf/' . $q['id'] . '?output_type=I&paper=a4'); ?>" target="_blank" class="btn btn-default btn-xs" title="Lihat PDF A4 Full"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> A4</a>
-                                                <a href="<?php echo admin_url('estimates/pdf/' . $q['id'] . '?output_type=I&paper=f4'); ?>" target="_blank" class="btn btn-default btn-xs" title="Lihat PDF F4 / Folio Full"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> F4</a>
+                                                <a href="<?php echo admin_url('estimates/pdf/' . $q['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Lihat PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
                                                 <?php if (empty($q['invoiceid'])): ?>
                                                     <a href="<?php echo admin_url('kv_suite/convert_estimate_to_invoice/' . $q['id']); ?>" class="btn btn-primary btn-xs" onclick="return confirm('Konversi penawaran ini menjadi Invoice?');"><i class="fa-solid fa-right-left" aria-hidden="true"></i> Jadi Invoice</a>
                                                 <?php else: ?>

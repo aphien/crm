@@ -65,12 +65,9 @@ abstract class App_pdf extends TCPDF
 
         if (defined('APP_PDF_MARGIN_LEFT') && defined('APP_PDF_MARGIN_TOP') && defined('APP_PDF_MARGIN_RIGHT')) {
             $this->SetMargins(APP_PDF_MARGIN_LEFT, APP_PDF_MARGIN_TOP, APP_PDF_MARGIN_RIGHT);
-        } else {
-            // Balanced full-width margins for A4 (210x297mm) and F4/Folio (215x330mm)
-            $this->SetMargins(12, 12, 12, true);
         }
 
-        $this->SetAutoPageBreak(true, (defined('APP_PDF_MARGIN_BOTTOM') ? APP_PDF_MARGIN_BOTTOM : 12));
+        $this->SetAutoPageBreak(true, (defined('APP_PDF_MARGIN_BOTTOM') ? APP_PDF_MARGIN_BOTTOM : PDF_MARGIN_BOTTOM));
 
         $this->SetAuthor($this->pdf_author);
         $this->SetFont($this->get_font_name(), '', $this->get_font_size());

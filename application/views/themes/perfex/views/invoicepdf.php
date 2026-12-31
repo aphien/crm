@@ -50,7 +50,7 @@ $headerHtml = '
             <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($invoice_number) . '</span><br /><br />';
 
 if (get_option('show_status_on_pdf_ei') == 1) {
-    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">&nbsp;&nbsp;&nbsp;' . html_escape($statusText) . '&nbsp;&nbsp;&nbsp;</span>';
+    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">' . html_escape($statusText) . '</span>';
 }
 if (
     $status != Invoices_model::STATUS_PAID && $status != Invoices_model::STATUS_CANCELLED && get_option('show_pay_link_to_invoice_pdf') == 1

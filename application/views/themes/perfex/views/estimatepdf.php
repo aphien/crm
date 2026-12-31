@@ -24,20 +24,20 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 }
 $logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="38" /><br />' : (pdf_logo_url() . '<br />');
 
-$statusBg    = '#EFF6FF';
+$statusBg = '#EFF6FF';
 $statusColor = '#1D4ED8';
 if ((int) $status === 4) { // Accepted
-    $statusBg    = '#ECFDF5';
+    $statusBg = '#ECFDF5';
     $statusColor = '#047857';
 } elseif ((int) $status === 3 || (int) $status === 5) { // Declined / Expired
-    $statusBg    = '#FEF2F2';
+    $statusBg = '#FEF2F2';
     $statusColor = '#B91C1C';
 } elseif ((int) $status === 1) { // Draft
-    $statusBg    = '#F1F5F9';
+    $statusBg = '#F1F5F9';
     $statusColor = '#475569';
 }
 
-$statusText  = format_estimate_status($status, '', false);
+$statusText = format_estimate_status($status, '', false);
 $companyName = get_option('invoice_company_name') ?: get_option('companyname') ?: 'Karya Veteran';
 
 $headerHtml = '
@@ -51,7 +51,7 @@ $headerHtml = '
             <span style="font-size:19pt;font-weight:bold;color:#071A3F;">' . mb_strtoupper(_l('estimate_pdf_heading'), 'UTF-8') . '</span><br />
             <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($estimate_number) . '</span><br /><br />';
 if (get_option('show_status_on_pdf_ei') == 1) {
-    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">&nbsp;&nbsp;&nbsp;' . html_escape($statusText) . '&nbsp;&nbsp;&nbsp;</span>';
+    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">' . html_escape($statusText) . '</span>';
 }
 $headerHtml .= '
         </td>
@@ -90,12 +90,13 @@ if ($estimate->project_id != 0 && get_option('show_project_on_estimate') == 1) {
 }
 foreach ($pdf_custom_fields as $field) {
     $value = get_custom_field_value($estimate->id, $field['id'], 'estimate');
-    if ($value == '') continue;
+    if ($value == '')
+        continue;
     $metaHtml .= '<span style="color:#64748B;">' . $field['name'] . ':</span> <span style="color:#0F172A;">' . $value . '</span><br />';
 }
 $metaHtml .= '</div>';
 
-$leftCard  = $swap == '1' ? $metaHtml : $toHtml;
+$leftCard = $swap == '1' ? $metaHtml : $toHtml;
 $rightCard = $swap == '1' ? $toHtml : $metaHtml;
 
 $cardsHtml = '

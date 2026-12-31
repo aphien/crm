@@ -16,11 +16,11 @@ class Payment_pdf extends App_pdf
 
         parent::__construct();
 
-        // Clean full-width margins supporting both A4 (210x297mm) & F4/Folio (215x330mm)
+        // Enforce clean A4 Portrait margins for official Kwitansi layout
         $this->setPrintHeader(false);
-        $this->SetMargins(12, 12, 12, true);
-        $this->SetAutoPageBreak(true, 12);
-        $this->SetY(12);
+        $this->SetMargins(15, 14, 15, true);
+        $this->SetAutoPageBreak(true, 14);
+        $this->SetY(14);
 
         if (!class_exists('Invoices_model', false)) {
             $this->ci->load->model('invoices_model');
@@ -30,6 +30,14 @@ class Payment_pdf extends App_pdf
         $this->tag     = $tag;
 
         $this->SetTitle(_l('payment') . ' #' . $this->payment->paymentid);
+    }
+
+    public function get_format_array()
+    {
+        return [
+            'orientation' => 'P',
+            'format'      => 'A4',
+        ];
     }
 
     public function prepare()
