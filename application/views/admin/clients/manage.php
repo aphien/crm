@@ -104,9 +104,18 @@
                      }
                      $totalCli  = total_rows(db_prefix().'clients',($where_summary != '' ? substr($where_summary,5) : ''));
                      $activeCli = total_rows(db_prefix().'clients','active=1'.$where_summary);
-                     $unpaidCliRow = $this->db->query('SELECT COUNT(DISTINCT clientid) AS cnt FROM '.db_prefix().'invoices WHERE status IN (1,3,4)')->row();
-                     $unpaidCli = $unpaidCliRow ? (int) $unpaidCliRow->cnt : 0;
-                     $newMonthCli = total_rows(db_prefix().'clients','datecreated LIKE "'.date('Y-m').'%"'.$where_summary);
+                     $pendingCli = total_rows(db_prefix().'clients','registration_confirmed=0'.$where_summary);
+                     $resellerCliRow = $this->db->query('SELECT COUNT(DISTINCT cg.customer_id) AS cnt FROM '.db_prefix().'customer_groups cg JOIN '.db_prefix().'customers_groups g ON g.id = cg.groupid WHERE LOWER(g.name) = "reseller"')->row();
+                     $resellerCli = $resellerCliRow ? (int) $resellerCliRow->cnt : 0;
+                     $pendingList = $this->db
+                        ->select('c.userid, c.company, c.phonenumber, c.address, c.datecreated, ct.email, ct.firstname, ct.lastname')
+                        ->from(db_prefix().'clients c')
+                        ->join(db_prefix().'contacts ct', 'ct.userid = c.userid AND ct.is_primary = 1', 'left')
+                        ->where('c.registration_confirmed', 0)
+                        ->order_by('c.userid', 'DESC')
+                        ->limit(10)
+                        ->get()
+                        ->result_array();
                      ?>
                   <hr class="hr-panel-heading" />
                   <div class="kv-pay-kpi-grid mbot15">
@@ -123,26 +132,73 @@
                         <div>
                            <div class="kv-pay-kpi-lbl">Pelanggan Aktif</div>
                            <div class="kv-pay-kpi-val"><?php echo number_format($activeCli, 0, ',', '.'); ?></div>
-                           <div class="kv-pay-kpi-sub">Siap transaksi &amp; order</div>
+                           <div class="kv-pay-kpi-sub">Siap transaksi &amp; login</div>
                         </div>
                      </div>
                      <div class="kv-pay-kpi">
-                        <span class="kv-pay-kpi-ic is-amber" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                        <span class="kv-pay-kpi-ic" aria-hidden="true"><i class="fa-solid fa-store"></i></span>
                         <div>
-                           <div class="kv-pay-kpi-lbl">Punya Piutang / DP</div>
-                           <div class="kv-pay-kpi-val"><?php echo number_format($unpaidCli, 0, ',', '.'); ?></div>
-                           <div class="kv-pay-kpi-sub">Memiliki invoice belum lunas</div>
+                           <div class="kv-pay-kpi-lbl">Akun Reseller</div>
+                           <div class="kv-pay-kpi-val"><?php echo number_format($resellerCli, 0, ',', '.'); ?></div>
+                           <div class="kv-pay-kpi-sub">Terdaftar di grup Reseller</div>
                         </div>
                      </div>
                      <div class="kv-pay-kpi">
-                        <span class="kv-pay-kpi-ic" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+                        <span class="kv-pay-kpi-ic is-amber" aria-hidden="true"><i class="fa-solid fa-user-clock"></i></span>
                         <div>
-                           <div class="kv-pay-kpi-lbl">Pelanggan Baru Bulan Ini</div>
-                           <div class="kv-pay-kpi-val"><?php echo number_format($newMonthCli, 0, ',', '.'); ?></div>
-                           <div class="kv-pay-kpi-sub">Periode <?php echo date('M Y'); ?></div>
+                           <div class="kv-pay-kpi-lbl">Menunggu Aktivasi</div>
+                           <div class="kv-pay-kpi-val"><?php echo number_format($pendingCli, 0, ',', '.'); ?></div>
+                           <div class="kv-pay-kpi-sub">Pendaftaran Klien / Reseller baru</div>
                         </div>
                      </div>
                   </div>
+                  <?php if (!empty($pendingList) && (is_admin() || has_permission('customers', '', 'edit'))) { ?>
+                  <div class="panel panel-warning mbot15" style="border-radius:14px;overflow:hidden;border:1.5px solid #d97706;">
+                     <div class="panel-heading" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                        <strong style="font-size:14px;"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Antrean Aktivasi Klien / Reseller (<?php echo count($pendingList); ?>)</strong>
+                        <span style="font-size:12px;">Klik Aktivasi agar akun dapat langsung masuk ke Portal Klien.</span>
+                     </div>
+                     <div class="table-responsive">
+                        <table class="table table-condensed no-margin">
+                           <thead>
+                              <tr>
+                                 <th>Nama / Usaha</th>
+                                 <th>No. HP / WA</th>
+                                 <th>Email</th>
+                                 <th>Alamat</th>
+                                 <th>Tanggal Daftar</th>
+                                 <th class="text-right">Aksi Aktivasi</th>
+                              </tr>
+                           </thead>
+                           <tbody>
+                              <?php foreach ($pendingList as $pc) {
+                                 $pcWa = function_exists('kv_format_wa_phone') ? kv_format_wa_phone($pc['phonenumber'] ?? '') : preg_replace('/[^0-9]/', '', (string) ($pc['phonenumber'] ?? ''));
+                                 $waMsg = rawurlencode('Halo ' . ($pc['company'] ?: $pc['firstname']) . ', akun Klien/Reseller Anda di Karya Veteran CRM telah diaktivasi. Silakan login melalui ' . site_url('authentication/login'));
+                              ?>
+                              <tr>
+                                 <td><strong><?php echo html_escape($pc['company'] ?: trim($pc['firstname'] . ' ' . $pc['lastname'])); ?></strong></td>
+                                 <td>
+                                    <?php echo html_escape($pc['phonenumber'] ?: '-'); ?>
+                                    <?php if ($pcWa !== '') { ?>
+                                       <a href="https://wa.me/<?php echo html_escape($pcWa); ?>?text=<?php echo $waMsg; ?>" target="_blank" class="btn btn-default btn-xs" title="Kirim info aktivasi via WA"><i class="fa-brands fa-whatsapp text-success"></i></a>
+                                    <?php } ?>
+                                 </td>
+                                 <td><?php echo html_escape($pc['email'] ?: '-'); ?></td>
+                                 <td><?php echo html_escape($pc['address'] ?: '-'); ?></td>
+                                 <td><?php echo _dt($pc['datecreated']); ?></td>
+                                 <td class="text-right" style="white-space:nowrap;">
+                                    <a href="<?php echo admin_url('clients/activate_client/' . (int) $pc['userid']); ?>" class="btn btn-success btn-xs">
+                                       <i class="fa-solid fa-check" aria-hidden="true"></i> Aktivasi Akun
+                                    </a>
+                                    <a href="<?php echo admin_url('clients/client/' . (int) $pc['userid']); ?>" class="btn btn-default btn-xs">Detail</a>
+                                 </td>
+                              </tr>
+                              <?php } ?>
+                           </tbody>
+                        </table>
+                     </div>
+                  </div>
+                  <?php } ?>
                   <?php } ?>
                   <hr class="hr-panel-heading" />
                   <div class="kv-has-live-search">
@@ -154,6 +210,8 @@
                      </div>
                      <div class="kv-status-chips" role="group" aria-label="Filter cepat pelanggan">
                         <button type="button" class="kv-chip is-active" data-cli-filter="">Semua Aktif</button>
+                        <button type="button" class="kv-chip" data-cli-filter="pending_activation">Menunggu Aktivasi<?php echo isset($pendingCli) && $pendingCli > 0 ? ' (' . (int) $pendingCli . ')' : ''; ?></button>
+                        <button type="button" class="kv-chip" data-cli-filter="reseller">Reseller</button>
                         <button type="button" class="kv-chip" data-cli-filter="unpaid">Punya Piutang</button>
                         <button type="button" class="kv-chip" data-cli-filter="has_wa">Ada No. WA</button>
                         <button type="button" class="kv-chip" data-cli-filter="inactive">Nonaktif</button>

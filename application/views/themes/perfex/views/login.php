@@ -64,7 +64,7 @@ $initialTrack = trim((string) ($this->input->get('track') ?? ''));
                <span class="kv-track-hint-tag"><i class="fa-brands fa-whatsapp"></i> No. HP / WA</span>
                <span class="kv-track-hint-tag"><i class="fa-solid fa-file-invoice"></i> No. Invoice</span>
                <span class="kv-track-hint-tag"><i class="fa-solid fa-clipboard-list"></i> No. SPK</span>
-               <a href="<?php echo site_url('work'); ?>" class="kv-track-hint-tag" style="margin-left:auto;background:#EFF6FF;color:#1D4ED8;text-decoration:none;"><i class="fa-solid fa-display"></i> Live Produksi (/work)</a>
+               <span class="kv-track-hint-tag"><i class="fa-solid fa-barcode"></i> No. Resi</span>
             </div>
 
             <div id="kvTrackResults" class="kv-track-results" aria-live="polite">
@@ -363,11 +363,24 @@ $initialTrack = trim((string) ($this->input->get('track') ?? ''));
       if (!btn) return;
       var resi = btn.getAttribute('data-resi') || '';
       if (!resi) return;
+      function markCopied() {
+         btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
+         setTimeout(function() { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Salin Resi'; }, 1800);
+      }
+      function fallbackCopy() {
+         var ta = document.createElement('textarea');
+         ta.value = resi;
+         ta.style.position = 'fixed';
+         ta.style.opacity = '0';
+         document.body.appendChild(ta);
+         ta.select();
+         try { document.execCommand('copy'); markCopied(); } catch (err) {}
+         document.body.removeChild(ta);
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-         navigator.clipboard.writeText(resi).then(function() {
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
-            setTimeout(function() { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Salin Resi'; }, 1800);
-         });
+         navigator.clipboard.writeText(resi).then(markCopied).catch(fallbackCopy);
+      } else {
+         fallbackCopy();
       }
    });
 

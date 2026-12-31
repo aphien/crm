@@ -146,13 +146,15 @@ class Authentication extends ClientsController
             }
         }
 
-        // 2. Match by No. Invoice (e.g. INV-068174, INV-68174, 68174)
+        // 2. Match by No. Invoice (supports INV-68176, INV-068176, INV-68176/12/2026, 68176)
         $invDigits = '';
-        if (strpos($upperQ, 'INV') !== false || (strlen($digitsOnly) >= 4 && strlen($digitsOnly) <= 8 && !preg_match('/^(08|628)/', $digitsOnly))) {
-            $invDigits = ltrim($digitsOnly, '0');
+        $strippedInvQ = preg_replace('#/\d{1,2}/\d{2,4}$#', '', $upperQ);
+        $strippedDigits = preg_replace('/[^0-9]/', '', $strippedInvQ);
+        if (strpos($upperQ, 'INV') !== false || (strlen($strippedDigits) >= 3 && strlen($strippedDigits) <= 8 && !preg_match('/^(08|628)/', $strippedDigits))) {
+            $invDigits = ltrim($strippedDigits, '0');
         }
         if ($invDigits !== '' && ctype_digit($invDigits)) {
-            $escFull = $this->db->escape_like_str($upperQ);
+            $escFull = $this->db->escape_like_str($strippedInvQ);
             $invRows = $this->db
                 ->select('id')
                 ->from($p . 'invoices')
@@ -168,6 +170,27 @@ class Authentication extends ClientsController
             foreach ($invRows as $ir) {
                 $matchedBy['invoice'] = true;
                 $matchedInvoiceIds[(int) $ir['id']] = (int) $ir['id'];
+            }
+        }
+
+        // 2b. Match by No. Resi Pengiriman (tblkv_shipments.tracking_number)
+        if ($this->db->table_exists($p . 'kv_shipments') && strlen($compactQ) >= 6) {
+            $escResi = $this->db->escape_like_str(strtoupper($compactQ));
+            $resiRows = $this->db
+                ->select('invoice_id, production_id')
+                ->from($p . 'kv_shipments')
+                ->where("UPPER(REPLACE(COALESCE(tracking_number,''), ' ', '')) LIKE '%" . $escResi . "%'", null, false)
+                ->order_by('id', 'DESC')
+                ->limit(10)
+                ->get()
+                ->result_array();
+            foreach ($resiRows as $rr) {
+                $matchedBy['resi'] = true;
+                if (!empty($rr['invoice_id'])) {
+                    $matchedInvoiceIds[(int) $rr['invoice_id']] = (int) $rr['invoice_id'];
+                } elseif (!empty($rr['production_id'])) {
+                    $standaloneSpks[(int) $rr['production_id']] = (int) $rr['production_id'];
+                }
             }
         }
 
@@ -652,13 +675,31 @@ class Authentication extends ClientsController
                 ], true);
 
                 if ($clientid) {
+                    // Auto-tag self-registered Klien / Reseller into "Reseller" customer group
+                    $resellerGrp = $this->db->where('LOWER(name)', 'reseller')->get(db_prefix() . 'customers_groups')->row();
+                    if (!$resellerGrp) {
+                        $this->db->insert(db_prefix() . 'customers_groups', ['name' => 'Reseller']);
+                        $resellerGrpId = (int) $this->db->insert_id();
+                    } else {
+                        $resellerGrpId = (int) $resellerGrp->id;
+                    }
+                    if ($resellerGrpId > 0) {
+                        $existsLink = $this->db->where('groupid', $resellerGrpId)->where('customer_id', $clientid)->count_all_results(db_prefix() . 'customer_groups');
+                        if ($existsLink == 0) {
+                            $this->db->insert(db_prefix() . 'customer_groups', [
+                                'groupid'     => $resellerGrpId,
+                                'customer_id' => $clientid,
+                            ]);
+                        }
+                    }
+
                     hooks()->do_action('after_client_register', $clientid);
 
                     if (get_option('customers_register_require_confirmation') == '1') {
                         send_customer_registered_email_to_administrators($clientid);
 
                         $this->clients_model->require_confirmation($clientid);
-                        set_alert('success', _l('customer_register_account_confirmation_approval_notice'));
+                        set_alert('success', 'Pendaftaran akun Klien / Reseller berhasil! Akun Anda sedang menunggu aktivasi dari Admin.');
                         redirect(site_url('authentication/login'));
                     }
 

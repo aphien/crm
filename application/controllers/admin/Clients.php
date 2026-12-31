@@ -441,12 +441,58 @@ class Clients extends AdminController
 
     public function confirm_registration($client_id)
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('customers', '', 'edit')) {
             access_denied('Customer Confirm Registration, ID: ' . $client_id);
         }
         $this->clients_model->confirm_registration($client_id);
-        set_alert('success', _l('customer_registration_successfully_confirmed'));
-        redirect($_SERVER['HTTP_REFERER']);
+        $this->db->where('userid', (int) $client_id)->update(db_prefix() . 'clients', ['active' => 1, 'registration_confirmed' => 1]);
+        $this->db->where('userid', (int) $client_id)->update(db_prefix() . 'contacts', ['active' => 1]);
+        if ($this->db->field_exists('email_verified_at', db_prefix() . 'contacts')) {
+            $this->db->where('userid', (int) $client_id)->where('email_verified_at IS NULL', null, false)
+                ->update(db_prefix() . 'contacts', ['email_verified_at' => date('Y-m-d H:i:s')]);
+        }
+        set_alert('success', 'Akun Klien / Reseller berhasil diaktivasi dan kini dapat langsung masuk.');
+        redirect($_SERVER['HTTP_REFERER'] ?? admin_url('clients'));
+    }
+
+    /**
+     * 1-click activation for pending Klien / Reseller registrations.
+     */
+    public function activate_client($client_id)
+    {
+        $this->confirm_registration($client_id);
+    }
+
+    /**
+     * Toggle "Reseller" group tag for a client/reseller account.
+     */
+    public function toggle_reseller($client_id)
+    {
+        if (!is_admin() && !has_permission('customers', '', 'edit')) {
+            access_denied('Toggle Reseller, ID: ' . $client_id);
+        }
+        $cid = (int) $client_id;
+        if ($cid <= 0) {
+            redirect(admin_url('clients'));
+        }
+        $p = db_prefix();
+        $grp = $this->db->where('LOWER(name)', 'reseller')->get($p . 'customers_groups')->row();
+        if (!$grp) {
+            $this->db->insert($p . 'customers_groups', ['name' => 'Reseller']);
+            $grpId = (int) $this->db->insert_id();
+        } else {
+            $grpId = (int) $grp->id;
+        }
+
+        $exists = $this->db->where('groupid', $grpId)->where('customer_id', $cid)->count_all_results($p . 'customer_groups');
+        if ($exists > 0) {
+            $this->db->where('groupid', $grpId)->where('customer_id', $cid)->delete($p . 'customer_groups');
+            set_alert('info', 'Status Reseller dihapus dari akun klien ini.');
+        } else {
+            $this->db->insert($p . 'customer_groups', ['groupid' => $grpId, 'customer_id' => $cid]);
+            set_alert('success', 'Akun klien berhasil ditandai sebagai Reseller.');
+        }
+        redirect($_SERVER['HTTP_REFERER'] ?? admin_url('clients'));
     }
 
     public function update_file_share_visibility()

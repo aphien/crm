@@ -52,9 +52,6 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
                 <a href="<?php echo site_url('authentication/login'); ?>" class="kv-reg-aside-link">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Login &amp; Lacak Pesanan
                 </a>
-                <a href="<?php echo site_url('work'); ?>" class="kv-reg-aside-link">
-                    <i class="fa-solid fa-display" aria-hidden="true"></i> Live Produksi
-                </a>
             </div>
         </aside>
 

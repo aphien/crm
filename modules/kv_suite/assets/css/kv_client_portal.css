@@ -26,19 +26,57 @@ body.customers .btn {
 body.customers nav.navbar.header {
     background: #071A3F !important;
     border: none !important;
+    min-height: 66px !important;
+    margin-bottom: 18px !important;
     box-shadow: 0 4px 16px rgba(7, 26, 63, 0.14);
+}
+
+body.customers nav.navbar.header .navbar-header {
+    display: flex;
+    align-items: center;
+    min-height: 66px;
+}
+
+body.customers nav.navbar.header .navbar-brand.logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 66px !important;
+    padding: 10px 0 !important;
+    margin: 0 !important;
+}
+
+body.customers nav.navbar.header .navbar-brand.logo img {
+    max-height: 40px !important;
+    max-width: 175px !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 4px 10px;
+    border-radius: 10px;
+    display: block;
+}
+
+body.customers nav.navbar.header .navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 66px;
 }
 
 body.customers nav.navbar.header .navbar-nav > li > a {
     color: #E2E8F0 !important;
-    font-weight: 600;
+    font-weight: 600 !important;
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+    padding: 9px 14px !important;
+    border-radius: 10px !important;
 }
 
 body.customers nav.navbar.header .navbar-nav > li > a:hover,
 body.customers nav.navbar.header .navbar-nav > li > a:focus {
     color: #FFFFFF !important;
-    background: rgba(255, 255, 255, 0.10) !important;
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12) !important;
 }
 
 body.customers nav.navbar.header .navbar-nav > li.customers-nav-item-login > a,
@@ -47,9 +85,29 @@ body.customers nav.navbar.header .navbar-nav > li.customers-nav-item-login > a:f
     background: #FFFFFF !important;
     color: #071A3F !important;
     font-weight: 700 !important;
+    font-size: 13.5px !important;
     border-radius: 10px !important;
-    padding: 8px 16px !important;
-    margin-top: 8px !important;
+    padding: 9px 18px !important;
+    margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+    body.customers nav.navbar.header .navbar-header {
+        justify-content: space-between;
+        width: 100%;
+    }
+    body.customers nav.navbar.header .navbar-brand.logo img {
+        max-height: 36px !important;
+        max-width: 150px !important;
+    }
+    body.customers nav.navbar.header .navbar-nav {
+        display: block;
+        min-height: auto;
+        padding: 8px 0 12px;
+    }
+    body.customers nav.navbar.header .navbar-nav > li {
+        margin: 4px 0;
+    }
 }
 
 /* Front Portal Layout (/authentication/login) */
@@ -90,13 +148,14 @@ body.customers nav.navbar.header .navbar-nav > li.customers-nav-item-login > a:f
 }
 
 .kv-track-logo {
-    height: 36px;
+    height: 44px;
     width: auto;
-    max-width: 140px;
+    max-width: 170px;
     object-fit: contain;
-    background: #FFFFFF;
-    padding: 4px 8px;
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 5px 12px;
+    border-radius: 12px;
+    display: block;
 }
 
 .kv-track-brand-name {
@@ -935,13 +994,15 @@ body.customers nav.navbar.header .navbar-nav > li.customers-nav-item-login > a:f
 }
 
 .kv-reg-logo {
-    width: 44px;
     height: 44px;
+    width: auto;
+    max-width: 165px;
     object-fit: contain;
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.96);
     border-radius: 12px;
-    padding: 5px;
+    padding: 5px 12px;
     flex-shrink: 0;
+    display: block;
 }
 
 .kv-reg-brand span {

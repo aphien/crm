@@ -165,7 +165,11 @@ if ($kvCliQ !== '') {
 }
 
 $kvCliSt = trim((string) $this->ci->input->post('kv_client_status'));
-if ($kvCliSt === 'unpaid') {
+if ($kvCliSt === 'pending_activation') {
+    array_push($where, 'AND ' . db_prefix() . 'clients.registration_confirmed = 0');
+} elseif ($kvCliSt === 'reseller') {
+    array_push($where, 'AND ' . db_prefix() . 'clients.userid IN (SELECT cg.customer_id FROM ' . db_prefix() . 'customer_groups cg JOIN ' . db_prefix() . 'customers_groups g ON g.id = cg.groupid WHERE LOWER(g.name) = "reseller")');
+} elseif ($kvCliSt === 'unpaid') {
     array_push($where, 'AND ' . db_prefix() . 'clients.userid IN (SELECT DISTINCT clientid FROM ' . db_prefix() . 'invoices WHERE status IN (1,3,4))');
 } elseif ($kvCliSt === 'has_wa') {
     array_push($where, 'AND ' . db_prefix() . 'clients.phonenumber IS NOT NULL AND TRIM(' . db_prefix() . 'clients.phonenumber) != ""');
@@ -218,8 +222,12 @@ foreach ($rResult as $aRow) {
     $company .= '<div class="row-options">';
     $company .= '<a href="' . admin_url('clients/client/' . $aRow['userid'] . ($isPerson && $aRow['contact_id'] ? '?group=contacts' : '')) . '">' . _l('view') . '</a>';
 
-    if ($aRow['registration_confirmed'] == 0 && is_admin()) {
-        $company .= ' | <a href="' . admin_url('clients/confirm_registration/' . $aRow['userid']) . '" class="text-success bold">' . _l('confirm_registration') . '</a>';
+    if ($aRow['registration_confirmed'] == 0 && (is_admin() || has_permission('customers', '', 'edit'))) {
+        $company .= ' | <a href="' . admin_url('clients/activate_client/' . $aRow['userid']) . '" class="text-success bold"><i class="fa-solid fa-check"></i> Aktivasi Akun</a>';
+    }
+    if (is_admin() || has_permission('customers', '', 'edit')) {
+        $isResellerRow = !empty($aRow['customerGroups']) && stripos($aRow['customerGroups'], 'reseller') !== false;
+        $company .= ' | <a href="' . admin_url('clients/toggle_reseller/' . $aRow['userid']) . '" class="text-info">' . ($isResellerRow ? 'Hapus Reseller' : 'Tandai Reseller') . '</a>';
     }
     if (!$isPerson) {
         $company .= ' | <a href="' . admin_url('invoices/invoice?customer_id=' . $aRow['userid']) . '" class="text-primary">+ Invoice</a>';
@@ -249,11 +257,15 @@ foreach ($rResult as $aRow) {
     }
     $row[] = $phoneHtml;
 
-    // Toggle active/inactive customer
-    $toggleActive = '<div class="onoffswitch" data-toggle="tooltip" data-title="' . _l('customer_active_inactive_help') . '">
-    <input type="checkbox"' . ($aRow['registration_confirmed'] == 0 ? ' disabled' : '') . ' data-switch-url="' . admin_url() . 'clients/change_client_status" name="onoffswitch" class="onoffswitch-checkbox" id="' . $aRow['userid'] . '" data-id="' . $aRow['userid'] . '" ' . ($aRow[db_prefix().'clients.active'] == 1 ? 'checked' : '') . '>
-    <label class="onoffswitch-label" for="' . $aRow['userid'] . '"></label>
-    </div>';
+    // Toggle active/inactive customer OR 1-click Activation button for pending accounts
+    if ($aRow['registration_confirmed'] == 0 && (is_admin() || has_permission('customers', '', 'edit'))) {
+        $toggleActive = '<a href="' . admin_url('clients/activate_client/' . $aRow['userid']) . '" class="btn btn-success btn-xs" style="white-space:nowrap;"><i class="fa-solid fa-check" aria-hidden="true"></i> Aktivasi</a>';
+    } else {
+        $toggleActive = '<div class="onoffswitch" data-toggle="tooltip" data-title="' . _l('customer_active_inactive_help') . '">
+        <input type="checkbox"' . ($aRow['registration_confirmed'] == 0 ? ' disabled' : '') . ' data-switch-url="' . admin_url() . 'clients/change_client_status" name="onoffswitch" class="onoffswitch-checkbox" id="' . $aRow['userid'] . '" data-id="' . $aRow['userid'] . '" ' . ($aRow[db_prefix().'clients.active'] == 1 ? 'checked' : '') . '>
+        <label class="onoffswitch-label" for="' . $aRow['userid'] . '"></label>
+        </div>';
+    }
 
     // For exporting
     $toggleActive .= '<span class="hide">' . ($aRow[db_prefix().'clients.active'] == 1 ? _l('is_active_export') : _l('is_not_active_export')) . '</span>';
@@ -265,7 +277,8 @@ foreach ($rResult as $aRow) {
     if ($aRow['customerGroups']) {
         $groups = explode(',', $aRow['customerGroups']);
         foreach ($groups as $group) {
-            $groupsRow .= '<span class="label label-default mleft5 inline-block customer-group-list pointer">' . $group . '</span>';
+            $gLblCls = (strtolower(trim($group)) === 'reseller') ? 'label-primary' : 'label-default';
+            $groupsRow .= '<span class="label ' . $gLblCls . ' mleft5 inline-block customer-group-list pointer">' . html_escape(trim($group)) . '</span>';
         }
     }
 
