@@ -1085,4 +1085,153 @@
         flex: 1 1 auto !important;
         min-height: 40px !important;
     }
+
+    /* ------------------------------------------------------------------------
+       v6.7.0: Dedicated Mobile Production & SPK Board (/admin/kv_suite/production)
+       ------------------------------------------------------------------------ */
+    .kv-mob-stage-tabs {
+        display: flex !important;
+        align-items: center;
+        gap: 7px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        padding: 2px 2px 10px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+    }
+
+    .kv-mob-stage-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .kv-mob-stage-tab {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--ay-border);
+        background: var(--ay-card);
+        color: var(--ay-ink);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .kv-mob-stage-tab.is-active {
+        background: var(--ay-navy);
+        border-color: var(--ay-navy);
+        color: #ffffff;
+    }
+
+    .kv-mob-stage-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+    }
+
+    .kv-mob-stage-tab.is-active .kv-mob-stage-dot {
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .kv-mob-stage-cnt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--ay-surface);
+        color: var(--ay-ink-soft);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .kv-mob-stage-tab.is-active .kv-mob-stage-cnt {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+
+    .kv-kanban-wrap {
+        gap: 12px !important;
+        padding: 2px 2px 14px !important;
+        scroll-snap-type: x mandatory !important;
+    }
+
+    .kv-kanban-col {
+        flex: 0 0 88% !important;
+        min-width: 0 !important;
+        max-width: 88% !important;
+        border-radius: 16px !important;
+        scroll-snap-align: start !important;
+    }
+
+    .kv-kanban-wrap.is-mob-filtered {
+        overflow-x: visible !important;
+        scroll-snap-type: none !important;
+    }
+
+    .kv-kanban-wrap.is-mob-filtered .kv-kanban-col {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+
+    .kv-kanban-col.is-mob-hidden {
+        display: none !important;
+    }
+
+    .kv-kanban-head {
+        padding: 11px 13px !important;
+        font-size: 13px !important;
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    .kv-kanban-body {
+        padding: 10px !important;
+        min-height: 150px !important;
+    }
+
+    .kv-spk-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+        cursor: default !important;
+    }
+
+    .kv-spk-card .kv-drag-grip {
+        display: none !important;
+    }
+
+    .kv-spk-card .kv-stage-select {
+        min-height: 38px !important;
+        font-size: 13px !important;
+        border-radius: 10px !important;
+    }
+
+    .kv-spk-card .kv-row-actions {
+        gap: 6px !important;
+    }
+
+    .kv-spk-card .kv-row-actions .btn {
+        min-height: 34px !important;
+        height: 34px !important;
+        font-size: 12px !important;
+        padding: 0 10px !important;
+    }
+
+    .kv-spk-card .kv-row-actions .btn.kv-btn-icon-only {
+        flex: 0 0 34px !important;
+        width: 34px !important;
+        padding: 0 !important;
+    }
+
+    .kv-spk-thumb-wrap img {
+        height: 150px !important;
+    }
 }

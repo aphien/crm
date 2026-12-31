@@ -6,16 +6,6 @@
          <?php if(has_permission('invoices','','create')){ ?>
             <a href="<?php echo admin_url('invoices/invoice'); ?>" class="btn btn-info pull-left new new-invoice-list mright5"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?php echo _l('create_new_invoice'); ?></a>
          <?php } ?>
-         <?php if(!isset($project)){ ?>
-               <a href="<?php echo admin_url('invoices/recurring'); ?>" class="btn btn-default pull-left mright5 kv-hide-mobile">
-                  <i class="fa-solid fa-repeat" aria-hidden="true"></i> <?php echo _l('invoices_list_recurring'); ?>
-               </a>
-         <?php } ?>
-          <?php if (!isset($project) && !isset($customer) && staff_can('create', 'payments')) { ?>
-              <button id="add-batch-payment" onclick="add_batch_payment()" class="btn btn-default pull-left kv-hide-mobile">
-                  <i class="fa-solid fa-layer-group" aria-hidden="true"></i> <?php echo _l('batch_payments'); ?>
-              </button>
-          <?php } ?>
          <div class="display-block text-right">
             <div class="btn-group pull-right mleft4 invoice-view-buttons btn-with-tooltip-group _filter_data" data-toggle="tooltip" data-title="<?php echo _l('filter_by'); ?>">
                <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -38,13 +28,9 @@
                      <?php echo _l('invoices_list_not_have_payment'); ?>
                      </a>
                   </li>
-                  <li>
-                     <a href="#" data-cview="recurring" onclick="dt_custom_view('recurring','.table-invoices','recurring'); return false;">
-                     <?php echo _l('invoices_list_recurring'); ?>
-                     </a>
-                  </li>
                   <li class="divider"></li>
-                  <?php foreach($invoices_statuses as $status){ ?>
+                  <?php foreach($invoices_statuses as $status){
+                     if ((int) $status === Invoices_model::STATUS_OVERDUE) { continue; } ?>
                   <li class="<?php if($status == $this->input->get('status')){echo 'active';} ?>">
                      <a href="#" data-cview="invoices_<?php echo $status; ?>" onclick="dt_custom_view('invoices_<?php echo $status; ?>','.table-invoices','invoices_<?php echo $status; ?>'); return false;"><?php echo format_invoice_status($status,'',false); ?></a>
                   </li>
@@ -108,7 +94,6 @@
                      <button type="button" class="kv-chip is-active" data-inv-cview="">Semua</button>
                      <button type="button" class="kv-chip" data-inv-cview="invoices_1">Belum Dibayar</button>
                      <button type="button" class="kv-chip" data-inv-cview="invoices_3">Sebagian</button>
-                     <button type="button" class="kv-chip" data-inv-cview="invoices_4">Jatuh Tempo</button>
                      <button type="button" class="kv-chip" data-inv-cview="invoices_2">Lunas</button>
                   </div>
                   <span id="kvInvoiceSearchMeta" class="kv-search-meta">Live AJAX aktif</span>

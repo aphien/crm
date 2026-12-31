@@ -12,7 +12,7 @@
 </div>
 <?php $this->load->view('admin/includes/modals/sales_attach_file'); ?>
 <div id="modal-wrapper"></div>
-<script>var hidden_columns = [2,6,7,8];</script>
+<script>var hidden_columns = [2,6];</script>
 <?php init_tail(); ?>
 <script>
 	$(function(){

@@ -24,6 +24,7 @@
 .kv-spk-thumb-wrap img { width:100%; height:118px; object-fit:cover; display:block; transition:transform .2s ease; }
 .kv-spk-thumb-wrap:hover img { transform:scale(1.03); }
 .kv-spk-thumb-badge { position:absolute; right:6px; bottom:6px; background:rgba(7,26,63,.82); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; }
+.kv-mob-stage-tabs { display:none; }
 </style>
 <div id="wrapper">
     <div class="content">
@@ -55,6 +56,26 @@
                             <span id="kvProdSearchMeta" class="kv-search-meta">Live AJAX Search aktif</span>
                         </div>
                         <hr class="hr-panel-heading" />
+
+                        <?php
+                        $kvTotalSpkCount = 0;
+                        foreach ($stages as $skCnt => $smCnt) {
+                            $kvTotalSpkCount += count($board[$skCnt] ?? []);
+                        }
+                        ?>
+                        <div class="kv-mob-stage-tabs" role="tablist" aria-label="Pilih tahap produksi">
+                            <button type="button" class="kv-mob-stage-tab is-active" data-stage-filter="all">
+                                <span>Semua</span>
+                                <span class="kv-mob-stage-cnt" data-stage-count="all"><?php echo $kvTotalSpkCount; ?></span>
+                            </button>
+                            <?php foreach ($stages as $stageKey => $meta): $stCnt = count($board[$stageKey] ?? []); ?>
+                            <button type="button" class="kv-mob-stage-tab" data-stage-filter="<?php echo html_escape($stageKey); ?>">
+                                <span class="kv-mob-stage-dot" style="background:<?php echo html_escape($meta['color']); ?>;"></span>
+                                <span><?php echo html_escape($meta['label']); ?></span>
+                                <span class="kv-mob-stage-cnt" data-stage-count="<?php echo html_escape($stageKey); ?>"><?php echo $stCnt; ?></span>
+                            </button>
+                            <?php endforeach; ?>
+                        </div>
 
                         <div class="kv-kanban-wrap">
                             <?php foreach ($stages as $stageKey => $meta): $cards = $board[$stageKey] ?? []; ?>
@@ -542,8 +563,8 @@ $(function() {
                 '<button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="' + esc(editPayload) + '" title="Edit SPK &amp; Desain"><i class="fa-solid fa-pen"></i> Edit</button>' +
                 '<a href="' + esc(c.print_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa fa-print"></i> SPK</a>' +
                 (c.client_phone ? '<button type="button" class="btn btn-success btn-xs kv-prod-wa-btn" data-phone="' + esc(c.client_phone) + '" data-client-id="' + c.client_id + '" data-invoice-id="' + c.invoice_id + '" data-message="' + esc(c.wa_message) + '"><i class="fa fa-whatsapp"></i> WA</button>' : '') +
-                (c.invoice_url ? '<a href="' + esc(c.invoice_url) + '" class="btn btn-info btn-xs" title="Buka Invoice"><i class="fa fa-file-text-o"></i></a>' : '') +
-                '<a href="' + esc(c.delete_url) + '" class="btn btn-danger btn-xs _delete" onclick="return confirm(\'Hapus SPK ini?\');"><i class="fa fa-trash"></i></a>' +
+                (c.invoice_url ? '<a href="' + esc(c.invoice_url) + '" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur"><i class="fa fa-file-text-o"></i></a>' : '') +
+                '<a href="' + esc(c.delete_url) + '" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm(\'Hapus SPK ini?\');" title="Hapus SPK"><i class="fa fa-trash"></i></a>' +
             '</div>' +
         '</div>';
     }
@@ -568,9 +589,12 @@ $(function() {
                 var st = grouped[item.stage] ? item.stage : 'design_queue';
                 grouped[st].push(item);
             });
+            var totalAll = 0;
             Object.keys(grouped).forEach(function(st) {
+                totalAll += grouped[st].length;
                 var $col = $('.kv-kanban-col[data-stage="' + st + '"]');
                 $col.find('.kv-kanban-head .badge').text(grouped[st].length);
+                $('.kv-mob-stage-cnt[data-stage-count="' + st + '"]').text(grouped[st].length);
                 var $body = $col.find('.kv-kanban-body');
                 if (!grouped[st].length) {
                     $body.html('<div class="kv-kanban-empty text-muted text-center" style="font-size:12px;padding:24px 8px;">' + (q ? 'Tidak ada SPK cocok' : 'Belum ada SPK di tahap ini') + '</div>');
@@ -578,6 +602,7 @@ $(function() {
                     $body.html(grouped[st].map(buildSpkCard).join(''));
                 }
             });
+            $('.kv-mob-stage-cnt[data-stage-count="all"]').text(totalAll);
             $('#kvProdSearchMeta').text(res.count + ' SPK ditemukan');
         }).catch(function(err) {
             if (err && err.name === 'AbortError') return;
@@ -588,11 +613,17 @@ $(function() {
     // HTML5 Drag & Drop across Kanban columns
     var draggedCard = null;
     function syncKanbanCounts() {
+        var totalAll = 0;
         $('.kv-kanban-col').each(function() {
             var $col = $(this);
+            var st = $col.attr('data-stage') || '';
             var $body = $col.find('.kv-kanban-body');
             var cnt = $body.find('.kv-spk-card').length;
+            totalAll += cnt;
             $col.find('.kv-kanban-head .badge').text(cnt);
+            if (st) {
+                $('.kv-mob-stage-cnt[data-stage-count="' + st + '"]').text(cnt);
+            }
             if (cnt === 0) {
                 if ($body.find('.kv-kanban-empty').length === 0) {
                     $body.html('<div class="kv-kanban-empty text-muted text-center" style="font-size:12px;padding:24px 8px;">Belum ada SPK di tahap ini</div>');
@@ -601,7 +632,26 @@ $(function() {
                 $body.find('.kv-kanban-empty').remove();
             }
         });
+        $('.kv-mob-stage-cnt[data-stage-count="all"]').text(totalAll);
     }
+
+    // Mobile Stage Quick-Filter Tabs
+    $(document).on('click', '.kv-mob-stage-tab', function() {
+        var st = $(this).attr('data-stage-filter') || 'all';
+        $('.kv-mob-stage-tab').removeClass('is-active');
+        $(this).addClass('is-active');
+        var $wrap = $('.kv-kanban-wrap');
+        if (st === 'all') {
+            $wrap.removeClass('is-mob-filtered');
+            $('.kv-kanban-col').removeClass('is-mob-hidden');
+        } else {
+            $wrap.addClass('is-mob-filtered');
+            $('.kv-kanban-col').each(function() {
+                $(this).toggleClass('is-mob-hidden', $(this).attr('data-stage') !== st);
+            });
+            $wrap.scrollLeft(0);
+        }
+    });
 
     $(document).on('dragstart', '.kv-spk-card', function(e) {
         draggedCard = this;
