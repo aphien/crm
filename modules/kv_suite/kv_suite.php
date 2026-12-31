@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.7.1
+Version: 6.8.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.7.1');
+define('KV_SUITE_ASSETS_VER', '6.8.0');
 
 $CI = &get_instance();
 if (isset($CI->db)) {
@@ -215,12 +215,6 @@ function kv_suite_init_menu_items()
             'href'     => admin_url('kv_suite/payroll'),
             'position' => 34,
             'icon'     => 'fa-solid fa-money-check-dollar',
-        ]);
-        $CI->app_menu->add_sidebar_menu_item('kv-performance', [
-            'name'     => 'Kinerja & Bonus',
-            'href'     => admin_url('kv_suite/kv_ops/performance'),
-            'position' => 36,
-            'icon'     => 'fa-solid fa-trophy',
         ]);
     }
 
@@ -657,6 +651,38 @@ function kv_suite_streamline_customer_tabs($tabs)
 }
 
 /**
+ * Send a real Perfex admin notification to active admins (safely ignoring errors).
+ */
+function kv_suite_notify_admins($description, $link = '')
+{
+    if (!function_exists('add_notification')) {
+        return;
+    }
+    $CI = &get_instance();
+    if (!isset($CI->db)) {
+        return;
+    }
+    $admins = $CI->db->select('staffid')
+        ->where('admin', 1)
+        ->where('active', 1)
+        ->get(db_prefix() . 'staff')
+        ->result_array();
+    foreach ($admins as $adm) {
+        $toId = (int) ($adm['staffid'] ?? 0);
+        if ($toId <= 0) {
+            continue;
+        }
+        @add_notification([
+            'description'     => $description,
+            'touserid'        => $toId,
+            'link'            => $link,
+            'fromcompany'     => 1,
+            'additional_data' => serialize([]),
+        ]);
+    }
+}
+
+/**
  * Automatically set linked SPK production order(s) to 'completed' when invoice status becomes PAID.
  */
 function kv_suite_auto_complete_spk_on_invoice_paid($data)
@@ -672,11 +698,15 @@ function kv_suite_auto_complete_spk_on_invoice_paid($data)
     }
     $CI = &get_instance();
     $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
-    $CI->kv_suite_model->complete_production_for_paid_invoice($invoiceId);
+    $affected = $CI->kv_suite_model->complete_production_for_paid_invoice($invoiceId);
+    if ($affected > 0) {
+        $invNo = function_exists('format_invoice_number') ? format_invoice_number($invoiceId) : ('INV-' . $invoiceId);
+        kv_suite_notify_admins('Faktur ' . $invNo . ' Lunas. Status SPK otomatis diperbarui ke Selesai.', 'kv_suite/production');
+    }
 }
 
 /**
- * Fallback trigger after a payment is added: if the invoice is now PAID, mark linked SPK as completed.
+ * Fallback trigger after a payment is added: notify admins & if the invoice is now PAID, mark linked SPK as completed.
  */
 function kv_suite_auto_complete_spk_on_payment_added($paymentId)
 {
@@ -685,15 +715,20 @@ function kv_suite_auto_complete_spk_on_payment_added($paymentId)
         return;
     }
     $CI = &get_instance();
-    $row = $CI->db->select('invoiceid')
+    $row = $CI->db->select('invoiceid, amount')
         ->where('id', $payId)
         ->get(db_prefix() . 'invoicepaymentrecords')
         ->row();
     if (!$row || empty($row->invoiceid)) {
         return;
     }
+    $invId = (int) $row->invoiceid;
+    $invNo = function_exists('format_invoice_number') ? format_invoice_number($invId) : ('INV-' . $invId);
+    $amtFmt = function_exists('kv_rupiah') ? kv_rupiah((float) $row->amount) : ('Rp ' . number_format((float) $row->amount, 0, ',', '.'));
+    kv_suite_notify_admins('Pembayaran masuk ' . $amtFmt . ' untuk Faktur ' . $invNo, 'invoices/list_invoices/' . $invId);
+
     $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
-    $CI->kv_suite_model->complete_production_for_paid_invoice((int) $row->invoiceid);
+    $CI->kv_suite_model->complete_production_for_paid_invoice($invId);
 }
 
 /**

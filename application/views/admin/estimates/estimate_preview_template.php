@@ -15,31 +15,8 @@
                      </a>
                   </li>
                   <li role="presentation">
-                     <a href="#tab_tasks" onclick="init_rel_tasks_table(<?php echo $estimate->id; ?>,'estimate'); return false;" aria-controls="tab_tasks" role="tab" data-toggle="tab">
-                     <?php echo _l('tasks'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation">
                      <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
                      <?php echo _l('estimate_view_activity_tooltip'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation">
-                     <a href="#tab_reminders" onclick="initDataTable('.table-reminders', admin_url + 'misc/get_reminders/' + <?php echo $estimate->id ;?> + '/' + 'estimate', undefined, undefined, undefined,[1,'asc']); return false;" aria-controls="tab_reminders" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate_reminders'); ?>
-                     <?php
-                        $total_reminders = total_rows(db_prefix().'reminders',
-                          array(
-                           'isnotified'=>0,
-                           'staff'=>get_staff_user_id(),
-                           'rel_type'=>'estimate',
-                           'rel_id'=>$estimate->id
-                           )
-                          );
-                        if($total_reminders > 0){
-                          echo '<span class="badge">'.$total_reminders.'</span>';
-                        }
-                        ?>
                      </a>
                   </li>
                   <li role="presentation" class="tab-separator">
@@ -50,24 +27,6 @@
                            <span class="badge"><?php echo $totalNotes; ?></span>
                         <?php } ?>
                      </span>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" title="<?php echo _l('emails_tracking'); ?>" class="tab-separator">
-                     <a href="#tab_emails_tracking" aria-controls="tab_emails_tracking" role="tab" data-toggle="tab">
-                     <?php if(!is_mobile()){ ?>
-                     <i class="fa fa-envelope-open-o" aria-hidden="true"></i>
-                     <?php } else { ?>
-                     <?php echo _l('emails_tracking'); ?>
-                     <?php } ?>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" data-title="<?php echo _l('view_tracking'); ?>" class="tab-separator">
-                     <a href="#tab_views" aria-controls="tab_views" role="tab" data-toggle="tab">
-                     <?php if(!is_mobile()){ ?>
-                     <i class="fa fa-eye"></i>
-                     <?php } else { ?>
-                     <?php echo _l('view_tracking'); ?>
-                     <?php } ?>
                      </a>
                   </li>
                   <li role="presentation" data-toggle="tooltip" data-title="<?php echo _l('toggle_full_view'); ?>" class="tab-separator toggle_view">
@@ -428,23 +387,6 @@
                   </div>
                </div>
             </div>
-            <div role="tabpanel" class="tab-pane" id="tab_tasks">
-               <?php init_relation_tasks_table(array('data-new-rel-id'=>$estimate->id,'data-new-rel-type'=>'estimate')); ?>
-            </div>
-            <div role="tabpanel" class="tab-pane" id="tab_reminders">
-               <a href="#" data-toggle="modal" class="btn btn-info" data-target=".reminder-modal-estimate-<?php echo $estimate->id; ?>"><i class="fa fa-bell-o"></i> <?php echo _l('estimate_set_reminder_title'); ?></a>
-               <hr />
-               <?php render_datatable(array( _l( 'reminder_description'), _l( 'reminder_date'), _l( 'reminder_staff'), _l( 'reminder_is_notified')), 'reminders'); ?>
-               <?php $this->load->view('admin/includes/modals/reminder',array('id'=>$estimate->id,'name'=>'estimate','members'=>$members,'reminder_title'=>_l('estimate_set_reminder_title'))); ?>
-            </div>
-            <div role="tabpanel" class="tab-pane" id="tab_emails_tracking">
-               <?php
-                  $this->load->view('admin/includes/emails_tracking',array(
-                     'tracked_emails'=>
-                     get_tracked_emails($estimate->id, 'estimate'))
-                  );
-                  ?>
-            </div>
             <div role="tabpanel" class="tab-pane" id="tab_notes">
                <?php echo form_open(admin_url('estimates/add_note/'.$estimate->id),array('id'=>'sales-notes','class'=>'estimate-notes-form')); ?>
                <?php echo render_textarea('description'); ?>
@@ -516,22 +458,6 @@
                      </div>
                   </div>
                </div>
-            </div>
-            <div role="tabpanel" class="tab-pane" id="tab_views">
-               <?php
-                  $views_activity = get_views_tracking('estimate',$estimate->id);
-                  if(count($views_activity) === 0) {
-                     echo '<h4 class="no-mbot">'._l('not_viewed_yet',_l('estimate_lowercase')).'</h4>';
-                  }
-                  foreach($views_activity as $activity){ ?>
-               <p class="text-success no-margin">
-                  <?php echo _l('view_date') . ': ' . _dt($activity['date']); ?>
-               </p>
-               <p class="text-muted">
-                  <?php echo _l('view_ip') . ': ' . $activity['view_ip']; ?>
-               </p>
-               <hr />
-               <?php } ?>
             </div>
          </div>
       </div>

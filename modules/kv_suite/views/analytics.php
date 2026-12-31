@@ -83,7 +83,6 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <a href="<?php echo admin_url('kv_suite/kv_ops/profit_loss'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-chart-line"></i> Laba Rugi</a>
                     <a href="<?php echo admin_url('kv_suite/kv_ops/inventory'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-warehouse"></i> Stok Bahan</a>
-                    <a href="<?php echo admin_url('kv_suite/kv_ops/performance'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-trophy"></i> Performa</a>
                 </div>
             </div>
             <div class="kv-act-list">

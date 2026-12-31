@@ -8,7 +8,6 @@ $aColumns = [
     db_prefix() . 'invoicepaymentrecords.id as id',
     'invoiceid',
     'paymentmode',
-    'transactionid',
     get_sql_select_client_company(),
     'amount',
     db_prefix() . 'invoicepaymentrecords.date as date',
@@ -119,8 +118,6 @@ foreach ($rResult as $aRow) {
         $outputPaymentMode .= ' - ' . $aRow['paymentmethod'];
     }
     $row[] = $outputPaymentMode;
-
-    $row[] = $aRow['transactionid'];
 
     $row[] = '<a href="' . admin_url('clients/client/' . $aRow['clientid']) . '">' . $aRow['company'] . '</a>';
 

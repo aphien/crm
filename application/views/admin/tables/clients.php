@@ -11,8 +11,6 @@ $aColumns = [
     '1',
     db_prefix().'clients.userid as userid',
     'company',
-    'firstname',
-    'email',
     db_prefix().'clients.phonenumber as phonenumber',
     db_prefix().'clients.active',
     '(SELECT GROUP_CONCAT(name SEPARATOR ",") FROM '.db_prefix().'customer_groups JOIN '.db_prefix().'customers_groups ON '.db_prefix().'customer_groups.groupid = '.db_prefix().'customers_groups.id WHERE customer_id = '.db_prefix().'clients.userid ORDER by name ASC) as customerGroups',
@@ -239,12 +237,6 @@ foreach ($rResult as $aRow) {
     $company .= '</div>';
 
     $row[] = $company;
-
-    // Primary contact
-    $row[] = ($aRow['contact_id'] ? '<a href="' . admin_url('clients/client/' . $aRow['userid'] . '?contactid=' . $aRow['contact_id']) . '" target="_blank">' . $aRow['firstname'] . ' ' . $aRow['lastname'] . '</a>' : '');
-
-    // Primary contact email
-    $row[] = ($aRow['email'] ? '<a href="mailto:' . $aRow['email'] . '">' . $aRow['email'] . '</a>' : '');
 
     // Primary contact phone + 1-click WhatsApp button
     $phoneHtml = '';

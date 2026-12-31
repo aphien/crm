@@ -4442,3 +4442,54 @@ body.admin .modal-title {
     object-fit: contain;
     display: block;
 }
+
+/* ==========================================================================
+   v6.8.0: Universal Table Drag & Drop + Resize Stability + Logo Toggle
+   ========================================================================== */
+tr.kv-draggable-row {
+    cursor: grab;
+    transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+tr.kv-draggable-row:active {
+    cursor: grabbing;
+}
+
+tr.kv-row-dragging {
+    opacity: 0.45 !important;
+    background: var(--ay-blue-soft) !important;
+}
+
+tr.kv-row-drop-above > td {
+    box-shadow: inset 0 2.5px 0 0 var(--ay-blue) !important;
+}
+
+tr.kv-row-drop-below > td {
+    box-shadow: inset 0 -2.5px 0 0 var(--ay-blue) !important;
+}
+
+.kv-logo-card.is-inactive {
+    border-style: dashed;
+}
+
+.kv-logo-card .kv-logo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Prevent broken/clipped layout during window resize / minimize / maximize */
+html, body {
+    max-width: 100vw;
+    overflow-x: clip;
+}
+
+#wrapper {
+    min-width: 0;
+    transition: margin-left 0.2s ease, width 0.2s ease;
+}
+
+.dataTables_wrapper table.dataTable {
+    width: 100% !important;
+}

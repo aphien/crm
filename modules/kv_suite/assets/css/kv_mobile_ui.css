@@ -1234,4 +1234,64 @@
     .kv-spk-thumb-wrap img {
         height: 150px !important;
     }
+
+    /* ------------------------------------------------------------------------
+       v6.8.0: Enhanced Mobile Polish (Logos, Payments, Clients, Notifications)
+       ------------------------------------------------------------------------ */
+    .table-responsive > table,
+    .dataTables_wrapper table.dataTable {
+        min-width: 500px !important;
+    }
+
+    .kv-logo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .kv-logo-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .kv-logo-card .kv-logo-actions {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .kv-logo-card .kv-logo-actions .btn,
+    .kv-logo-card .kv-logo-actions form {
+        flex: 1 1 auto;
+    }
+
+    .kv-logo-card .kv-logo-actions form .btn {
+        width: 100%;
+    }
+
+    .notifications-wrapper.open .dropdown-menu.kv-notif-menu {
+        max-height: 74dvh !important;
+        overflow-y: auto !important;
+        box-shadow: 0 18px 42px rgba(7, 26, 63, 0.28) !important;
+    }
+
+    .kv-pay-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .kv-pay-kpi {
+        padding: 11px !important;
+        border-radius: 14px !important;
+    }
+
+    .kv-act-panel {
+        padding: 12px !important;
+        border-radius: 16px !important;
+    }
+
+    .kv-act-head {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
 }

@@ -132,14 +132,8 @@ class Kv_ops extends AdminController
 
     public function performance()
     {
-        $this->require_access('kv_payroll', 'view');
-        $ym    = trim((string) ($this->input->get('period') ?: date('Y-m')));
-        $cpct  = (float) ($this->input->get('comm_pct') !== null && $this->input->get('comm_pct') !== '' ? $this->input->get('comm_pct') : 5);
-        $sbon  = (float) ($this->input->get('spk_bonus') !== null && $this->input->get('spk_bonus') !== '' ? $this->input->get('spk_bonus') : 15000);
-
-        $data['title'] = 'Performa & Bonus Staf / Reseller';
-        $data['perf']  = $this->kv_ops_model->get_performance_report($ym, $cpct, $sbon);
-        $this->load->view('kv_suite/performance', $data);
+        set_alert('info', 'Fitur Kinerja & Bonus telah dinonaktifkan.');
+        redirect(admin_url('kv_suite'));
     }
 
     // =========================================================================

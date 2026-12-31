@@ -62,31 +62,8 @@
                   </li>
                   <?php } ?>
                   <li role="presentation">
-                     <a href="#tab_tasks" onclick="init_rel_tasks_table(<?php echo $invoice->id; ?>,'invoice'); return false;" aria-controls="tab_tasks" role="tab" data-toggle="tab">
-                     <?php echo _l('tasks'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation">
                      <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
                      <?php echo _l('invoice_view_activity_tooltip'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation">
-                     <a href="#tab_reminders" onclick="initDataTable('.table-reminders', admin_url + 'misc/get_reminders/' + <?php echo $invoice->id ;?> + '/' + 'invoice', undefined, undefined,undefined,[1,'asc']); return false;" aria-controls="tab_reminders" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate_reminders'); ?>
-                     <?php
-                        $total_reminders = total_rows(db_prefix().'reminders',
-                         array(
-                          'isnotified'=>0,
-                          'staff'=>get_staff_user_id(),
-                          'rel_type'=>'invoice',
-                          'rel_id'=>$invoice->id
-                        )
-                        );
-                        if($total_reminders > 0){
-                         echo '<span class="badge">'.$total_reminders.'</span>';
-                        }
-                        ?>
                      </a>
                   </li>
                   <li role="presentation" class="tab-separator">
@@ -96,24 +73,6 @@
                      <span class="badge"><?php echo $totalNotes; ?></span>
                      <?php } ?>
                      </span>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" title="<?php echo _l('emails_tracking'); ?>" class="tab-separator">
-                     <a href="#tab_emails_tracking" aria-controls="tab_emails_tracking" role="tab" data-toggle="tab">
-                     <?php if(!is_mobile()){ ?>
-                     <i class="fa fa-envelope-open-o" aria-hidden="true"></i>
-                     <?php } else { ?>
-                     <?php echo _l('emails_tracking'); ?>
-                     <?php } ?>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" title="<?php echo _l('view_tracking'); ?>" class="tab-separator">
-                     <a href="#tab_views" aria-controls="tab_views" role="tab" data-toggle="tab">
-                     <?php if(!is_mobile()){ ?>
-                     <i class="fa fa-eye"></i>
-                     <?php } else { ?>
-                     <?php echo _l('view_tracking'); ?>
-                     <?php } ?>
                      </a>
                   </li>
                   <li role="presentation" data-toggle="tooltip" data-title="<?php echo _l('toggle_full_view'); ?>" class="tab-separator toggle_view">
@@ -274,15 +233,6 @@
                </div>
             </div>
             <?php } ?>
-            <div role="tabpanel" class="tab-pane" id="tab_tasks">
-               <?php init_relation_tasks_table(array('data-new-rel-id'=>$invoice->id,'data-new-rel-type'=>'invoice')); ?>
-            </div>
-            <div role="tabpanel" class="tab-pane" id="tab_reminders">
-               <a href="#" class="btn btn-info btn-xs" data-toggle="modal" data-target=".reminder-modal-invoice-<?php echo $invoice->id; ?>"><i class="fa fa-bell-o"></i> <?php echo _l('invoice_set_reminder_title'); ?></a>
-               <hr />
-               <?php render_datatable(array( _l( 'reminder_description'), _l( 'reminder_date'), _l( 'reminder_staff'), _l( 'reminder_is_notified')), 'reminders'); ?>
-               <?php $this->load->view('admin/includes/modals/reminder',array('id'=>$invoice->id,'name'=>'invoice','members'=>$members,'reminder_title'=>_l('invoice_set_reminder_title'))); ?>
-            </div>
             <?php if(count($invoice_recurring_invoices) > 0 || $invoice->recurring != 0){ ?>
             <div role="tabpanel" class="tab-pane" id="tab_child_invoices">
                <?php if(count($invoice_recurring_invoices)){ ?>
@@ -307,14 +257,6 @@
                <?php } ?>
             </div>
             <?php } ?>
-            <div role="tabpanel" class="tab-pane" id="tab_emails_tracking">
-               <?php
-                  $this->load->view('admin/includes/emails_tracking',array(
-                     'tracked_emails'=>
-                     get_tracked_emails($invoice->id, 'invoice'))
-                  );
-                  ?>
-            </div>
             <div role="tabpanel" class="tab-pane" id="tab_notes">
                <?php echo form_open(admin_url('invoices/add_note/'.$invoice->id),array('id'=>'sales-notes','class'=>'invoice-notes-form')); ?>
                <?php echo render_textarea('description'); ?>
@@ -382,22 +324,6 @@
                      </div>
                   </div>
                </div>
-            </div>
-            <div role="tabpanel" class="tab-pane" id="tab_views">
-               <?php
-                  $views_activity = get_views_tracking('invoice',$invoice->id);
-                  if(count($views_activity) === 0) {
-                     echo '<h4 class="no-mbot">'._l('not_viewed_yet',_l('invoice_lowercase')).'</h4>';
-                  }
-                  foreach($views_activity as $activity){ ?>
-               <p class="text-success no-margin">
-                  <?php echo _l('view_date') . ': ' . _dt($activity['date']); ?>
-               </p>
-               <p class="text-muted">
-                  <?php echo _l('view_ip') . ': ' . $activity['view_ip']; ?>
-               </p>
-               <hr />
-               <?php } ?>
             </div>
          </div>
       </div>

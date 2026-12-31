@@ -1679,4 +1679,62 @@ class Kv_suite extends AdminController
         }
         redirect(admin_url('kv_suite/logos?tab=banks'));
     }
+
+    public function toggle_courier_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $name = trim((string) $this->input->post('courier_name'));
+            $key  = strtolower(preg_replace('/[^a-z0-9]+/i', '_', $name));
+            if ($key !== '') {
+                $disabled = kv_get_disabled_courier_logos(true);
+                if (in_array($key, $disabled, true)) {
+                    $disabled = array_values(array_diff($disabled, [$key]));
+                    $msg = 'Logo ekspedisi "' . $name . '" diaktifkan.';
+                } else {
+                    $disabled[] = $key;
+                    $msg = 'Logo ekspedisi "' . $name . '" dinonaktifkan.';
+                }
+                $this->kv_suite_model->save_settings(['disabled_courier_logos' => json_encode(array_values(array_unique($disabled)))]);
+                set_alert('success', $msg);
+            }
+        }
+        redirect(admin_url('kv_suite/logos?tab=couriers'));
+    }
+
+    public function toggle_bank_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', (string) $this->input->post('slug')));
+            if ($slug !== '') {
+                $allBanks = kv_get_bank_logos(false, true);
+                if (isset($allBanks[$slug])) {
+                    $existingRaw = $this->kv_suite_model->get_setting('custom_bank_logos', '{}');
+                    $saved = json_decode((string) $existingRaw, true);
+                    if (!is_array($saved)) {
+                        $saved = [];
+                    }
+                    $cur = $allBanks[$slug];
+                    $newActive = !empty($cur['active']) ? 0 : 1;
+                    $saved[$slug] = [
+                        'slug'           => $slug,
+                        'name'           => (string) ($cur['name'] ?? strtoupper($slug)),
+                        'brand_color'    => (string) ($cur['brand_color'] ?? '#071A3F'),
+                        'account_no'     => (string) ($cur['account_no'] ?? ''),
+                        'account_holder' => (string) ($cur['account_holder'] ?? ''),
+                        'logo_file'      => (string) ($cur['logo_file'] ?? ''),
+                        'active'         => $newActive,
+                    ];
+                    $this->kv_suite_model->save_settings(['custom_bank_logos' => json_encode($saved)]);
+                    set_alert('success', 'Logo bank "' . $cur['name'] . '" berhasil ' . ($newActive ? 'diaktifkan.' : 'dinonaktifkan.'));
+                }
+            }
+        }
+        redirect(admin_url('kv_suite/logos?tab=banks'));
+    }
 }

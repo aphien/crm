@@ -176,6 +176,38 @@ function kv_shipment_statuses()
     ];
 }
 
+function kv_get_disabled_courier_logos($forceReload = false)
+{
+    static $cache = null;
+    if ($cache !== null && !$forceReload) {
+        return $cache;
+    }
+    $cache = [];
+    if (function_exists('get_instance')) {
+        $CI = &get_instance();
+        if (isset($CI->db) && $CI->db->table_exists(db_prefix() . 'kv_settings')) {
+            $row = $CI->db->get_where(db_prefix() . 'kv_settings', ['name' => 'disabled_courier_logos'])->row();
+            if ($row && !empty($row->value)) {
+                $decoded = json_decode((string) $row->value, true);
+                if (is_array($decoded)) {
+                    $cache = array_values(array_unique(array_filter(array_map('strval', $decoded))));
+                }
+            }
+        }
+    }
+    return $cache;
+}
+
+function kv_is_courier_logo_active($courierName, $forceReload = false)
+{
+    $key = strtolower(preg_replace('/[^a-z0-9]+/i', '_', trim((string) $courierName)));
+    if ($key === '') {
+        return true;
+    }
+    $disabled = kv_get_disabled_courier_logos($forceReload);
+    return !in_array($key, $disabled, true);
+}
+
 function kv_get_custom_courier_logos($forceReload = false)
 {
     static $cache = null;
@@ -273,7 +305,7 @@ function kv_find_bank_logo($modeName)
 {
     $needle = strtolower(trim((string) $modeName));
     if ($needle === '') return null;
-    foreach (kv_get_bank_logos(false) as $b) {
+    foreach (kv_get_bank_logos(true) as $b) {
         $bName = strtolower((string) ($b['name'] ?? ''));
         $bSlug = strtolower((string) ($b['slug'] ?? ''));
         if (($bSlug !== '' && strpos($needle, $bSlug) !== false) || ($bName !== '' && strpos($needle, $bName) !== false)) {
@@ -322,10 +354,14 @@ function kv_couriers_list()
 /**
  * Resolve exact authentic logo URL(s) for any Indonesian courier / ekspedisi (custom upload wins).
  */
-function kv_courier_logo_meta($courierName, $companyLogoUrl = '')
+function kv_courier_logo_meta($courierName, $companyLogoUrl = '', $ignoreDisabled = false)
 {
     $raw = trim((string) $courierName);
     $key = strtolower($raw);
+
+    if (!$ignoreDisabled && $raw !== '' && !kv_is_courier_logo_active($raw)) {
+        return ['logos' => [], 'label' => $raw, 'disabled' => true];
+    }
 
     // 1. Check admin-uploaded custom courier logos first
     $customDir  = FCPATH . 'uploads/kv_suite/logos/couriers/';

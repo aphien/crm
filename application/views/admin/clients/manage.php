@@ -277,14 +277,6 @@
                          'name'=>_l('clients_list_company'),
                          'th_attrs'=>array('class'=>'toggleable', 'id'=>'th-company')
                         ),
-                         array(
-                         'name'=>_l('contact_primary'),
-                         'th_attrs'=>array('class'=>'toggleable', 'id'=>'th-primary-contact')
-                        ),
-                         array(
-                         'name'=>_l('company_primary_email'),
-                         'th_attrs'=>array('class'=>'toggleable', 'id'=>'th-primary-contact-email')
-                        ),
                         array(
                          'name'=>_l('clients_list_phone'),
                          'th_attrs'=>array('class'=>'toggleable', 'id'=>'th-phone')

@@ -36,27 +36,34 @@
                             <div role="tabpanel" class="tab-pane <?php echo ($active_tab !== 'banks') ? 'active' : ''; ?>" id="tab-courier-logos">
                                 <div class="kv-logo-grid">
                                     <?php foreach ($couriers as $cName):
-                                        $cKey  = strtolower(preg_replace('/[^a-z0-9]+/i', '_', $cName));
-                                        $meta  = kv_courier_logo_meta($cName, $company_logo_url);
-                                        $logo  = !empty($meta['logos']) ? $meta['logos'][0] : '';
-                                        $isCus = !empty($meta['custom']);
+                                        $cKey      = strtolower(preg_replace('/[^a-z0-9]+/i', '_', $cName));
+                                        $meta      = kv_courier_logo_meta($cName, $company_logo_url, true);
+                                        $logo      = !empty($meta['logos']) ? $meta['logos'][0] : '';
+                                        $isCus     = !empty($meta['custom']);
                                         $isBuiltin = in_array($cName, $builtin_couriers, true);
+                                        $isActive  = kv_is_courier_logo_active($cName);
                                     ?>
-                                    <div class="kv-logo-card">
+                                    <div class="kv-logo-card<?php echo $isActive ? '' : ' is-inactive'; ?>" style="<?php echo $isActive ? '' : 'opacity:.68;'; ?>">
                                         <div class="kv-logo-preview">
                                             <?php if ($logo !== ''): ?>
                                                 <img src="<?php echo html_escape($logo); ?>" alt="<?php echo html_escape($cName); ?>" />
                                             <?php else: ?>
                                                 <span class="kv-logo-placeholder"><i class="fa-solid fa-truck"></i></span>
                                             <?php endif; ?>
-                                            <span class="kv-logo-tag <?php echo $isCus ? 'is-custom' : ''; ?>">
-                                                <?php echo $isCus ? 'Custom' : 'Bawaan'; ?>
+                                            <span class="kv-logo-tag <?php echo $isActive ? 'is-active' : ''; ?>">
+                                                <?php echo $isActive ? ($isCus ? 'Aktif (Custom)' : 'Aktif') : 'Nonaktif'; ?>
                                             </span>
                                         </div>
                                         <div class="kv-logo-info">
                                             <strong><?php echo html_escape($cName); ?></strong>
                                         </div>
                                         <div class="kv-logo-actions">
+                                            <?php echo form_open(admin_url('kv_suite/toggle_courier_logo'), ['style' => 'display:inline;']); ?>
+                                                <input type="hidden" name="courier_name" value="<?php echo html_escape($cName); ?>" />
+                                                <button type="submit" class="btn <?php echo $isActive ? 'btn-success' : 'btn-default'; ?> btn-xs kv-toggle-logo-btn" title="<?php echo $isActive ? 'Nonaktifkan logo ekspedisi ini' : 'Aktifkan logo ekspedisi ini'; ?>">
+                                                    <i class="fa-solid <?php echo $isActive ? 'fa-toggle-on' : 'fa-toggle-off'; ?>"></i> <?php echo $isActive ? 'Aktif' : 'Nonaktif'; ?>
+                                                </button>
+                                            <?php echo form_close(); ?>
                                             <button type="button" class="btn btn-default btn-xs kv-upload-courier-btn" data-name="<?php echo html_escape($cName); ?>">
                                                 <i class="fa-solid fa-upload"></i> Ganti Logo
                                             </button>
@@ -112,6 +119,12 @@
                                             <?php endif; ?>
                                         </div>
                                         <div class="kv-logo-actions">
+                                            <?php echo form_open(admin_url('kv_suite/toggle_bank_logo'), ['style' => 'display:inline;']); ?>
+                                                <input type="hidden" name="slug" value="<?php echo html_escape($b['slug']); ?>" />
+                                                <button type="submit" class="btn <?php echo !empty($b['active']) ? 'btn-success' : 'btn-default'; ?> btn-xs kv-toggle-logo-btn" title="<?php echo !empty($b['active']) ? 'Nonaktifkan logo bank ini' : 'Aktifkan logo bank ini'; ?>">
+                                                    <i class="fa-solid <?php echo !empty($b['active']) ? 'fa-toggle-on' : 'fa-toggle-off'; ?>"></i> <?php echo !empty($b['active']) ? 'Aktif' : 'Nonaktif'; ?>
+                                                </button>
+                                            <?php echo form_close(); ?>
                                             <button type="button" class="btn btn-info btn-xs kv-edit-bank-btn" data-bank="<?php echo html_escape(json_encode($bPayload)); ?>">
                                                 <i class="fa-solid fa-pen"></i> Atur / Logo
                                             </button>

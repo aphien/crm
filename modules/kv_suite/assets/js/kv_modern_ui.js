@@ -718,6 +718,300 @@
                 }, 200);
             });
         });
+
+        // 3. Convert default "0" / "0.00" numeric inputs into clean placeholder="0"
+        initZeroPlaceholderInputs();
+
+        // 4. Universal Table Drag & Drop (row reorder + horizontal drag-scroll)
+        initUniversalTableDragDrop();
+
+        // 5. Reliable Notifications Dropdown & Read-State Sync
+        initNotificationsEnhancer();
+
+        // 6. Smooth Minimize / Maximize / Resize Layout & DataTable Recovery
+        initViewportResizeRecovery();
+    }
+
+    function isZeroNumericString(val) {
+        if (typeof val !== 'string') return false;
+        var t = val.trim();
+        return t === '0' || t === '0.00' || t === '0,00' || t === '0.0';
+    }
+
+    function isCandidateZeroInput(el) {
+        if (!el || el.tagName !== 'INPUT') return false;
+        if (el.readOnly || el.disabled || el.getAttribute('data-keep-zero') === '1') return false;
+        var type = (el.type || 'text').toLowerCase();
+        if (type === 'hidden' || type === 'checkbox' || type === 'radio' || type === 'date' || type === 'datetime-local' || type === 'email' || type === 'password' || type === 'file' || type === 'color' || type === 'search') {
+            return false;
+        }
+        if (type === 'number') return true;
+        var sig = ((el.name || '') + ' ' + (el.id || '') + ' ' + (el.className || '')).toLowerCase();
+        return /(amount|rate|price|qty|quantity|discount|adjustment|total|salary|bonus|deduction|allowance|cost|stock|min_stock|unit_cost|biaya|harga|nominal|dp|tax|persen|comm|limit)/.test(sig);
+    }
+
+    function normalizeZeroInputsIn(root) {
+        var scope = root || document;
+        var inputs = scope.querySelectorAll('input');
+        for (var i = 0; i < inputs.length; i++) {
+            var el = inputs[i];
+            if (!isCandidateZeroInput(el)) continue;
+            if (isZeroNumericString(el.value)) {
+                if (!el.getAttribute('placeholder')) {
+                    el.setAttribute('placeholder', '0');
+                }
+                el.setAttribute('data-kv-zero-ph', '1');
+                el.value = '';
+            }
+        }
+    }
+
+    function initZeroPlaceholderInputs() {
+        normalizeZeroInputsIn(document);
+
+        if (window.jQuery) {
+            var $ = window.jQuery;
+            $(document).on('shown.bs.modal', '.modal', function () {
+                normalizeZeroInputsIn(this);
+            });
+            $(document).on('focusin', 'input', function () {
+                if (isCandidateZeroInput(this) && isZeroNumericString(this.value)) {
+                    if (!this.getAttribute('placeholder')) {
+                        this.setAttribute('placeholder', '0');
+                    }
+                    this.setAttribute('data-kv-zero-ph', '1');
+                    this.value = '';
+                }
+            });
+            // Restore '0' right before submit only if input is still empty and was originally 0
+            $(document).on('submit', 'form', function () {
+                $(this).find('input[data-kv-zero-ph="1"]').each(function () {
+                    if ((this.value || '').trim() === '') {
+                        this.value = '0';
+                    }
+                });
+            });
+        }
+    }
+
+    function bindDraggableRows(tableEl) {
+        if (!tableEl || tableEl.classList.contains('kv-no-drag')) return;
+        var tbody = tableEl.querySelector('tbody');
+        if (!tbody) return;
+        var rows = tbody.querySelectorAll('tr');
+        for (var i = 0; i < rows.length; i++) {
+            var tr = rows[i];
+            if (tr.querySelector('.dataTables_empty') || tr.classList.contains('kv-no-drag')) continue;
+            tr.setAttribute('draggable', 'true');
+            tr.classList.add('kv-draggable-row');
+        }
+    }
+
+    function initUniversalTableDragDrop() {
+        if (!window.jQuery) return;
+        var $ = window.jQuery;
+
+        function scanAllTables() {
+            document.querySelectorAll('table.dataTable, .table-responsive table.table, table.table').forEach(bindDraggableRows);
+        }
+        scanAllTables();
+        $(document).on('draw.dt init.dt', function (e, settings) {
+            if (settings && settings.nTable) {
+                bindDraggableRows(settings.nTable);
+            } else {
+                scanAllTables();
+            }
+        });
+
+        var dragSrcRow = null;
+        var dragSrcTbody = null;
+
+        document.addEventListener('dragstart', function (e) {
+            var tr = e.target && e.target.closest ? e.target.closest('tr.kv-draggable-row') : null;
+            if (!tr) return;
+            // Do not hijack drag if user started on interactive control
+            if (e.target.closest('input, textarea, select, button, a, .onoffswitch')) {
+                e.preventDefault();
+                return;
+            }
+            dragSrcRow = tr;
+            dragSrcTbody = tr.parentNode;
+            tr.classList.add('kv-row-dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', 'kv-row'); } catch (err) {}
+            }
+        });
+
+        document.addEventListener('dragover', function (e) {
+            if (!dragSrcRow || !dragSrcTbody) return;
+            var tr = e.target && e.target.closest ? e.target.closest('tr.kv-draggable-row') : null;
+            if (!tr || tr === dragSrcRow || tr.parentNode !== dragSrcTbody) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            dragSrcTbody.querySelectorAll('tr.kv-row-drop-above, tr.kv-row-drop-below').forEach(function (r) {
+                r.classList.remove('kv-row-drop-above', 'kv-row-drop-below');
+            });
+            var rect = tr.getBoundingClientRect();
+            var isAfter = (e.clientY - rect.top) > (rect.height / 2);
+            tr.classList.add(isAfter ? 'kv-row-drop-below' : 'kv-row-drop-above');
+        });
+
+        document.addEventListener('drop', function (e) {
+            if (!dragSrcRow || !dragSrcTbody) return;
+            var tr = e.target && e.target.closest ? e.target.closest('tr.kv-draggable-row') : null;
+            if (!tr || tr === dragSrcRow || tr.parentNode !== dragSrcTbody) return;
+            e.preventDefault();
+            var rect = tr.getBoundingClientRect();
+            var isAfter = (e.clientY - rect.top) > (rect.height / 2);
+            if (isAfter) {
+                dragSrcTbody.insertBefore(dragSrcRow, tr.nextSibling);
+            } else {
+                dragSrcTbody.insertBefore(dragSrcRow, tr);
+            }
+        });
+
+        document.addEventListener('dragend', function () {
+            if (dragSrcRow) dragSrcRow.classList.remove('kv-row-dragging');
+            document.querySelectorAll('tr.kv-row-drop-above, tr.kv-row-drop-below').forEach(function (r) {
+                r.classList.remove('kv-row-drop-above', 'kv-row-drop-below');
+            });
+            dragSrcRow = null;
+            dragSrcTbody = null;
+        });
+
+        // Horizontal drag-to-scroll on table headers / scroll containers
+        var scrollDrag = null;
+        document.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) return;
+            var head = e.target && e.target.closest ? e.target.closest('.table-responsive thead, .dataTables_wrapper thead') : null;
+            if (!head) return;
+            var scroller = head.closest('.table-responsive, .dataTables_scrollBody, .dataTables_wrapper');
+            if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+            scrollDrag = { el: scroller, startX: e.pageX, startLeft: scroller.scrollLeft, moved: false };
+        });
+        document.addEventListener('mousemove', function (e) {
+            if (!scrollDrag) return;
+            var dx = e.pageX - scrollDrag.startX;
+            if (Math.abs(dx) > 5) {
+                scrollDrag.moved = true;
+                scrollDrag.el.scrollLeft = scrollDrag.startLeft - dx;
+            }
+        });
+        document.addEventListener('mouseup', function () {
+            scrollDrag = null;
+        });
+    }
+
+    function initNotificationsEnhancer() {
+        if (!window.jQuery) return;
+        var $ = window.jQuery;
+
+        function updateUnreadBadges(newCount) {
+            var cnt = Math.max(0, parseInt(newCount, 10) || 0);
+            $('.notifications-wrapper .kv-notif-menu').attr('data-total-unread', cnt);
+            if (cnt === 0) {
+                $('.icon-notifications').remove();
+                $('.kv-notif-badge').remove();
+            } else {
+                $('.icon-notifications').text(cnt);
+                $('.kv-notif-badge').text(cnt + ' baru');
+            }
+        }
+
+        // Ensure "Tandai semua dibaca" always updates UI immediately and calls Perfex endpoint
+        $(document).on('click', '.kv-notif-mark-all', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $('.kv-notif-item.is-unread').removeClass('is-unread');
+            $('.kv-notif-dot').remove();
+            updateUnreadBadges(0);
+            if (typeof admin_url !== 'undefined') {
+                $.get(admin_url + 'misc/mark_all_notifications_as_read_inline').fail(function () {
+                    $.post(admin_url + 'misc/mark_all_notifications_as_read_inline');
+                });
+            }
+        });
+
+        // Individual notification mark-as-read dot
+        $(document).on('click', '.kv-notif-dot', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var $item = $(this).closest('.kv-notif-item');
+            var nid = $item.attr('data-notification-id');
+            $item.removeClass('is-unread');
+            $(this).remove();
+            var remaining = $('.kv-notif-item.is-unread').length;
+            updateUnreadBadges(remaining);
+            if (nid && typeof admin_url !== 'undefined') {
+                $.get(admin_url + 'misc/set_notification_read_inline/' + nid);
+            }
+        });
+
+        // Clicking a notification link marks it read cleanly before navigation
+        $(document).on('click', '.kv-notif-link', function () {
+            var $item = $(this).closest('.kv-notif-item');
+            if ($item.hasClass('is-unread')) {
+                var nid = $item.attr('data-notification-id');
+                $item.removeClass('is-unread');
+                if (nid && typeof admin_url !== 'undefined') {
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(admin_url + 'misc/set_notification_read_inline/' + nid);
+                    } else {
+                        $.get(admin_url + 'misc/set_notification_read_inline/' + nid);
+                    }
+                }
+            }
+        });
+    }
+
+    function initViewportResizeRecovery() {
+        var lastIsMobile = window.innerWidth <= 991;
+        var resizeTimer = null;
+
+        function recalcLayoutAndTables() {
+            var isMobile = window.innerWidth <= 991;
+            if (isMobile !== lastIsMobile) {
+                lastIsMobile = isMobile;
+                document.body.classList.remove('show-sidebar', 'hide-sidebar');
+                if (!isMobile) {
+                    var menu = document.getElementById('menu');
+                    if (menu) menu.style.removeProperty('transform');
+                }
+            }
+            if (window.jQuery && window.jQuery.fn && window.jQuery.fn.dataTable) {
+                try {
+                    var tables = window.jQuery.fn.dataTable.tables({ visible: true, api: true });
+                    if (tables && tables.columns) {
+                        tables.columns.adjust();
+                        if (tables.responsive && typeof tables.responsive.recalc === 'function') {
+                            tables.responsive.recalc();
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(recalcLayoutAndTables, 130);
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                setTimeout(recalcLayoutAndTables, 120);
+            }
+        });
+
+        window.addEventListener('focus', function () {
+            setTimeout(recalcLayoutAndTables, 120);
+        });
+
+        if (window.jQuery) {
+            window.jQuery(document).on('click', '.hide-menu, .toggle-small-view, .toggle_view a', function () {
+                setTimeout(recalcLayoutAndTables, 260);
+            });
+        }
     }
 
     if (document.readyState === 'loading') {
