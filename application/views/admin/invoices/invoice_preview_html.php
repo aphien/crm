@@ -109,9 +109,9 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
         }
         ?>
         <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>">
-         <span id="invoice-number">
+         <strong id="invoice-number" class="kv-inv-num-bold">
             <?php echo format_invoice_number($invoice->id); ?>
-         </span>
+         </strong>
       </a>
    </h4>
    <address class="kv-inv-org-addr">
@@ -136,6 +136,14 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
       </span>
       <?php echo _d($invoice->date); ?>
    </p>
+   <div class="kv-inv-action-status kv-inv-status-below-date">
+      <?php echo format_invoice_status($invoice->status, ''); ?>
+      <?php
+         if (is_invoice_overdue($invoice)) {
+             echo '<span class="kv-inv-overdue-pill"><i class="fa-solid fa-clock" aria-hidden="true"></i> ' . _l('invoice_is_overdue', get_total_days_overdue($invoice->duedate)) . '</span>';
+         }
+      ?>
+   </div>
    <?php if(!empty($invoice->duedate)){ ?>
       <p class="no-mbot">
          <span class="bold">

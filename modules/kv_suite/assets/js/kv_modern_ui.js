@@ -730,6 +730,45 @@
 
         // 6. Smooth Minimize / Maximize / Resize Layout & DataTable Recovery
         initViewportResizeRecovery();
+
+        // 7. Desktop Golden Ratio UI/UX Settings Switcher
+        initDesktopLayoutSettings();
+    }
+
+    function initDesktopLayoutSettings() {
+        var KEY = 'kv_desktop_layout';
+        var allowed = ['golden', 'compact', 'wide'];
+        var saved = 'golden';
+        try {
+            var raw = localStorage.getItem(KEY);
+            if (raw && allowed.indexOf(raw) !== -1) saved = raw;
+        } catch (e) {}
+
+        function applyLayout(mode) {
+            if (allowed.indexOf(mode) === -1) mode = 'golden';
+            document.documentElement.setAttribute('data-desktop-layout', mode);
+            try { localStorage.setItem(KEY, mode); } catch (e) {}
+            document.querySelectorAll('.kv-dui-opt').forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.getAttribute('data-desktop-layout') === mode);
+            });
+            if (window.jQuery && window.jQuery.fn && window.jQuery.fn.dataTable) {
+                setTimeout(function () {
+                    try {
+                        window.jQuery.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+                    } catch (e) {}
+                }, 150);
+            }
+        }
+
+        applyLayout(saved);
+
+        if (window.jQuery) {
+            window.jQuery(document).on('click', '.kv-dui-opt', function (e) {
+                e.preventDefault();
+                var mode = window.jQuery(this).attr('data-desktop-layout') || 'golden';
+                applyLayout(mode);
+            });
+        }
     }
 
     function isZeroNumericString(val) {

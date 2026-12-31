@@ -83,14 +83,6 @@
             </div>
          </div>
          <div class="kv-inv-action-bar mtop15">
-            <div class="kv-inv-action-status">
-               <?php echo format_invoice_status($invoice->status, ''); ?>
-               <?php
-                  if(is_invoice_overdue($invoice)){
-                       echo '<span class="kv-inv-overdue-pill"><i class="fa-solid fa-clock" aria-hidden="true"></i> '._l('invoice_is_overdue', get_total_days_overdue($invoice->duedate)).'</span>';
-                     }
-               ?>
-            </div>
             <div class="kv-inv-action-btns _buttons">
                   <?php
                      $_tooltip = _l('invoice_sent_to_email_tooltip');

@@ -57,6 +57,35 @@ ob_end_clean();
 
       <ul class="nav navbar-nav navbar-right kv-desktop-actions">
          <?php hooks()->do_action('after_render_top_search'); ?>
+         <li class="dropdown kv-desktop-ui-wrap" id="kvDesktopUiWrap">
+            <a href="#" class="dropdown-toggle kv-hdr-icon-btn kv-desktop-ui-btn" data-toggle="dropdown" aria-expanded="false" aria-label="Pengaturan Tampilan Desktop" title="Pengaturan Tampilan Desktop (Golden Ratio)">
+               <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-right kv-desktop-ui-menu animated fadeIn">
+               <li class="kv-dui-hdr">
+                  <strong>Tampilan Desktop</strong>
+                  <span class="kv-dui-phi-badge">&phi; 1.618</span>
+               </li>
+               <li>
+                  <button type="button" class="kv-dui-opt" data-desktop-layout="golden">
+                     <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                     <span><strong>Golden Ratio (&phi;)</strong><small>Proporsi 38.2% : 61.8% &amp; ruang seimbang</small></span>
+                  </button>
+               </li>
+               <li>
+                  <button type="button" class="kv-dui-opt" data-desktop-layout="compact">
+                     <i class="fa-solid fa-compress" aria-hidden="true"></i>
+                     <span><strong>Ringkas (Compact)</strong><small>Baris tabel padat untuk data banyak</small></span>
+                  </button>
+               </li>
+               <li>
+                  <button type="button" class="kv-dui-opt" data-desktop-layout="wide">
+                     <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
+                     <span><strong>Lebar Penuh</strong><small>Memanfaatkan 100% lebar layar monitor</small></span>
+                  </button>
+               </li>
+            </ul>
+         </li>
          <li>
             <button type="button" id="kvThemeToggleBtn" class="kv-theme-toggle-btn kv-hdr-icon-btn" aria-label="Ubah mode gelap atau terang" aria-pressed="false"></button>
          </li>
