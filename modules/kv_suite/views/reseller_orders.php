@@ -6,15 +6,16 @@
             <div class="col-md-12">
                 <div class="panel_s">
                     <div class="panel-body">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-                            <div>
-                                <h3 class="no-margin bold"><i class="fa-solid fa-cart-shopping text-primary" aria-hidden="true"></i> Order Cepat Klien &amp; Reseller</h3>
-                                <p class="text-muted mtop5 no-margin">Daftar permintaan order yang dikirim langsung dari Portal Klien &amp; Reseller.</p>
+                        <div class="kv-page-head mbot15">
+                            <div class="kv-page-head-info">
+                                <h3 class="no-margin bold"><i class="fa-solid fa-cart-shopping text-primary" aria-hidden="true"></i> Pesanan Cepat Klien &amp; Reseller</h3>
+                                <p class="text-muted mtop5 no-margin">Kelola permintaan pesanan yang dikirim langsung dari Portal Klien &amp; Reseller.</p>
                             </div>
-                            <div class="btn-group btn-group-sm">
-                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders'); ?>" class="btn <?php echo $status === '' ? 'btn-primary' : 'btn-default'; ?>">Semua</a>
-                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders?status=pending'); ?>" class="btn <?php echo $status === 'pending' ? 'btn-warning' : 'btn-default'; ?>">Menunggu</a>
-                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders?status=processed'); ?>" class="btn <?php echo $status === 'processed' ? 'btn-success' : 'btn-default'; ?>">Diproses</a>
+                            <div class="kv-status-chips" role="group" aria-label="Filter status pesanan reseller">
+                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders'); ?>" class="kv-chip <?php echo $status === '' ? 'is-active' : ''; ?>">Semua</a>
+                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders?status=pending'); ?>" class="kv-chip <?php echo $status === 'pending' ? 'is-active' : ''; ?>">Menunggu</a>
+                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders?status=processed'); ?>" class="kv-chip <?php echo $status === 'processed' ? 'is-active' : ''; ?>">Diproses</a>
+                                <a href="<?php echo admin_url('kv_suite/kv_ops/reseller_orders?status=cancelled'); ?>" class="kv-chip <?php echo $status === 'cancelled' ? 'is-active' : ''; ?>">Dibatalkan</a>
                             </div>
                         </div>
 
@@ -25,7 +26,7 @@
                                         <th>Tanggal</th>
                                         <th>Klien / Reseller</th>
                                         <th>Produk</th>
-                                        <th class="text-center">Qty</th>
+                                        <th class="text-center">Jumlah</th>
                                         <th class="text-right">Estimasi Total</th>
                                         <th>Catatan</th>
                                         <th>Status</th>
@@ -34,7 +35,7 @@
                                 </thead>
                                 <tbody>
                                     <?php if (empty($orders)): ?>
-                                        <tr><td colspan="8" class="text-center text-muted">Belum ada permintaan order dari portal reseller.</td></tr>
+                                        <tr><td colspan="8" class="text-center text-muted" style="padding:28px 12px;">Belum ada permintaan pesanan dari portal reseller.</td></tr>
                                     <?php else: foreach ($orders as $o):
                                         $stLbl = $o['status'] === 'processed' ? 'label-success' : ($o['status'] === 'cancelled' ? 'label-danger' : 'label-warning');
                                         $stTxt = $o['status'] === 'processed' ? 'Diproses' : ($o['status'] === 'cancelled' ? 'Dibatalkan' : 'Menunggu');
@@ -45,7 +46,7 @@
                                         <td>
                                             <a href="<?php echo admin_url('clients/client/' . (int) $o['client_id']); ?>"><strong><?php echo html_escape($o['client_name'] ?: '-'); ?></strong></a>
                                             <?php if ($waNum !== ''): ?>
-                                                <a href="https://wa.me/<?php echo html_escape($waNum); ?>" target="_blank" class="btn btn-success btn-xs mleft5"><i class="fa-brands fa-whatsapp"></i></a>
+                                                <a href="https://wa.me/<?php echo html_escape($waNum); ?>" target="_blank" class="btn btn-success btn-xs mleft5" title="Hubungi via WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                                             <?php endif; ?>
                                         </td>
                                         <td><strong><?php echo html_escape($o['product_name']); ?></strong></td>
@@ -54,12 +55,15 @@
                                         <td><?php echo html_escape($o['notes'] ?: '-'); ?></td>
                                         <td><span class="label <?php echo $stLbl; ?>"><?php echo $stTxt; ?></span></td>
                                         <td class="text-right" style="white-space:nowrap;">
-                                            <a href="<?php echo admin_url('invoices/invoice?customer_id=' . (int) $o['client_id']); ?>" class="btn btn-primary btn-xs"><i class="fa-solid fa-file-invoice"></i> + Invoice</a>
+                                            <a href="<?php echo admin_url('invoices/invoice?customer_id=' . (int) $o['client_id']); ?>" class="btn btn-primary btn-xs"><i class="fa-solid fa-file-invoice"></i> + Faktur</a>
                                             <?php if ($o['status'] !== 'processed'): ?>
                                                 <a href="<?php echo admin_url('kv_suite/kv_ops/update_reseller_order/' . (int) $o['id'] . '/processed'); ?>" class="btn btn-success btn-xs"><i class="fa-solid fa-check"></i> Selesai</a>
                                             <?php endif; ?>
                                             <?php if ($o['status'] !== 'cancelled'): ?>
                                                 <a href="<?php echo admin_url('kv_suite/kv_ops/update_reseller_order/' . (int) $o['id'] . '/cancelled'); ?>" class="btn btn-default btn-xs">Batal</a>
+                                            <?php endif; ?>
+                                            <?php if (is_admin() || has_permission('customers', '', 'delete')): ?>
+                                                <a href="<?php echo admin_url('kv_suite/kv_ops/delete_reseller_order/' . (int) $o['id']); ?>" class="btn btn-danger btn-xs _delete" onclick="return confirm('Hapus pesanan reseller ini secara permanen?');" title="Hapus Pesanan"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus</a>
                                             <?php endif; ?>
                                         </td>
                                     </tr>

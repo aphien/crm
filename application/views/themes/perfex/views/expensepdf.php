@@ -29,7 +29,7 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 } elseif ($mainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $mainLogo)) {
     $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
 }
-$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="46" /><br />' : (pdf_logo_url() . '<br />');
+$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="55" /><br />' : (pdf_logo_url() . '<br />');
 
 // Vendor details
 $vd = $expense->vendor_data ?? null;

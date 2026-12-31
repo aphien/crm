@@ -567,4 +567,14 @@ class Kv_ops_model extends App_Model
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
     }
+
+    public function delete_reseller_order($id)
+    {
+        $p = db_prefix();
+        $oid = (int) $id;
+        if ($oid <= 0) {
+            return false;
+        }
+        return $this->db->where('id', $oid)->delete($p . 'kv_reseller_orders');
+    }
 }

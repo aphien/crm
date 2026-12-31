@@ -160,7 +160,15 @@ class Kv_ops extends AdminController
     {
         $this->require_access('customers', 'edit');
         $ok = $this->kv_ops_model->update_reseller_order_status((int) $id, (string) $status);
-        set_alert($ok ? 'success' : 'warning', $ok ? 'Status order reseller diperbarui.' : 'Gagal memperbarui status.');
+        set_alert($ok ? 'success' : 'warning', $ok ? 'Status pesanan reseller berhasil diperbarui.' : 'Gagal memperbarui status.');
+        redirect(admin_url('kv_suite/kv_ops/reseller_orders'));
+    }
+
+    public function delete_reseller_order($id)
+    {
+        $this->require_access('customers', 'delete');
+        $ok = $this->kv_ops_model->delete_reseller_order((int) $id);
+        set_alert($ok ? 'success' : 'warning', $ok ? 'Pesanan reseller berhasil dihapus.' : 'Gagal menghapus pesanan reseller.');
         redirect(admin_url('kv_suite/kv_ops/reseller_orders'));
     }
 
