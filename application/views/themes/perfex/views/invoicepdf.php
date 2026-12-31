@@ -20,16 +20,16 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 }
 $logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="34" /><br />' : (pdf_logo_url() . '<br />');
 
-$statusBg    = '#FEF2F2';
+$statusBg = '#FEF2F2';
 $statusColor = '#B91C1C';
 if ((int) $status === Invoices_model::STATUS_PAID) {
-    $statusBg    = '#ECFDF5';
+    $statusBg = '#ECFDF5';
     $statusColor = '#047857';
 } elseif ((int) $status === Invoices_model::STATUS_PARTIALLY) {
-    $statusBg    = '#FFFBEB';
+    $statusBg = '#FFFBEB';
     $statusColor = '#B45309';
 } elseif ((int) $status === Invoices_model::STATUS_DRAFT || (int) $status === Invoices_model::STATUS_CANCELLED) {
-    $statusBg    = '#F1F5F9';
+    $statusBg = '#F1F5F9';
     $statusColor = '#475569';
 }
 
@@ -50,10 +50,12 @@ $headerHtml = '
             <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($invoice_number) . '</span><br /><br />';
 
 if (get_option('show_status_on_pdf_ei') == 1) {
-    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:8.5pt;text-transform:uppercase;">&nbsp;&nbsp;' . html_escape($statusText) . '&nbsp;&nbsp;</span>';
+    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:8.5pt;text-transform:uppercase;">' . html_escape($statusText) . '</span>';
 }
-if ($status != Invoices_model::STATUS_PAID && $status != Invoices_model::STATUS_CANCELLED && get_option('show_pay_link_to_invoice_pdf') == 1
-    && found_invoice_mode($payment_modes, $invoice->id, false)) {
+if (
+    $status != Invoices_model::STATUS_PAID && $status != Invoices_model::STATUS_CANCELLED && get_option('show_pay_link_to_invoice_pdf') == 1
+    && found_invoice_mode($payment_modes, $invoice->id, false)
+) {
     $headerHtml .= ' &nbsp;<a style="color:#059669;text-decoration:none;font-weight:bold;font-size:8.5pt;text-transform:uppercase;" href="' . site_url('invoice/' . $invoice->id . '/' . $invoice->hash) . '">' . _l('view_invoice_pdf_link_pay') . '</a>';
 }
 
@@ -96,13 +98,14 @@ if ($invoice->project_id != 0 && get_option('show_project_on_invoice') == 1) {
 $metaHtml = hooks()->apply_filters('invoice_pdf_header_before_custom_fields', $metaHtml, $invoice);
 foreach ($pdf_custom_fields as $field) {
     $value = get_custom_field_value($invoice->id, $field['id'], 'invoice');
-    if ($value == '') continue;
+    if ($value == '')
+        continue;
     $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . $field['name'] . ':</span> <span style="font-size:8.5pt;color:#0F172A;">' . $value . '</span><br />';
 }
 $metaHtml = hooks()->apply_filters('invoice_pdf_header_after_custom_fields', $metaHtml, $invoice);
 $metaHtml = hooks()->apply_filters('invoice_pdf_info', $metaHtml, $invoice);
 
-$leftCard  = $swap == '1' ? $metaHtml : $billToHtml;
+$leftCard = $swap == '1' ? $metaHtml : $billToHtml;
 $rightCard = $swap == '1' ? $billToHtml : $metaHtml;
 
 $cardsHtml = '
@@ -211,26 +214,6 @@ if (get_option('total_to_words_enabled') == 1) {
     $pdf->writeHTMLCell('', '', '', '', '<strong>' . _l('num_word') . ':</strong> ' . html_escape($terbilang), 0, 1, false, true, 'R', true);
     $pdf->SetFont($font_name, '', $font_size);
     $pdf->Ln(3);
-}
-
-// Active Bank Accounts & Logos configured in Atur CRM > Logo Pengiriman & Bank
-$activeBanks = function_exists('kv_get_bank_logos') ? kv_get_bank_logos(true) : [];
-if (!empty($activeBanks) && $invoice->status != Invoices_model::STATUS_PAID && $invoice->status != Invoices_model::STATUS_CANCELLED) {
-    $bankCols = array_slice($activeBanks, 0, 4);
-    $colW = (int) floor(100 / count($bankCols));
-    $bankHtml = '<div style="font-size:8.5pt;font-weight:bold;color:#071A3F;margin-bottom:4px;">Informasi Rekening Pembayaran</div>';
-    $bankHtml .= '<table width="100%" cellspacing="0" cellpadding="6" border="1" bordercolor="#CBD5E1" bgcolor="#F8FAFC"><tr>';
-    foreach ($bankCols as $bk) {
-        $bLogo = (!empty($bk['logo_path']) && is_file($bk['logo_path']))
-            ? '<img src="' . $bk['logo_path'] . '" height="18" /><br />'
-            : '<span style="background-color:' . html_escape($bk['brand_color'] ?: '#071A3F') . ';color:#FFFFFF;font-weight:bold;font-size:7.5pt;">&nbsp;' . html_escape(strtoupper($bk['name'])) . '&nbsp;</span><br />';
-        $accLine = !empty($bk['account_no']) ? ('<strong style="font-size:8.5pt;color:#071A3F;">' . html_escape($bk['account_no']) . '</strong><br />') : '';
-        $holLine = !empty($bk['account_holder']) ? ('<span style="font-size:7.5pt;color:#64748B;">a.n. ' . html_escape($bk['account_holder']) . '</span>') : '';
-        $bankHtml .= '<td width="' . $colW . '%" valign="top" style="font-size:8pt;line-height:1.4;">' . $bLogo . '<strong>' . html_escape($bk['name']) . '</strong><br />' . $accLine . $holLine . '</td>';
-    }
-    $bankHtml .= '</tr></table>';
-    $pdf->Ln(3);
-    $pdf->writeHTML($bankHtml, true, false, false, false, '');
 }
 
 if (count($invoice->payments) > 0 && get_option('show_transactions_on_invoice_pdf') == 1) {
