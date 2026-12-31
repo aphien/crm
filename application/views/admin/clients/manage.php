@@ -32,8 +32,6 @@
                      <a href="<?php echo admin_url('clients/import'); ?>" class="btn btn-default pull-left display-block mright5 kv-hide-mobile">
                      <i class="fa-solid fa-file-import" aria-hidden="true"></i> <?php echo _l('import_customers'); ?></a>
                      <?php } ?>
-                     <a href="<?php echo admin_url('clients/all_contacts'); ?>" class="btn btn-default pull-left display-block mright5 kv-hide-mobile">
-                     <i class="fa-solid fa-address-book" aria-hidden="true"></i> <?php echo _l('customer_contacts'); ?></a>
                      <div class="btn-group pull-right btn-with-tooltip-group _filter_data" data-toggle="tooltip" data-title="<?php echo _l('filter_by'); ?>">
                         <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="fa-solid fa-filter" aria-hidden="true"></i>

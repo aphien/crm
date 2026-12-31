@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.9.0
+Version: 6.9.1
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.9.0');
+define('KV_SUITE_ASSETS_VER', '6.9.1');
 
 $CI = &get_instance();
 if (isset($CI->db)) {
@@ -632,8 +632,7 @@ function kv_suite_streamline_customer_tabs($tabs)
         'payments'  => ['name' => 'Riwayat Pembayaran', 'icon' => 'fa-solid fa-credit-card',       'position' => 15],
         'estimates' => ['name' => 'Penawaran',          'icon' => 'fa-solid fa-file-lines',        'position' => 20],
         'statement' => ['name' => 'Rekening Koran',     'icon' => 'fa-solid fa-receipt',           'position' => 25],
-        'contacts'  => ['name' => 'Kontak PIC',         'icon' => 'fa-solid fa-address-book',      'position' => 30],
-        'notes'     => ['name' => 'Catatan Pelanggan',  'icon' => 'fa-solid fa-note-sticky',       'position' => 35],
+        'notes'     => ['name' => 'Catatan Pelanggan',  'icon' => 'fa-solid fa-note-sticky',       'position' => 30],
     ];
 
     $out = [];

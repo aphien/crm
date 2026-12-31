@@ -4532,55 +4532,18 @@ html, body {
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
-/* Cohesive Shadows & Rounded Corners on Invoice Page */
-body.invoices .panel_s,
-body.invoices_page .panel_s,
-#small-table .panel_s,
-.small-table-right-col .panel_s {
-    border-radius: 20px !important;
-    border: 1px solid var(--ay-border) !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03) !important;
-    overflow: visible !important;
-}
-
-body.invoices .panel_s > .panel-body,
-#small-table .panel_s > .panel-body,
-.small-table-right-col .panel_s > .panel-body {
-    border-radius: 20px !important;
+/* Ensure .panel_s.no-shadow stays completely flat (no shadow, no border, no rounded box) */
+.panel_s.no-shadow,
+.panel_s.no-shadow > .panel-body {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin-bottom: 0 !important;
 }
 
 .kv-inv-action-bar {
     justify-content: flex-end !important;
-    border-radius: 16px !important;
-    border: 1px solid var(--ay-border) !important;
-    background: var(--ay-card-2) !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
-    padding: 10px 14px !important;
-}
-
-.kv-inv-sheet {
-    border-radius: 18px !important;
-    border: 1px solid var(--ay-border) !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
-    overflow: hidden;
-    padding: 21px 22px !important;
-    background: var(--ay-card) !important;
-}
-
-.kv-invoice-search-toolbar {
-    border-radius: 16px !important;
-    padding: 10px 13px;
-    background: var(--ay-card-2);
-    border: 1px solid var(--ay-border);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-}
-
-.kv-invoice-search-toolbar .kv-live-search-bar input.form-control {
-    border-radius: 12px !important;
-}
-
-.kv-invoice-search-toolbar .kv-status-chips .kv-chip {
-    border-radius: 999px !important;
 }
 
 /* Desktop UI Settings Dropdown (Desktop >= 992px only) */
