@@ -3351,11 +3351,31 @@ html.kv-dark code {
     margin-bottom: 18px;
 }
 .kv-inv-preview-logo {
-    max-height: 40px;
+    max-height: 44px;
     width: auto;
     object-fit: contain;
     margin-bottom: 8px;
     display: block;
+}
+/* Status pills +10% larger & clearer across Invoices, Estimates, Payments */
+.invoice-status-1,
+.invoice-status-2,
+.invoice-status-3,
+.invoice-status-4,
+.invoice-status-5,
+.invoice-status-6,
+.estimate-status-1,
+.estimate-status-2,
+.estimate-status-3,
+.estimate-status-4,
+.estimate-status-5,
+.label.s-status,
+.invoice-html-status .label {
+    font-size: 12.6px !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px;
 }
 .kv-inv-num-title {
     font-size: 19px;

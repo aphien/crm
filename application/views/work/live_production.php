@@ -384,6 +384,81 @@
             color: #047857;
             font-weight: 700;
         }
+        .kv-work-thumb {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            cursor: pointer;
+        }
+        .kv-work-thumb img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+        .kv-work-thumb:hover img { transform: scale(1.03); }
+        .kv-work-thumb-tag {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(7, 26, 63, 0.84);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+        .kv-work-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 2000;
+        }
+        .kv-work-modal.is-open { display: flex; }
+        .kv-work-modal-box {
+            background: #FFFFFF;
+            border-radius: 18px;
+            max-width: 780px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+        .kv-work-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid #E2E8F0;
+            font-weight: 800;
+            color: #071A3F;
+        }
+        .kv-work-modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #0F172A;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .kv-work-modal-body {
+            padding: 16px;
+            text-align: center;
+            background: #F8FAFC;
+        }
+        .kv-work-modal-body img {
+            max-width: 100%;
+            max-height: 74vh;
+            border-radius: 12px;
+        }
 
         .kv-empty-state {
             background: #FFFFFF;
@@ -490,6 +565,18 @@
         <section id="kvWorkContainer" aria-live="polite"></section>
     </main>
 
+    <div id="kvWorkLightbox" class="kv-work-modal" role="dialog" aria-modal="true" aria-label="Pratinjau Gambar Desain">
+        <div class="kv-work-modal-box">
+            <div class="kv-work-modal-head">
+                <span id="kvWorkLightboxTitle">Pratinjau Desain</span>
+                <button type="button" id="kvWorkLightboxClose" class="kv-work-modal-close" aria-label="Tutup">&times;</button>
+            </div>
+            <div class="kv-work-modal-body">
+                <img id="kvWorkLightboxImg" src="" alt="Gambar Desain Produksi" />
+            </div>
+        </div>
+    </div>
+
     <script>
     (function() {
         var feedUrl = <?php echo json_encode(site_url('work/feed')); ?>;
@@ -559,6 +646,12 @@
                 html += '</div>';
 
                 html += '<div class="kv-job-title">' + esc(j.title) + '</div>';
+                if (j.is_design_image && j.design_url) {
+                    html += '<div class="kv-work-thumb" data-src="' + esc(j.design_url) + '" data-title="' + esc(j.spk_number + ' - ' + j.title) + '" title="Klik untuk perbesar gambar desain">' +
+                        '<img src="' + esc(j.design_url) + '" alt="Desain ' + esc(j.spk_number) + '" loading="lazy" />' +
+                        '<span class="kv-work-thumb-tag"><i class="fa-solid fa-magnifying-glass-plus"></i> Desain</span>' +
+                    '</div>';
+                }
                 html += '<div class="kv-job-meta">' +
                     '<span><i class="fa-solid fa-user"></i> ' + esc(j.client_name) + '</span>' +
                     '<span><i class="fa-solid fa-cubes"></i> Qty: <strong>' + esc(j.qty) + '</strong></span>' +
@@ -630,6 +723,22 @@
             }
         }
         autoRefreshCb.addEventListener('change', setupAutoRefresh);
+
+        // Lightbox modal for design image preview
+        var lb = document.getElementById('kvWorkLightbox');
+        var lbImg = document.getElementById('kvWorkLightboxImg');
+        var lbTitle = document.getElementById('kvWorkLightboxTitle');
+        var lbClose = document.getElementById('kvWorkLightboxClose');
+        container.addEventListener('click', function(e) {
+            var thumb = e.target.closest('.kv-work-thumb');
+            if (!thumb || !lb) return;
+            lbImg.src = thumb.getAttribute('data-src') || '';
+            lbTitle.textContent = thumb.getAttribute('data-title') || 'Pratinjau Desain';
+            lb.classList.add('is-open');
+        });
+        if (lbClose) lbClose.addEventListener('click', function() { lb.classList.remove('is-open'); });
+        if (lb) lb.addEventListener('click', function(e) { if (e.target === lb) lb.classList.remove('is-open'); });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb) lb.classList.remove('is-open'); });
 
         // Initial render filters out completed by default unless checked
         var initActiveJobs = (initial.jobs || []).filter(function(j) { return j.stage !== 'completed'; });

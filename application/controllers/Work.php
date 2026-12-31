@@ -95,7 +95,7 @@ class Work extends App_Controller
         }
 
         $this->db
-            ->select('p.id, p.spk_number, p.invoice_id, p.title, p.qty_total, p.stage, p.priority, p.deadline_date, p.updated_at, c.company AS client_name, i.prefix AS inv_prefix, i.number AS inv_num', false)
+            ->select('p.id, p.spk_number, p.invoice_id, p.title, p.qty_total, p.stage, p.priority, p.deadline_date, p.design_file, p.updated_at, c.company AS client_name, i.prefix AS inv_prefix, i.number AS inv_num', false)
             ->from($p . 'kv_production_orders p')
             ->join($p . 'clients c', 'c.userid = p.client_id', 'left')
             ->join($p . 'invoices i', 'i.id = p.invoice_id', 'left');
@@ -173,6 +173,11 @@ class Work extends App_Controller
                 $shStatusLabel = isset($shipStatuses[$shKey]['label']) ? $shipStatuses[$shKey]['label'] : $shKey;
             }
 
+            $dFile = trim((string) ($r['design_file'] ?? ''));
+            $dExt  = $dFile !== '' ? strtolower(pathinfo($dFile, PATHINFO_EXTENSION)) : '';
+            $isImg = ($dFile !== '' && in_array($dExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) && is_file(FCPATH . 'uploads/kv_suite/designs/' . $dFile));
+            $dUrl  = $isImg ? base_url('uploads/kv_suite/designs/' . $dFile) : '';
+
             $jobs[] = [
                 'id'               => (int) $r['id'],
                 'spk_number'       => (string) $r['spk_number'],
@@ -189,6 +194,8 @@ class Work extends App_Controller
                 'deadline_fmt'     => $dlTs > 0 ? date('d/m/Y', $dlTs) : '-',
                 'is_late'          => $isLate,
                 'is_near'          => $isNear,
+                'design_url'       => $dUrl,
+                'is_design_image'  => $isImg,
                 'updated_fmt'      => !empty($r['updated_at']) ? date('d/m H:i', strtotime($r['updated_at'])) : '-',
                 'shipment_courier' => $sh ? (string) ($sh['courier'] ?? '') : '',
                 'shipment_status'  => $shStatusLabel,
