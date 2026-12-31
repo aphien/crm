@@ -386,6 +386,8 @@
         }
         .kv-work-thumb {
             position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid #E2E8F0;
@@ -394,7 +396,7 @@
         }
         .kv-work-thumb img {
             width: 100%;
-            height: 150px;
+            height: 100%;
             object-fit: cover;
             display: block;
             transition: transform 0.2s ease;

@@ -636,6 +636,26 @@ class Kv_suite extends AdminController
         $this->load->view('kv_suite/production', $data);
     }
 
+    public function save_stage_labels()
+    {
+        if (!is_admin() && !has_permission('kv_production', '', 'edit')) {
+            access_denied('kv_production');
+        }
+        if ($this->input->method() === 'post') {
+            $labels = (array) $this->input->post('stage_labels');
+            $clean  = [];
+            foreach (['design_queue', 'client_approval', 'uv_cutting', 'finishing_box', 'ready_ship', 'completed'] as $k) {
+                $val = trim((string) ($labels[$k] ?? ''));
+                if ($val !== '') {
+                    $clean[$k] = mb_substr($val, 0, 50);
+                }
+            }
+            $this->kv_suite_model->save_settings(['production_stage_labels' => json_encode($clean)]);
+            set_alert('success', 'Judul kolom Kanban berhasil diperbarui.');
+        }
+        redirect(admin_url('kv_suite/production'));
+    }
+
     public function create_spk()
     {
         $isEdit = !empty($this->input->post('id'));

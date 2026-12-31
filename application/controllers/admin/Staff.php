@@ -317,6 +317,27 @@ class Staff extends AdminController
     }
 
     /* Logged in staff notifications*/
+    public function clear_notifications()
+    {
+        $uid = (int) get_staff_user_id();
+        if ($uid > 0) {
+            $this->db->where('touserid', $uid)->delete(db_prefix() . 'notifications');
+            set_alert('success', 'Seluruh log notifikasi berhasil dihapus.');
+        }
+        redirect(admin_url('profile?notifications=true'));
+    }
+
+    public function delete_notification($id)
+    {
+        $uid = (int) get_staff_user_id();
+        $nid = (int) $id;
+        if ($uid > 0 && $nid > 0) {
+            $this->db->where('id', $nid)->where('touserid', $uid)->delete(db_prefix() . 'notifications');
+            set_alert('success', 'Notifikasi berhasil dihapus.');
+        }
+        redirect(admin_url('profile?notifications=true'));
+    }
+
     public function notifications()
     {
         $this->load->model('misc_model');

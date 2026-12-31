@@ -1,10 +1,16 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 <?php init_head(); ?>
 <style>
-.kv-kanban-wrap { display:flex; gap:12px; overflow-x:auto; padding-bottom:14px; -webkit-overflow-scrolling:touch; }
-.kv-kanban-col { min-width:260px; max-width:290px; flex:0 0 272px; background:var(--ay-card-2); border:1px solid var(--ay-border); border-radius:18px; display:flex; flex-direction:column; transition:border-color .16s ease, box-shadow .16s ease; }
+.kv-kanban-wrap { display:flex; gap:14px; overflow-x:auto; padding-bottom:16px; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; scroll-snap-type:x proximity; }
+.kv-kanban-col { min-width:282px; max-width:300px; flex:0 0 286px; scroll-snap-align:start; background:var(--ay-card-2); border:1px solid var(--ay-border); border-radius:18px; display:flex; flex-direction:column; transition:border-color .16s ease, box-shadow .16s ease; }
 .kv-kanban-col.is-drag-over { border-color:#2563EB; box-shadow:0 0 0 3px rgba(37, 99, 235, 0.18); }
-.kv-kanban-head { padding:10px 12px; color:#fff; border-radius:17px 17px 0 0; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+.kv-kanban-head { padding:10px 12px; color:#fff; border-radius:17px 17px 0 0; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.kv-kanban-head-right { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+.kv-kanban-edit-lbl { background:rgba(255,255,255,0.18); border:none; color:#fff; width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; cursor:pointer; padding:0; }
+.kv-kanban-edit-lbl:hover { background:rgba(255,255,255,0.32); }
+.kv-spk-card .kv-row-actions { display:flex; align-items:center; gap:5px; flex-wrap:nowrap; }
+.kv-spk-card .kv-row-actions .btn { height:30px; padding:0 8px !important; border-radius:9px !important; display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:11.5px !important; font-weight:700 !important; flex:1 1 auto; min-width:0; white-space:nowrap; margin:0 !important; }
+.kv-spk-card .kv-row-actions .btn.kv-btn-icon-only { flex:0 0 30px; width:30px; padding:0 !important; }
 .kv-kanban-body { padding:10px; min-height:240px; flex:1; border-radius:0 0 17px 17px; transition:background .16s ease; }
 .kv-kanban-col.is-drag-over .kv-kanban-body { background:rgba(37, 99, 235, 0.06); }
 .kv-spk-card { background:var(--ay-card); border:1px solid var(--ay-border); border-radius:14px; padding:12px; margin-bottom:10px; cursor:grab; transition:transform .14s ease, box-shadow .14s ease, opacity .14s ease; }
@@ -31,6 +37,9 @@
                                 <p class="text-muted mtop5 no-margin">Seret &amp; lepas (drag &amp; drop) kartu SPK antar kolom tahap, pantau deadline, cetak SPK tanpa harga, atau bagikan halaman Live Produksi publik.</p>
                             </div>
                             <div class="kv-page-head-actions">
+                                <?php if (is_admin() || has_permission('kv_production', '', 'edit')): ?>
+                                    <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#kvEditStagesModal"><i class="fa-solid fa-pen-to-square"></i> Edit Judul Kanban</button>
+                                <?php endif; ?>
                                 <a href="<?php echo site_url('work'); ?>" target="_blank" class="btn btn-default btn-sm"><i class="fa-solid fa-display"></i> Live Produksi (/work)</a>
                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvSpkFromInvModal"><i class="fa fa-file-text"></i> Buat SPK dari Invoice</button>
                                 <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#kvSpkManualModal"><i class="fa fa-plus"></i> SPK Manual</button>
@@ -52,7 +61,12 @@
                             <div class="kv-kanban-col" data-stage="<?php echo $stageKey; ?>">
                                 <div class="kv-kanban-head" style="background:<?php echo $meta['color']; ?>;">
                                     <span><i class="fa <?php echo $meta['icon']; ?>"></i> <?php echo html_escape($meta['label']); ?></span>
-                                    <span class="badge" style="background:rgba(255,255,255,.25);"><?php echo count($cards); ?></span>
+                                    <span class="kv-kanban-head-right">
+                                        <?php if (is_admin() || has_permission('kv_production', '', 'edit')): ?>
+                                            <button type="button" class="kv-kanban-edit-lbl" data-toggle="modal" data-target="#kvEditStagesModal" title="Edit judul kolom Kanban" aria-label="Edit judul kolom"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                        <?php endif; ?>
+                                        <span class="badge" style="background:rgba(255,255,255,.25);"><?php echo count($cards); ?></span>
+                                    </span>
                                 </div>
                                 <div class="kv-kanban-body" data-stage="<?php echo $stageKey; ?>">
                                     <?php if (empty($cards)): ?>
@@ -151,9 +165,9 @@
                                                 </button>
                                             <?php endif; ?>
                                             <?php if (!empty($c['invoice_id'])): ?>
-                                                <a href="<?php echo admin_url('invoices/list_invoices/' . $c['invoice_id']); ?>" class="btn btn-info btn-xs" title="Buka Invoice"><i class="fa fa-file-text-o"></i></a>
+                                                <a href="<?php echo admin_url('invoices/list_invoices/' . $c['invoice_id']); ?>" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur"><i class="fa fa-file-text-o"></i></a>
                                             <?php endif; ?>
-                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs _delete" onclick="return confirm('Hapus SPK ini?');"><i class="fa fa-trash"></i></a>
+                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm('Hapus SPK ini?');" title="Hapus SPK"><i class="fa fa-trash"></i></a>
                                         </div>
                                     </div>
                                     <?php endforeach; endif; ?>
@@ -166,6 +180,32 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Modal Edit Judul Kolom Kanban -->
+<div class="modal fade" id="kvEditStagesModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <?php echo form_open(admin_url('kv_suite/save_stage_labels')); ?>
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Edit Judul Kolom Kanban</h4>
+            </div>
+            <div class="modal-body">
+                <?php $stIdx = 1; foreach ($stages as $sKey => $sMeta): ?>
+                <div class="form-group">
+                    <label>Tahap <?php echo $stIdx++; ?></label>
+                    <input type="text" name="stage_labels[<?php echo html_escape($sKey); ?>]" class="form-control input-sm" value="<?php echo html_escape($sMeta['label']); ?>" maxlength="50" required />
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan Judul</button>
+            </div>
+        </div>
+        <?php echo form_close(); ?>
     </div>
 </div>
 

@@ -102,7 +102,11 @@ function kv_send_wa_via_api($apiUrl, $apiToken, $phone, $message)
  */
 function kv_production_stages()
 {
-    return [
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+    $defaults = [
         'design_queue'    => ['label' => 'Antre Desain',       'color' => '#4f46e5', 'icon' => 'fa-pencil'],
         'client_approval' => ['label' => 'ACC Klien',          'color' => '#b45309', 'icon' => 'fa-check-square-o'],
         'uv_cutting'      => ['label' => 'Cetak UV / Cutting', 'color' => '#1d4ed8', 'icon' => 'fa-print'],
@@ -110,6 +114,27 @@ function kv_production_stages()
         'ready_ship'      => ['label' => 'Siap Kirim / Ambil', 'color' => '#047857', 'icon' => 'fa-cube'],
         'completed'       => ['label' => 'Selesai',            'color' => '#065f46', 'icon' => 'fa-flag-checkered'],
     ];
+    try {
+        $CI = &get_instance();
+        if (isset($CI->db) && $CI->db->table_exists(db_prefix() . 'kv_settings')) {
+            $row = $CI->db->get_where(db_prefix() . 'kv_settings', ['name' => 'production_stage_labels'])->row();
+            if ($row && !empty($row->value)) {
+                $custom = json_decode((string) $row->value, true);
+                if (is_array($custom)) {
+                    foreach ($defaults as $k => &$meta) {
+                        if (!empty($custom[$k]) && is_string($custom[$k]) && trim($custom[$k]) !== '') {
+                            $meta['label'] = trim($custom[$k]);
+                        }
+                    }
+                    unset($meta);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // Fallback silently to defaults
+    }
+    $cached = $defaults;
+    return $cached;
 }
 
 /**

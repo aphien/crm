@@ -102,18 +102,29 @@
      <?php } ?>
    </div>
    <?php if ($staff_p->staffid == get_staff_user_id()){ ?>
-   <div class="col-md-7<?php if($this->input->get('notifications')){echo ' col-md-offset-2';} ?>">
+   <div class="<?php echo $this->input->get('notifications') ? 'col-md-10 col-md-offset-1' : 'col-md-7'; ?>">
     <div class="panel_s">
       <div class="panel-body">
-       <h4 class="no-margin">
-        <?php echo _l('staff_profile_notifications'); ?>
-
-       </h4>
-        <a href="#" onclick="mark_all_notifications_as_read_inline(); return false;"><?php echo _l('mark_all_as_read'); ?></a>
+       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h4 class="no-margin bold"><i class="fa-regular fa-bell text-primary" aria-hidden="true"></i> <?php echo _l('staff_profile_notifications'); ?></h4>
+          <small class="text-muted">Daftar riwayat notifikasi akun Anda.</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="#" class="btn btn-default btn-sm" onclick="mark_all_notifications_as_read_inline(); return false;"><i class="fa-solid fa-check-double" aria-hidden="true"></i> Tandai Semua Dibaca</a>
+          <a href="<?php echo admin_url('staff/clear_notifications'); ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus seluruh log notifikasi Anda?');"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Log Notifikasi</a>
+        </div>
+       </div>
        <hr class="hr-panel-heading" />
         <div id="notifications">
         </div>
-        <a href="#" class="btn btn-info loader"><?php echo _l('load_more'); ?></a>
+        <div id="kvNotifEmpty" style="display:none;text-align:center;padding:28px 16px;color:var(--ay-muted);">
+          <i class="fa-regular fa-bell-slash" style="font-size:28px;margin-bottom:8px;display:block;" aria-hidden="true"></i>
+          <strong>Belum ada log notifikasi.</strong>
+        </div>
+        <div class="text-center mtop15">
+          <a href="#" class="btn btn-info btn-sm loader" style="display:none;"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Muat Lebih Banyak</a>
+        </div>
       </div>
     </div>
   </div>
@@ -127,47 +138,50 @@
    var notifications = $('#notifications');
    if(notifications.length > 0){
     var page = 0;
-    var total_pages = '<?php echo $total_pages; ?>';
+    var total_pages = parseInt('<?php echo (int) $total_pages; ?>', 10) || 0;
     $('.loader').on('click',function(e){
      e.preventDefault();
      if(page <= total_pages){
       $.post(admin_url + 'staff/notifications',{page:page}).done(function(response){
-       response = JSON.parse(response);
-       var notifications = '';
-       $.each(response,function(i,obj){
-        notifications += '<div class="notification-wrapper" data-notification-id="'+obj.id+'">';
-        notifications += '<div class="notification-box-all'+(obj.isread_inline == 0 ? ' unread' : '')+'">';
-        var link_notification = '';
-        var link_class_indicator = '';
-        if(obj.link){
-         link_notification= ' data-link="'+admin_url+obj.link+'"';
-         link_class_indicator = ' notification_link';
+       response = typeof response === 'string' ? JSON.parse(response) : response;
+       if (!Array.isArray(response) || response.length === 0) {
+         if (page === 0) { $('#kvNotifEmpty').show(); }
+         $('.loader').hide();
+         return;
        }
-       notifications += obj.profile_image;
-       notifications +='<div class="media-body'+link_class_indicator+'"'+link_notification+'>';
-       notifications += '<div class="description">';
-       if(obj.from_fullname){
-        notifications += obj.from_fullname + ' - ';
-      }
-      notifications += obj.description;
-      notifications += '</div>';
-      notifications += '<small class="text-muted text-right text-has-action" data-placement="right" data-toggle="tooltip" data-title="'+obj.full_date+'">' + obj.date + '</small>';
-      if(obj.isread_inline == 0){
-       notifications += '<a href="#" class="text-muted pull-right not-mark-as-read-inline notification-profile" onclick="set_notification_read_inline('+obj.id+')" data-placement="left" data-toggle="tooltip" data-title="<?php echo _l('mark_as_read'); ?>"><small><i class="fa fa-circle-thin" aria-hidden="true"></i></a></small>';
-      }
-      notifications += '</div>';
-      notifications += '</div>';
-      notifications += '</div>';
-    });
+       var html = '';
+       $.each(response,function(i,obj){
+        html += '<div class="notification-wrapper kv-notif-item'+(obj.isread_inline == 0 ? ' is-unread' : '')+'" data-notification-id="'+obj.id+'" style="border:1px solid var(--ay-border);border-radius:12px;margin-bottom:8px;">';
+        html += '<div class="kv-notif-row">';
+        html += '<div class="kv-notif-ava">' + (obj.profile_image || '<span class="kv-notif-sys-ic"><i class="fa-solid fa-bell"></i></span>') + '</div>';
+        var linkHref = obj.link ? (admin_url + obj.link) : '';
+        html += '<div class="kv-notif-content">';
+        var desc = (obj.from_fullname ? ('<strong>' + obj.from_fullname + '</strong> ') : '') + (obj.description || '');
+        if (linkHref) {
+          html += '<a href="' + linkHref + '" class="kv-notif-link">' + desc + '</a>';
+        } else {
+          html += '<div class="kv-notif-link">' + desc + '</div>';
+        }
+        html += '<div class="kv-notif-time" title="' + (obj.full_date || '') + '"><i class="fa-regular fa-clock"></i> ' + (obj.date || '') + '</div>';
+        html += '</div>';
+        html += '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">';
+        if(obj.isread_inline == 0){
+          html += '<a href="#" class="btn btn-default btn-xs not-mark-as-read-inline" onclick="set_notification_read_inline('+obj.id+'); return false;" title="Tandai dibaca"><i class="fa-solid fa-check"></i></a>';
+        }
+        html += '<a href="' + admin_url + 'staff/delete_notification/' + obj.id + '" class="btn btn-danger btn-xs" onclick="return confirm(\'Hapus notifikasi ini?\');" title="Hapus"><i class="fa-solid fa-trash"></i></a>';
+        html += '</div>';
+        html += '</div>';
+        html += '</div>';
+       });
 
-       $('#notifications').append(notifications);
+       $('#notifications').append(html);
        page++;
+       if (page >= total_pages) {
+         $('.loader').hide();
+       } else {
+         $('.loader').show();
+       }
      });
-
-      if(page >= total_pages - 1)
-      {
-       $(".loader").addClass("disabled");
-     }
    }
  });
 
