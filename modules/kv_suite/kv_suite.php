@@ -1,0 +1,605 @@
+<?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+/*
+Module Name: Karya Veteran CRM Suite
+Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
+Version: 3.2.0
+Requires at least: 2.9.*
+*/
+
+define('KV_SUITE_MODULE_NAME', 'kv_suite');
+define('KV_SUITE_ASSETS_VER', '4.8.0');
+
+$CI = &get_instance();
+$CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
+
+register_activation_hook(KV_SUITE_MODULE_NAME, 'kv_suite_activation_hook');
+
+hooks()->add_action('admin_init', 'kv_suite_init_menu_items', 99);
+hooks()->add_filter('sidebar_menu_items', 'kv_suite_streamline_sidebar_menu', 99);
+hooks()->add_filter('setup_menu_items', 'kv_suite_streamline_setup_menu', 99);
+hooks()->add_filter('staff_permissions', 'kv_suite_sync_staff_permissions', 99);
+hooks()->add_filter('settings_tabs', 'kv_suite_streamline_settings_tabs', 99);
+hooks()->add_filter('customer_profile_tabs', 'kv_suite_streamline_customer_tabs', 99);
+hooks()->add_action('after_invoice_preview_template_rendered', 'kv_suite_render_invoice_panel');
+hooks()->add_filter('get_dashboard_widgets', 'kv_suite_add_dashboard_widget');
+
+// Ayasa Light & Dark UI + App Icons + PWA Manifest hooks
+hooks()->add_action('app_admin_head', 'kv_suite_admin_ui_head', 99);
+hooks()->add_action('app_admin_footer', 'kv_suite_admin_ui_footer', 99);
+hooks()->add_action('app_admin_authentication_head', 'kv_suite_login_ui_head', 99);
+hooks()->add_action('app_customers_head', 'kv_suite_customers_ui_head', 99);
+
+function kv_suite_activation_hook()
+{
+    require_once(__DIR__ . '/install.php');
+}
+
+function kv_suite_theme_boot_script()
+{
+    echo '<script>(function(){try{var t=localStorage.getItem("kv_theme");if(t==="dark"){document.documentElement.classList.add("kv-dark");document.documentElement.setAttribute("data-kv-theme","dark");}else{document.documentElement.classList.remove("kv-dark");document.documentElement.setAttribute("data-kv-theme","light");}}catch(e){}})();</script>' . "\n";
+}
+
+function kv_suite_render_app_icon_tags()
+{
+    $iconsBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/icons');
+    $v = KV_SUITE_ASSETS_VER;
+    echo "\n<!-- Karya Veteran CRM App Icons & PWA Manifest -->\n";
+    echo '<link rel="manifest" href="' . base_url('manifest.webmanifest?v=' . $v) . '">' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="32x32" href="' . $iconsBase . '/favicon-32.png?v=' . $v . '">' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="16x16" href="' . $iconsBase . '/favicon-16.png?v=' . $v . '">' . "\n";
+    echo '<link rel="shortcut icon" href="' . base_url('favicon.ico?v=' . $v) . '">' . "\n";
+    echo '<link rel="apple-touch-icon" sizes="180x180" href="' . $iconsBase . '/apple-touch-icon.png?v=' . $v . '">' . "\n";
+    echo '<meta name="theme-color" content="#071A3F">' . "\n";
+    echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
+    echo '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' . "\n";
+    echo '<meta name="apple-mobile-web-app-title" content="KV CRM">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+    echo '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">' . "\n";
+}
+
+function kv_suite_admin_ui_head()
+{
+    kv_suite_theme_boot_script();
+    kv_suite_render_app_icon_tags();
+    $faBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/vendor/fontawesome/css');
+    echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_modern_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_mobile_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css" media="(max-width: 768px)">' . "\n";
+}
+
+function kv_suite_admin_ui_footer()
+{
+    echo '<script src="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/js/kv_modern_ui.js?v=' . KV_SUITE_ASSETS_VER) . '"></script>' . "\n";
+}
+
+function kv_suite_login_ui_head()
+{
+    kv_suite_theme_boot_script();
+    kv_suite_render_app_icon_tags();
+    $faBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/vendor/fontawesome/css');
+    echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_login_ui.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css">' . "\n";
+}
+
+function kv_suite_customers_ui_head()
+{
+    kv_suite_render_app_icon_tags();
+    $faBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/vendor/fontawesome/css');
+    echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
+    echo '<link href="' . base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/css/kv_client_portal.css?v=' . KV_SUITE_ASSETS_VER) . '" rel="stylesheet" type="text/css">' . "\n";
+}
+
+/**
+ * Register clean, high-clarity Karya Veteran operational menu items & Setup shortcuts
+ * gated strictly by Staff / Role Permissions (Hak Akses).
+ */
+function kv_suite_init_menu_items()
+{
+    $CI = &get_instance();
+    if (!is_staff_logged_in()) {
+        return;
+    }
+
+    if (has_permission('kv_beranda', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-beranda', [
+            'name'     => 'Beranda',
+            'href'     => admin_url('kv_suite'),
+            'position' => 1,
+            'icon'     => 'fa-solid fa-house',
+        ]);
+    }
+
+    if (has_permission('invoices', '', 'view') || has_permission('invoices', '', 'view_own')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-invoices', [
+            'name'     => 'Invoice',
+            'href'     => admin_url('invoices'),
+            'position' => 12,
+            'icon'     => 'fa-solid fa-file-invoice',
+        ]);
+    }
+
+    if (has_permission('payments', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-payments', [
+            'name'     => 'Pembayaran',
+            'href'     => admin_url('payments'),
+            'position' => 14,
+            'icon'     => 'fa-solid fa-credit-card',
+        ]);
+    }
+
+    if (has_permission('kv_whatsapp', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-whatsapp', [
+            'name'     => 'WhatsApp & Tagihan',
+            'href'     => admin_url('kv_suite/whatsapp'),
+            'position' => 16,
+            'icon'     => 'fa-brands fa-whatsapp',
+        ]);
+    }
+
+    if (has_permission('kv_production', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-production', [
+            'name'     => 'Produksi & SPK',
+            'href'     => admin_url('kv_suite/production'),
+            'position' => 22,
+            'icon'     => 'fa-solid fa-gears',
+        ]);
+    }
+
+    if (has_permission('kv_shipping', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-shipping', [
+            'name'     => 'Pengiriman & Resi',
+            'href'     => admin_url('kv_suite/shipping'),
+            'position' => 24,
+            'icon'     => 'fa-solid fa-truck-fast',
+        ]);
+    }
+
+    if (has_permission('kv_catalog', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-catalog', [
+            'name'     => 'Katalog & Grosir',
+            'href'     => admin_url('kv_suite/catalog'),
+            'position' => 26,
+            'icon'     => 'fa-solid fa-boxes-stacked',
+        ]);
+    }
+
+    if (has_permission('kv_quotations', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-quotations', [
+            'name'     => 'Penawaran & Prospek',
+            'href'     => admin_url('kv_suite/quotations'),
+            'position' => 28,
+            'icon'     => 'fa-solid fa-handshake',
+        ]);
+    }
+
+    if (has_permission('kv_payroll', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-payroll', [
+            'name'     => 'Gaji Karyawan',
+            'href'     => admin_url('kv_suite/payroll'),
+            'position' => 32,
+            'icon'     => 'fa-solid fa-money-check-dollar',
+        ]);
+    }
+
+    if (has_permission('kv_backup', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-backup', [
+            'name'     => 'Backup & Export',
+            'collapse' => true,
+            'position' => 45,
+            'icon'     => 'fa-solid fa-database',
+        ]);
+
+        $CI->app_menu->add_sidebar_children_item('kv-backup', [
+            'slug'     => 'kv-backup-db',
+            'name'     => 'Backup Database',
+            'href'     => admin_url('backup'),
+            'position' => 1,
+            'icon'     => 'fa-solid fa-cloud-arrow-down',
+        ]);
+
+        $CI->app_menu->add_sidebar_children_item('kv-backup', [
+            'slug'     => 'kv-export-csv',
+            'name'     => 'Export Data CSV',
+            'href'     => admin_url('exports'),
+            'position' => 2,
+            'icon'     => 'fa-solid fa-file-csv',
+        ]);
+
+        $CI->app_menu->add_sidebar_children_item('kv-backup', [
+            'slug'     => 'kv-activity-log',
+            'name'     => 'Log Aktivitas',
+            'href'     => admin_url('utilities/activity_log'),
+            'position' => 3,
+            'icon'     => 'fa-solid fa-clock-rotate-left',
+        ]);
+    }
+
+    // Add WhatsApp & Workshop Settings shortcut inside Setup Menu
+    if (is_admin() || has_permission('kv_whatsapp', '', 'edit')) {
+        $CI->app_menu->add_setup_menu_item('kv-setup-wa', [
+            'name'     => 'WhatsApp & Pengirim',
+            'href'     => admin_url('kv_suite/whatsapp'),
+            'position' => 25,
+            'icon'     => 'fa-brands fa-whatsapp',
+        ]);
+    }
+
+    if (is_admin()) {
+        $CI->app_menu->add_setup_menu_item('kv-updater', [
+            'name'     => 'Update Pembaruan',
+            'href'     => admin_url('kv_suite/updater'),
+            'position' => 40,
+            'icon'     => 'fa-brands fa-github',
+        ]);
+    }
+}
+
+/**
+ * Remove all unused Perfex menus from Main Sidebar and ensure crisp icons & order.
+ */
+function kv_suite_streamline_sidebar_menu($items)
+{
+    $removeSlugs = [
+        'dashboard',        // Replaced cleanly by single Beranda (/admin/kv_suite)
+        'sales',            // Replaced by direct Invoice, Pembayaran, Katalog, Penawaran
+        'subscriptions',
+        'contracts',
+        'projects',
+        'tasks',
+        'support',
+        'leads',            // Replaced by Penawaran & Prospek
+        'estimate_request',
+        'knowledge-base',
+        'utilities',        // Replaced by Backup & Export
+    ];
+
+    foreach ($removeSlugs as $slug) {
+        if (isset($items[$slug])) {
+            unset($items[$slug]);
+        }
+    }
+
+    if (isset($items['customers'])) {
+        $items['customers']['name']     = 'Pelanggan';
+        $items['customers']['position'] = 10;
+        $items['customers']['icon']     = 'fa-solid fa-users';
+    }
+    if (isset($items['expenses'])) {
+        $items['expenses']['name']     = 'Biaya & HPP';
+        $items['expenses']['position'] = 35;
+        $items['expenses']['icon']     = 'fa-solid fa-wallet';
+    }
+    if (isset($items['reports'])) {
+        $items['reports']['name']     = 'Laporan Keuangan';
+        $items['reports']['position'] = 40;
+        $items['reports']['icon']     = 'fa-solid fa-chart-column';
+        if (!empty($items['reports']['children']) && is_array($items['reports']['children'])) {
+            $keepReports = [
+                'sales-reports'              => ['name' => 'Laporan Penjualan', 'icon' => 'fa-solid fa-chart-line'],
+                'expenses-reports'           => ['name' => 'Laporan Biaya & HPP', 'icon' => 'fa-solid fa-chart-pie'],
+                'expenses-vs-income-reports' => ['name' => 'Omzet vs Biaya', 'icon' => 'fa-solid fa-scale-balanced'],
+            ];
+            $filtered = [];
+            foreach ($items['reports']['children'] as $child) {
+                $cSlug = $child['slug'] ?? '';
+                if (isset($keepReports[$cSlug])) {
+                    $child['name'] = $keepReports[$cSlug]['name'];
+                    $child['icon'] = $keepReports[$cSlug]['icon'];
+                    $filtered[] = $child;
+                }
+            }
+            $items['reports']['children'] = $filtered;
+        }
+    }
+
+    uasort($items, function ($a, $b) {
+        return ((int) ($a['position'] ?? 99)) <=> ((int) ($b['position'] ?? 99));
+    });
+
+    return $items;
+}
+
+/**
+ * Remove all unused items from Setup Menu (Pengaturan CRM) and assign crisp icons to every item.
+ */
+function kv_suite_streamline_setup_menu($items)
+{
+    $removeSetupSlugs = [
+        'support',
+        'leads',
+        'contracts',
+        'estimate_request',
+        'gdpr',
+        'email-templates',
+        'custom-fields',
+    ];
+
+    foreach ($removeSetupSlugs as $slug) {
+        if (isset($items[$slug])) {
+            unset($items[$slug]);
+        }
+    }
+
+    $setupMap = [
+        'settings'     => ['name' => 'Pengaturan Umum',     'icon' => 'fa-solid fa-gear',             'position' => 1],
+        'staff'        => ['name' => 'Staff & Admin',       'icon' => 'fa-solid fa-user-tie',         'position' => 5],
+        'roles'        => ['name' => 'Hak Akses (Role)',    'icon' => 'fa-solid fa-shield-halved',    'position' => 10],
+        'finance'      => ['name' => 'Keuangan & Rekening', 'icon' => 'fa-solid fa-building-columns', 'position' => 15],
+        'customers'    => ['name' => 'Grup Pelanggan',      'icon' => 'fa-solid fa-tags',             'position' => 20],
+        'kv-setup-wa'  => ['name' => 'WhatsApp & Pengirim', 'icon' => 'fa-brands fa-whatsapp',        'position' => 25],
+        'menu-options' => ['name' => 'Pengaturan Menu',     'icon' => 'fa-solid fa-bars-staggered',   'position' => 30],
+        'modules'      => ['name' => 'Modul CRM',           'icon' => 'fa-solid fa-plug',             'position' => 35],
+        'kv-updater'   => ['name' => 'Update Pembaruan',    'icon' => 'fa-brands fa-github',          'position' => 40],
+    ];
+
+    foreach ($setupMap as $slug => $meta) {
+        if (isset($items[$slug])) {
+            $items[$slug]['name']     = $meta['name'];
+            $items[$slug]['icon']     = $meta['icon'];
+            $items[$slug]['position'] = $meta['position'];
+        }
+    }
+
+    // Add clear icons to children of Finance, Customers, and Menu Setup
+    $childIcons = [
+        'payment-modes'       => ['name' => 'Rekening & Metode Bayar', 'icon' => 'fa-solid fa-credit-card'],
+        'expenses-categories' => ['name' => 'Kategori Biaya / HPP',    'icon' => 'fa-solid fa-folder-open'],
+        'taxes'               => ['name' => 'Tarif Pajak',             'icon' => 'fa-solid fa-percent'],
+        'currencies'          => ['name' => 'Mata Uang',               'icon' => 'fa-solid fa-coins'],
+        'customer-groups'     => ['name' => 'Grup Pelanggan',          'icon' => 'fa-solid fa-users'],
+        'main-menu-options'   => ['name' => 'Susunan Menu Utama',      'icon' => 'fa-solid fa-bars'],
+        'setup-menu-options'  => ['name' => 'Susunan Menu Pengaturan', 'icon' => 'fa-solid fa-sliders'],
+    ];
+
+    foreach ($items as &$item) {
+        if (empty($item['icon'])) {
+            $item['icon'] = 'fa fa-sliders';
+        }
+        if (!empty($item['children']) && is_array($item['children'])) {
+            foreach ($item['children'] as &$ch) {
+                $cs = $ch['slug'] ?? '';
+                if (isset($childIcons[$cs])) {
+                    $ch['name'] = $childIcons[$cs]['name'];
+                    $ch['icon'] = $childIcons[$cs]['icon'];
+                } elseif (empty($ch['icon'])) {
+                    $ch['icon'] = 'fa fa-angle-right';
+                }
+            }
+            unset($ch);
+        }
+    }
+    unset($item);
+
+    uasort($items, function ($a, $b) {
+        return ((int) ($a['position'] ?? 99)) <=> ((int) ($b['position'] ?? 99));
+    });
+
+    return $items;
+}
+
+function kv_suite_add_dashboard_widget($widgets)
+{
+    $widgets[] = [
+        'path'      => 'kv_suite/dashboard_widget',
+        'container' => 'top-12',
+    ];
+
+    return $widgets;
+}
+
+function kv_suite_render_invoice_panel($invoice)
+{
+    if (!is_object($invoice) || empty($invoice->id)) {
+        return;
+    }
+
+    $CI = &get_instance();
+    $CI->load->model('kv_suite/kv_suite_model');
+    $data = $CI->kv_suite_model->get_invoice_panel_data($invoice);
+    $CI->load->view('kv_suite/invoice_panel', $data);
+}
+
+/**
+ * Sync Staff / Role Permissions (Hak Akses) strictly with active Karya Veteran CRM menus & features.
+ * Checking "Lihat / Tampilkan Menu" controls sidebar menu visibility and page access for non-admin roles.
+ */
+function kv_suite_sync_staff_permissions($permissions, $data = [])
+{
+    $viewGlobal = 'Tampilkan Menu & Lihat (Semua)';
+    $viewOwn    = 'Tampilkan Menu & Lihat (Milik Sendiri)';
+    $crudFull   = [
+        'view'   => $viewGlobal,
+        'create' => 'Tambah Data',
+        'edit'   => 'Edit / Ubah Data',
+        'delete' => 'Hapus Data',
+    ];
+    $crudWithOwn = [
+        'view_own' => $viewOwn,
+        'view'     => $viewGlobal,
+        'create'   => 'Tambah Data',
+        'edit'     => 'Edit / Ubah Data',
+        'delete'   => 'Hapus Data',
+    ];
+
+    return [
+        'kv_beranda' => [
+            'name'         => '1. Beranda & Analitik',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu & Lihat Dashboard Beranda',
+            ],
+        ],
+        'customers' => [
+            'name'         => '2. Pelanggan',
+            'capabilities' => [
+                'view_own' => ['not_applicable' => true, 'name' => 'Lihat Pelanggan Ditugaskan'],
+                'view'     => $viewGlobal,
+                'create'   => 'Tambah Pelanggan',
+                'edit'     => 'Edit Pelanggan',
+                'delete'   => 'Hapus Pelanggan',
+            ],
+        ],
+        'invoices' => [
+            'name'         => '3. Invoice',
+            'capabilities' => $crudWithOwn,
+        ],
+        'payments' => [
+            'name'         => '4. Pembayaran',
+            'capabilities' => [
+                'view'   => $viewGlobal,
+                'create' => 'Catat Pembayaran',
+                'edit'   => 'Edit Pembayaran',
+                'delete' => 'Hapus Pembayaran',
+            ],
+        ],
+        'kv_whatsapp' => [
+            'name'         => '5. WhatsApp & Tagihan',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu & Kirim Pesan WA',
+                'edit' => 'Ubah Template & Pengaturan WA',
+            ],
+        ],
+        'kv_production' => [
+            'name'         => '6. Produksi & SPK',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu, Board Kanban & Cetak SPK',
+                'create' => 'Buat SPK Baru',
+                'edit'   => 'Ubah Tahap Produksi & Edit SPK',
+                'delete' => 'Hapus SPK',
+            ],
+        ],
+        'kv_shipping' => [
+            'name'         => '7. Pengiriman & Resi',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu, Cetak Label A6 & Surat Jalan',
+                'create' => 'Tambah Pengiriman & Resi',
+                'edit'   => 'Edit Pengiriman, Resi & Status',
+                'delete' => 'Hapus Pengiriman',
+            ],
+        ],
+        'kv_catalog' => [
+            'name'         => '8. Katalog & Grosir',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu & Kalkulator Grosir',
+                'create' => 'Tambah Produk & Harga Bertingkat',
+                'edit'   => 'Edit Produk Katalog',
+                'delete' => 'Hapus Aturan Harga Grosir',
+            ],
+        ],
+        'kv_quotations' => [
+            'name'         => '9. Penawaran & Prospek',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu & Daftar Follow-up',
+                'create' => 'Buat Penawaran & Prospek Baru',
+                'edit'   => 'Ubah Tahap & Konversi ke Invoice',
+                'delete' => 'Hapus Prospek',
+            ],
+        ],
+        'kv_payroll' => [
+            'name'         => '10. Gaji Karyawan',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu & Cetak Slip Gaji',
+                'create' => 'Generate & Buat Slip / Karyawan / Kasbon',
+                'edit'   => 'Edit, Bayar Gaji & Export CSV',
+                'delete' => 'Hapus Slip / Karyawan / Kasbon',
+            ],
+        ],
+        'expenses' => [
+            'name'         => '11. Biaya & HPP',
+            'capabilities' => $crudWithOwn,
+        ],
+        'reports' => [
+            'name'         => '12. Laporan Keuangan',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu & Lihat Laporan Keuangan',
+            ],
+        ],
+        'kv_backup' => [
+            'name'         => '13. Backup & Export',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu Backup DB, Export CSV & Log Aktivitas',
+            ],
+        ],
+        'staff' => [
+            'name'         => '14. Pengaturan: Staff & Admin',
+            'capabilities' => $crudFull,
+        ],
+        'roles' => [
+            'name'         => '15. Pengaturan: Hak Akses (Role)',
+            'capabilities' => $crudFull,
+        ],
+        'settings' => [
+            'name'         => '16. Pengaturan: Pengaturan Umum',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu Pengaturan Umum',
+                'edit' => 'Simpan Perubahan Pengaturan Umum',
+            ],
+        ],
+    ];
+}
+
+/**
+ * Remove unused Perfex General Settings tabs and keep only active Karya Veteran CRM tabs.
+ */
+function kv_suite_streamline_settings_tabs($tabs)
+{
+    $keep = [
+        'general'      => ['name' => 'Umum & Logo',           'icon' => 'fa-solid fa-sliders',            'position' => 5],
+        'company'      => ['name' => 'Informasi Perusahaan',  'icon' => 'fa-solid fa-building',           'position' => 10],
+        'localization' => ['name' => 'Lokalisasi & Waktu',    'icon' => 'fa-solid fa-globe',              'position' => 15],
+        'sales'        => ['name' => 'Keuangan & Invoice',    'icon' => 'fa-solid fa-file-invoice-dollar','position' => 20],
+        'clients'      => ['name' => 'Pengaturan Pelanggan',  'icon' => 'fa-solid fa-users-gear',         'position' => 25],
+        'pdf'          => ['name' => 'Tampilan PDF & TTD',    'icon' => 'fa-solid fa-file-pdf',           'position' => 30],
+        'email'        => ['name' => 'Email (SMTP)',          'icon' => 'fa-solid fa-envelope',           'position' => 35],
+        'misc'         => ['name' => 'Lain-lain',             'icon' => 'fa-solid fa-wrench',             'position' => 40],
+    ];
+
+    $out = [];
+    foreach ($keep as $slug => $meta) {
+        if (isset($tabs[$slug])) {
+            $tab = $tabs[$slug];
+            $tab['name']     = $meta['name'];
+            $tab['icon']     = $meta['icon'];
+            $tab['position'] = $meta['position'];
+            $out[$slug]      = $tab;
+        }
+    }
+
+    return $out;
+}
+
+/**
+ * Streamline Customer Profile tabs (/admin/clients/client/{id}) to remove unused Perfex modules
+ * and keep only active Karya Veteran CRM tabs with crisp Font Awesome 6 icons.
+ */
+function kv_suite_streamline_customer_tabs($tabs)
+{
+    $keep = [
+        'profile'   => ['name' => 'Profil Pelanggan',   'icon' => 'fa-solid fa-user-circle',       'position' => 5],
+        'invoices'  => ['name' => 'Daftar Invoice',     'icon' => 'fa-solid fa-file-invoice',      'position' => 10],
+        'payments'  => ['name' => 'Riwayat Pembayaran', 'icon' => 'fa-solid fa-credit-card',       'position' => 15],
+        'estimates' => ['name' => 'Penawaran',          'icon' => 'fa-solid fa-file-lines',        'position' => 20],
+        'statement' => ['name' => 'Rekening Koran',     'icon' => 'fa-solid fa-receipt',           'position' => 25],
+        'contacts'  => ['name' => 'Kontak PIC',         'icon' => 'fa-solid fa-address-book',      'position' => 30],
+        'notes'     => ['name' => 'Catatan Pelanggan',  'icon' => 'fa-solid fa-note-sticky',       'position' => 35],
+    ];
+
+    $out = [];
+    foreach ($keep as $slug => $meta) {
+        if (isset($tabs[$slug])) {
+            $tab = $tabs[$slug];
+            $tab['name']     = $meta['name'];
+            $tab['icon']     = $meta['icon'];
+            $tab['position'] = $meta['position'];
+            $out[$slug]      = $tab;
+        }
+    }
+
+    return $out;
+}

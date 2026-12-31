@@ -1,0 +1,950 @@
+/* ============================================================================
+   Karya Veteran CRM - Dedicated Mobile UI Stylesheet (v4.0.0)
+   Active strictly on mobile viewports (<= 768px), cleanly separated from Desktop
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    html,
+    body {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* Hide non-essential desktop-only controls & clutter on Mobile */
+    .kv-hide-mobile,
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dt-buttons,
+    .dataTables_wrapper .dt-page-jump,
+    .dataTables_wrapper .dataTables_info,
+    .bulk-actions-btn,
+    table.table-clients th:nth-child(1),
+    table.table-clients td:nth-child(1),
+    table.table-clients th:nth-child(2),
+    table.table-clients td:nth-child(2),
+    table.table-clients th:nth-child(5),
+    table.table-clients td:nth-child(5),
+    table.table-clients th:nth-child(9),
+    table.table-clients td:nth-child(9),
+    table.table-expenses th:nth-child(1),
+    table.table-expenses td:nth-child(1),
+    aside#menu #side-menu li.menu-item-kv-backup {
+        display: none !important;
+    }
+
+    /* Clean compact KPI grid on Mobile (2 columns instead of tall 4-row stack) */
+    .kv-pay-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .kv-pay-kpi {
+        padding: 11px 10px !important;
+        border-radius: 14px !important;
+        gap: 8px !important;
+    }
+
+    .kv-pay-kpi-ic {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 13px !important;
+        border-radius: 10px !important;
+    }
+
+    .kv-pay-kpi-val {
+        font-size: 14.5px !important;
+    }
+
+    .kv-pay-kpi-sub {
+        display: none !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       1. MOBILE STICKY TOP HEADER (Compact, Zero Crowding)
+       ------------------------------------------------------------------------ */
+    #header.kv-admin-header {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin-left: 0 !important;
+        width: 100% !important;
+        height: 58px !important;
+        padding: 0 12px !important;
+        background: var(--ay-mob-pill) !important;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--ay-border) !important;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        z-index: 1035 !important;
+    }
+
+    #header .kv-header-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    #header #logo,
+    #header .kv-desktop-search-list,
+    #header .kv-desktop-actions,
+    #header .small-logo {
+        display: none !important;
+    }
+
+    #header .hide-menu {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        margin: 0 !important;
+        border-radius: 12px !important;
+        flex-shrink: 0;
+    }
+
+    .kv-mob-brand {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 7px;
+        text-decoration: none !important;
+        color: var(--ay-ink) !important;
+        font-size: 14px;
+        font-weight: 800;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .kv-mob-brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        flex-shrink: 0;
+    }
+
+    .kv-mob-brand span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #header .kv-header-right-nav {
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #header .mobile-menu {
+        display: flex !important;
+        align-items: center !important;
+        float: none !important;
+        width: auto !important;
+        border: none !important;
+    }
+
+    #header .mobile-icon-menu,
+    #header ul.mobile-icon-menu {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        float: none !important;
+        border: none !important;
+    }
+
+    #header .mobile-icon-menu > li,
+    #header ul.mobile-icon-menu > li,
+    #header ul.mobile-icon-menu > li:first-child,
+    #header ul.mobile-icon-menu > li:last-child {
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        border: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+
+    #header .mobile-icon-menu .kv-hdr-icon-btn,
+    #header .mobile-icon-menu .notifications-wrapper > a {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        border-radius: 12px !important;
+        background: var(--ay-card) !important;
+        border: 1px solid var(--ay-border) !important;
+        color: var(--ay-ink) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 15px !important;
+        position: relative;
+    }
+
+    #header .mobile-icon-menu .kv-mob-profile > a {
+        width: 38px !important;
+        height: 38px !important;
+        padding: 2px !important;
+        border-radius: 12px !important;
+        background: var(--ay-card) !important;
+        border: 1px solid var(--ay-border) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    #header .mobile-icon-menu .kv-mob-profile img {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 9px !important;
+        object-fit: cover;
+        margin: 0 !important;
+    }
+
+    #header .mobile-icon-menu .dropdown-menu {
+        position: fixed !important;
+        top: 64px !important;
+        right: 12px !important;
+        left: 12px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        z-index: 1065 !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       2. MOBILE SLIDE-DOWN SEARCH BAR (#mobile-search)
+       ------------------------------------------------------------------------ */
+    #mobile-search.kv-mobile-search-bar {
+        display: block !important;
+        position: sticky !important;
+        top: 58px !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1034 !important;
+        padding: 10px 12px !important;
+        background: var(--ay-card) !important;
+        border-bottom: 1px solid var(--ay-border) !important;
+        box-shadow: var(--ay-shadow-sm) !important;
+    }
+
+    #mobile-search.kv-mobile-search-bar[hidden] {
+        display: none !important;
+    }
+
+    #mobile-search > ul {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    #mobile-search .kv-search-wrap,
+    #mobile-search .kv-search-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+        float: none !important;
+    }
+
+    #mobile-search #search_input {
+        width: 100% !important;
+        height: 44px !important;
+        font-size: 15px !important;
+    }
+
+    #mobile-search #search_results {
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-height: 62dvh !important;
+        overflow-y: auto !important;
+        z-index: 1068 !important;
+    }
+
+    #mobile-search .kv-sr-item {
+        min-height: 48px;
+        padding: 10px;
+    }
+
+    /* ------------------------------------------------------------------------
+       3. MOBILE SLIDE-OVER SIDEBAR DRAWER & BACKDROP
+       ------------------------------------------------------------------------ */
+    .kv-mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(7, 26, 63, 0.48);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 1049;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    body.show-sidebar .kv-mobile-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    aside#menu {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(292px, 84vw) !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        background: var(--ay-sidebar) !important;
+        border-right: 1px solid var(--ay-border) !important;
+        border-radius: 0 26px 26px 0 !important;
+        box-shadow: var(--ay-shadow-sidebar) !important;
+        z-index: 1055 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        transform: translateX(-108%) !important;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    body.show-sidebar aside#menu {
+        transform: translateX(0) !important;
+    }
+
+    body.hide-sidebar aside#menu {
+        transform: translateX(-108%) !important;
+    }
+
+    .kv-sidebar-close-btn {
+        display: inline-flex !important;
+    }
+
+    #setup-menu-wrapper {
+        top: 8px !important;
+        left: 8px !important;
+        bottom: 8px !important;
+        width: min(292px, 88vw) !important;
+        max-height: calc(100dvh - 16px) !important;
+        border-radius: 24px !important;
+        z-index: 1062 !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       4. MOBILE WORKSPACE, CARDS, TYPOGRAPHY & ZERO OVERFLOW
+       ------------------------------------------------------------------------ */
+    #wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        min-height: calc(100dvh - 58px) !important;
+        padding-bottom: 92px !important;
+    }
+
+    #wrapper .content {
+        padding: 12px 12px 24px !important;
+    }
+
+    .panel_s {
+        border-radius: 20px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .panel_s .panel-body {
+        padding: 14px !important;
+        border-radius: 20px !important;
+    }
+
+    .hr-panel-heading {
+        margin: 12px -14px 14px -14px !important;
+    }
+
+    /* Ayasa Dashboard Mobile Stack */
+    .ay-top-strip {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .ay-filter-bar {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .ay-grid,
+    .ay-mid-row,
+    .kv-rpt-grid,
+    .kv-rpt-kpi-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .ay-hero {
+        padding: 18px 16px !important;
+        border-radius: 22px !important;
+    }
+
+    .ay-hero-val {
+        font-size: 27px !important;
+        word-break: break-word;
+    }
+
+    .ay-hero-wallet {
+        display: none !important;
+    }
+
+    .ay-summary-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .ay-metric-card {
+        padding: 11px 8px !important;
+        border-radius: 16px !important;
+    }
+
+    .ay-m-lbl {
+        font-size: 10.5px !important;
+    }
+
+    .ay-m-val {
+        font-size: 12px !important;
+    }
+
+    .ay-accounts-row {
+        display: flex !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        gap: 10px;
+        padding-bottom: 4px;
+    }
+
+    .ay-acc-card {
+        min-width: 168px !important;
+        flex-shrink: 0;
+        scroll-snap-align: start;
+    }
+
+    .ay-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .ay-quick-tile {
+        min-height: 54px !important;
+        padding: 9px 8px !important;
+        border-radius: 14px !important;
+    }
+
+    .ay-card {
+        padding: 15px !important;
+        border-radius: 20px !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       5. MOBILE FORMS, TOUCH BUTTONS, TABLES & MODALS
+       ------------------------------------------------------------------------ */
+    .form-control,
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="date"],
+    input[type="search"],
+    select.form-control,
+    textarea.form-control,
+    .bootstrap-select .btn {
+        font-size: 16px !important;
+        min-height: 44px !important;
+    }
+
+    textarea.form-control {
+        min-height: 88px !important;
+    }
+
+    .btn {
+        min-height: 40px;
+        padding: 8px 13px;
+        font-size: 13px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        line-height: 1.2;
+    }
+
+    .btn-block {
+        display: flex !important;
+        width: 100% !important;
+    }
+
+    .btn i.fa {
+        line-height: 1 !important;
+        margin: 0 !important;
+        font-size: 14px;
+    }
+
+    .btn-sm {
+        min-height: 38px;
+        padding: 6px 11px;
+    }
+
+    .btn-xs {
+        min-height: 34px;
+        padding: 5px 10px;
+        font-size: 12px !important;
+    }
+
+    /* Clean stacked action bars & button groups on Invoices, Expenses, Reports */
+    ._buttons {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+
+    ._buttons .btn-group {
+        display: inline-flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    ._buttons .pull-left,
+    ._buttons .pull-right,
+    ._buttons .display-block.text-right {
+        float: none !important;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    ._buttons .display-block.text-right {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100%;
+    }
+
+    /* Invoice Preview Action Buttons Mobile Alignment */
+    #invoice ._buttons .pull-right {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100%;
+    }
+
+    #invoice ._buttons .pull-right > .btn,
+    #invoice ._buttons .pull-right > .btn-group,
+    #invoice ._buttons .pull-right > span {
+        margin: 0 !important;
+    }
+
+    .kv-rpt-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .kv-rpt-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .kv-rpt-tab {
+        justify-content: center;
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    /* Responsive DataTables & Standard Tables on Mobile */
+    .table-responsive,
+    .dataTables_wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dataTables_wrapper > .row:first-child {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        margin: 0 0 10px 0 !important;
+    }
+
+    .dataTables_wrapper > .row:first-child > div {
+        width: 100% !important;
+        padding: 0 !important;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dataTables_wrapper .dt-buttons {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        float: none !important;
+        margin: 0 !important;
+    }
+
+    .dataTables_wrapper .dt-buttons .btn {
+        min-height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        margin: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        float: none !important;
+        margin: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        width: 100% !important;
+        float: none !important;
+        text-align: left !important;
+        margin: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter label {
+        width: 100% !important;
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        width: 100% !important;
+        margin: 4px 0 0 0 !important;
+        height: 42px !important;
+    }
+
+    /* Keep primary mobile action buttons clean and aligned on one row */
+    ._buttons .display-block.text-right {
+        display: inline-flex !important;
+        width: auto !important;
+        margin-left: auto !important;
+    }
+
+    ._buttons > a.new-invoice-list,
+    ._buttons > a[href*="clients/client"],
+    ._buttons > a[href*="expenses/expense"] {
+        flex: 1 1 auto !important;
+        min-height: 42px !important;
+    }
+
+    .dataTables_wrapper > .row:nth-child(2) {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        margin: 0 0 8px 0 !important;
+    }
+
+    table.dataTable,
+    .table-responsive > table.table {
+        width: 100% !important;
+        min-width: 440px;
+        margin-bottom: 8px !important;
+    }
+
+    table.dataTable thead th,
+    .table-responsive > table.table thead th {
+        white-space: nowrap !important;
+        padding: 10px 9px !important;
+        font-size: 11px !important;
+    }
+
+    table.dataTable tbody td,
+    .table-responsive > table.table tbody td {
+        padding: 9px 9px !important;
+        font-size: 12.5px !important;
+        vertical-align: middle !important;
+    }
+
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        float: none !important;
+        text-align: center !important;
+        margin-top: 8px !important;
+    }
+
+    .dataTables_wrapper .pagination {
+        display: inline-flex !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        margin: 6px 0 0 !important;
+    }
+
+    .kv-tier-inline-form {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .kv-tier-inline-form input,
+    .kv-tier-inline-form button {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .kv-tier-inline-form button {
+        grid-column: span 2;
+    }
+
+    /* Mobile Page Head, Live Search Bar & Action Buttons */
+    .kv-page-head {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+    }
+
+    .kv-page-head-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .kv-page-head-actions .btn {
+        width: 100% !important;
+    }
+
+    .kv-filter-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+    }
+
+    .kv-live-search-bar {
+        max-width: 100% !important;
+        width: 100% !important;
+        flex: none !important;
+    }
+
+    .kv-live-search-bar input.form-control {
+        height: 44px !important;
+        font-size: 15px !important;
+    }
+
+    .kv-filter-select {
+        width: 100% !important;
+        height: 44px !important;
+    }
+
+    .kv-search-meta {
+        margin-left: 0 !important;
+        font-size: 11.5px;
+    }
+
+    .kv-status-chips {
+        width: 100%;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .kv-status-chips .kv-chip {
+        flex: 1 1 auto;
+        min-height: 38px;
+        font-size: 12px;
+    }
+
+    .kv-row-actions {
+        justify-content: flex-start !important;
+    }
+
+    /* Mobile Modals: Full comfort, scrollable body, reachable close button */
+    .modal-dialog {
+        width: auto !important;
+        margin: 10px !important;
+        max-width: calc(100vw - 20px) !important;
+    }
+
+    .modal-content {
+        border-radius: 20px !important;
+    }
+
+    .modal-header {
+        padding: 14px 16px !important;
+        border-radius: 19px 19px 0 0 !important;
+    }
+
+    .modal-body {
+        max-height: calc(100dvh - 180px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px 16px !important;
+    }
+
+    .modal-footer {
+        padding: 12px 16px !important;
+        border-radius: 0 0 19px 19px !important;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    /* Fixed Bottom Save Toolbar on Form Pages */
+    .btn-bottom-toolbar,
+    .btn-bottom-toolbar.text-right {
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 !important;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .btn-bottom-toolbar > .btn,
+    .btn-bottom-toolbar > a.btn,
+    .btn-bottom-toolbar > button.btn,
+    .btn-bottom-toolbar > .btn-group {
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+        min-height: 44px !important;
+    }
+
+    /* Extra-compact phones (<= 380px like iPhone SE / compact Android) */
+    @media (max-width: 380px) {
+        #header.kv-admin-header {
+            padding: 0 8px !important;
+        }
+        #header .kv-mob-brand span {
+            font-size: 13px !important;
+            max-width: 105px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #header .mobile-icon-menu {
+            gap: 4px !important;
+        }
+        #header .mobile-icon-menu .kv-hdr-icon-btn,
+        #header .mobile-icon-menu .notifications-wrapper > a,
+        #header .mobile-icon-menu .kv-mob-profile > a {
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+        }
+        .kv-mobile-pill {
+            height: 56px;
+        }
+        .kv-mobile-fab {
+            width: 50px;
+            height: 50px;
+        }
+        .kv-pay-kpi-val {
+            font-size: 13px !important;
+        }
+    }
+
+    /* ------------------------------------------------------------------------
+       6. MOBILE FLOATING BOTTOM NAVIGATION PILL + FAB
+       ------------------------------------------------------------------------ */
+    .kv-mobile-bottom-wrap {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index: 1045;
+    }
+
+    .kv-mobile-pill {
+        flex: 1;
+        height: 60px;
+        padding: 5px;
+        border-radius: 24px;
+        background: var(--ay-mob-pill);
+        border: 1px solid var(--ay-border-glass);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        box-shadow: 0 12px 34px rgba(15, 23, 42, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .kv-mob-tab {
+        flex: 1;
+        height: 48px;
+        border-radius: 18px;
+        border: none;
+        background: transparent;
+        text-decoration: none !important;
+        color: var(--ay-muted) !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0 6px;
+    }
+
+    .kv-mob-tab span {
+        display: none;
+    }
+
+    .kv-mob-tab.active {
+        flex: 1.65;
+        background: var(--ay-card);
+        color: var(--ay-blue-text) !important;
+        box-shadow: var(--ay-shadow-sm);
+        padding: 0 10px;
+    }
+
+    .kv-mob-tab.active span {
+        display: inline;
+    }
+
+    .kv-mob-tab svg,
+    .kv-mob-tab i {
+        width: 19px;
+        height: 19px;
+        font-size: 16px;
+        line-height: 19px;
+        text-align: center;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+
+    .kv-mobile-fab {
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        background: var(--ay-navy);
+        color: #ffffff !important;
+        text-decoration: none !important;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 26px rgba(7, 26, 63, 0.36);
+        flex-shrink: 0;
+    }
+}

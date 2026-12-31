@@ -1,0 +1,756 @@
+/* ============================================================================
+   Karya Veteran CRM - Client Portal & Public Order Progress Tracker (v4.7.0)
+   Palette: Executive Navy (#071A3F), Surface (#F2F2F7), Card (#FFFFFF),
+            Accent Cobalt (#2563EB), Emerald (#059669), Amber (#D97706)
+   ============================================================================ */
+
+body.customers {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    background: #F2F2F7 !important;
+    color: #0F172A !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.customers .panel_s {
+    border-radius: 20px !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 4px 18px rgba(7, 26, 63, 0.05) !important;
+    background: #FFFFFF !important;
+}
+
+body.customers .btn {
+    border-radius: 12px !important;
+    font-weight: 600;
+}
+
+body.customers nav.navbar.header {
+    background: #071A3F !important;
+    border: none !important;
+    box-shadow: 0 4px 16px rgba(7, 26, 63, 0.14);
+}
+
+body.customers nav.navbar.header .navbar-nav > li > a {
+    color: #E2E8F0 !important;
+    font-weight: 600;
+}
+
+body.customers nav.navbar.header .navbar-nav > li > a:hover,
+body.customers nav.navbar.header .navbar-nav > li > a:focus {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px;
+}
+
+/* Front Portal Layout (/authentication/login) */
+.kv-portal-wrap {
+    max-width: 1120px;
+    margin: 24px auto 40px;
+    padding: 0 4px;
+}
+
+.kv-portal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* Order Progress Tracker Card */
+.kv-track-card,
+.kv-login-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 22px;
+    box-shadow: 0 6px 24px rgba(7, 26, 63, 0.06);
+    overflow: hidden;
+}
+
+.kv-track-hero {
+    background: #071A3F;
+    color: #FFFFFF;
+    padding: 26px 28px 24px;
+}
+
+.kv-track-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.kv-track-logo {
+    height: 36px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+    background: #FFFFFF;
+    padding: 4px 8px;
+    border-radius: 10px;
+}
+
+.kv-track-brand-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #CBD5E1;
+    letter-spacing: 0.2px;
+}
+
+.kv-track-hero h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #FFFFFF;
+}
+
+.kv-track-hero p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #CBD5E1;
+}
+
+.kv-track-body {
+    padding: 24px 28px 28px;
+}
+
+/* Search Form */
+.kv-track-form {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.kv-track-input-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kv-track-input-ic {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748B;
+    font-size: 15px;
+    pointer-events: none;
+}
+
+.kv-track-input {
+    width: 100%;
+    height: 48px !important;
+    padding: 0 40px 0 42px !important;
+    border: 1.5px solid #CBD5E1 !important;
+    border-radius: 14px !important;
+    font-size: 14.5px !important;
+    font-weight: 500;
+    color: #0F172A !important;
+    background: #F8FAFC !important;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kv-track-input:focus {
+    background: #FFFFFF !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    outline: none;
+}
+
+.kv-track-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748B;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.kv-track-clear:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+.kv-track-submit {
+    height: 48px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 14px;
+    background: #2563EB;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.kv-track-submit:hover {
+    background: #1D4ED8;
+}
+
+.kv-track-submit:active {
+    transform: scale(0.985);
+}
+
+.kv-track-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.kv-track-hints {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.kv-track-hint-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    color: #334155;
+    font-weight: 600;
+    font-size: 11.5px;
+}
+
+/* Results & States */
+.kv-track-results {
+    margin-top: 22px;
+}
+
+.kv-track-guide {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+
+.kv-track-guide-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #071A3F;
+    margin-bottom: 12px;
+}
+
+.kv-track-guide-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.kv-guide-item {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+}
+
+.kv-guide-item i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.kv-guide-item strong {
+    display: block;
+    font-size: 12px;
+    color: #0F172A;
+    margin-bottom: 2px;
+}
+
+.kv-guide-item span {
+    display: block;
+    font-size: 11px;
+    color: #64748B;
+    line-height: 1.35;
+}
+
+.kv-track-state {
+    text-align: center;
+    padding: 28px 18px;
+    border-radius: 16px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+}
+
+.kv-track-state i {
+    font-size: 26px;
+    color: #2563EB;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.kv-track-state.is-empty i {
+    color: #D97706;
+}
+
+.kv-track-state h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+}
+
+.kv-track-state p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748B;
+}
+
+.kv-track-wa-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #059669;
+    color: #FFFFFF !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+.kv-track-wa-help:hover {
+    background: #047857;
+}
+
+/* Order Progress Result Item */
+.kv-order-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.kv-order-card {
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    background: #FFFFFF;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.kv-order-card:last-child {
+    margin-bottom: 0;
+}
+
+.kv-order-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.kv-order-ids {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kv-order-inv {
+    font-size: 16px;
+    font-weight: 800;
+    color: #071A3F;
+}
+
+.kv-order-spk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.kv-order-client {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.kv-order-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.kv-order-badge.is-paid {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+}
+
+.kv-order-badge.is-partial {
+    background: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+.kv-order-badge.is-unpaid {
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+
+.kv-order-badge.is-neutral {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+}
+
+/* Overall Progress Bar */
+.kv-prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 6px;
+    font-size: 12px;
+}
+
+.kv-prog-head strong {
+    color: #071A3F;
+}
+
+.kv-prog-head span {
+    font-weight: 700;
+    color: #2563EB;
+}
+
+.kv-prog-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    overflow: hidden;
+}
+
+.kv-prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #2563EB;
+    transition: width 0.35s ease;
+}
+
+.kv-prog-fill.is-done {
+    background: #059669;
+}
+
+/* 4-Stage Stepper */
+.kv-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.kv-step {
+    position: relative;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 12px 10px;
+}
+
+.kv-step.is-done {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+}
+
+.kv-step.is-active {
+    background: #EFF6FF;
+    border-color: #93C5FD;
+}
+
+.kv-step-ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    background: #E2E8F0;
+    color: #64748B;
+    margin-bottom: 6px;
+}
+
+.kv-step.is-done .kv-step-ic {
+    background: #059669;
+    color: #FFFFFF;
+}
+
+.kv-step.is-active .kv-step-ic {
+    background: #2563EB;
+    color: #FFFFFF;
+}
+
+.kv-step-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.3;
+}
+
+.kv-step-desc {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 3px;
+    line-height: 1.35;
+}
+
+/* Order Details Footer (Items + Shipping Resi) */
+.kv-order-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #F1F5F9;
+}
+
+.kv-detail-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 12px;
+}
+
+.kv-detail-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #64748B;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.kv-item-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.kv-item-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    color: #1E293B;
+}
+
+.kv-resi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.kv-resi-code {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #071A3F;
+}
+
+.kv-copy-resi {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kv-copy-resi:hover {
+    background: #EFF6FF;
+    border-color: #2563EB;
+    color: #1D4ED8;
+}
+
+.kv-courier-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: #071A3F;
+}
+
+.kv-courier-chip img {
+    height: 18px;
+    width: auto;
+    max-width: 54px;
+    object-fit: contain;
+}
+
+/* Client Login Card */
+.kv-login-head {
+    padding: 24px 26px 14px;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.kv-login-head h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #071A3F;
+}
+
+.kv-login-head p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748B;
+}
+
+.kv-login-body {
+    padding: 20px 26px 26px;
+}
+
+.kv-login-body .form-group label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.kv-login-body .form-control {
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    box-shadow: none;
+    font-size: 14px;
+}
+
+.kv-login-body .form-control:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.kv-login-submit {
+    height: 44px;
+    background: #071A3F !important;
+    border-color: #071A3F !important;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.kv-login-submit:hover {
+    background: #0F2654 !important;
+}
+
+.kv-login-footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 12.5px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 991px) {
+    .kv-portal-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    body.customers {
+        overflow-x: hidden;
+    }
+    .kv-portal-wrap {
+        margin: 12px auto 28px;
+        padding: 0;
+    }
+    .kv-track-hero {
+        padding: 20px 18px 18px;
+    }
+    .kv-track-hero h1 {
+        font-size: 20px;
+    }
+    .kv-track-body,
+    .kv-login-head,
+    .kv-login-body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .kv-track-form {
+        flex-direction: column;
+    }
+    .kv-track-submit {
+        width: 100%;
+    }
+    .kv-track-guide-steps,
+    .kv-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kv-order-details {
+        grid-template-columns: 1fr;
+    }
+    .invoice-html-header,
+    .table-responsive {
+        overflow-x: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kv-track-input,
+    .kv-track-submit,
+    .kv-prog-fill {
+        transition: none !important;
+    }
+}

@@ -1,0 +1,24 @@
+# Local Environment & Secrets
+/application/config/app-config.php
+/application/config/app-config.php.*
+.env
+.env.*
+*.bak
+
+# Runtime User Data, Backups, Logs & Temp
+/backups/*
+!/backups/index.html
+/uploads/*
+!/uploads/index.html
+/temp/*
+!/temp/index.html
+/application/logs/*
+!/application/logs/index.html
+/application/cache/*
+!/application/cache/index.html
+
+# Dependencies & OS Artifacts
+/node_modules/
+/.runtime/
+.DS_Store
+Thumbs.db
