@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 5.0.0
+Version: 5.1.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '5.0.0');
+define('KV_SUITE_ASSETS_VER', '5.1.0');
 
 $CI = &get_instance();
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
@@ -81,6 +81,9 @@ function kv_suite_login_ui_head()
 {
     kv_suite_theme_boot_script();
     kv_suite_render_app_icon_tags();
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+    echo '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">' . "\n";
     $faBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/vendor/fontawesome/css');
     echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
     echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
@@ -90,6 +93,9 @@ function kv_suite_login_ui_head()
 function kv_suite_customers_ui_head()
 {
     kv_suite_render_app_icon_tags();
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+    echo '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">' . "\n";
     $faBase = base_url('modules/' . KV_SUITE_MODULE_NAME . '/assets/vendor/fontawesome/css');
     echo '<link href="' . $faBase . '/all.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";
     echo '<link href="' . $faBase . '/v4-shims.min.css?v=6.7.2" rel="stylesheet" type="text/css">' . "\n";

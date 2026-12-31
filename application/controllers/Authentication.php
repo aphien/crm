@@ -586,10 +586,6 @@ class Authentication extends ClientsController
             'company'   => $honeypot ? 'companymjxw' : 'company',
         ];
 
-        if (get_option('company_is_required') == 1) {
-            $this->form_validation->set_rules($fields['company'], _l('client_company'), 'required');
-        }
-
         if (is_gdpr() && get_option('gdpr_enable_terms_and_conditions') == 1) {
             $this->form_validation->set_rules(
                 'accept_terms_and_conditions',
@@ -599,40 +595,15 @@ class Authentication extends ClientsController
             );
         }
 
-        $this->form_validation->set_rules($fields['firstname'], _l('client_firstname'), 'required');
-        $this->form_validation->set_rules($fields['lastname'], _l('client_lastname'), 'required');
-        $this->form_validation->set_rules($fields['email'], _l('client_email'), 'trim|required|is_unique[' . db_prefix() . 'contacts.email]|valid_email');
-        $this->form_validation->set_rules('password', _l('clients_register_password'), 'required');
-        $this->form_validation->set_rules('passwordr', _l('clients_register_password_repeat'), 'required|matches[password]');
+        // Streamlined 5-field registration: Nama, No HP, Email, Alamat, Kata Sandi
+        $this->form_validation->set_rules($fields['firstname'], 'Nama', 'trim|required');
+        $this->form_validation->set_rules('phonenumber', 'No. HP / WhatsApp', 'trim|required|min_length[8]');
+        $this->form_validation->set_rules($fields['email'], 'Email', 'trim|required|is_unique[' . db_prefix() . 'contacts.email]|valid_email');
+        $this->form_validation->set_rules('address', 'Alamat', 'trim|required');
+        $this->form_validation->set_rules('password', 'Kata Sandi', 'required|min_length[6]');
 
         if (show_recaptcha_in_customers_area()) {
             $this->form_validation->set_rules('g-recaptcha-response', 'Captcha', 'callback_recaptcha');
-        }
-
-        $custom_fields = get_custom_fields('customers', [
-            'show_on_client_portal' => 1,
-            'required'              => 1,
-        ]);
-
-        $custom_fields_contacts = get_custom_fields('contacts', [
-            'show_on_client_portal' => 1,
-            'required'              => 1,
-        ]);
-
-        foreach ($custom_fields as $field) {
-            $field_name = 'custom_fields[' . $field['fieldto'] . '][' . $field['id'] . ']';
-            if ($field['type'] == 'checkbox' || $field['type'] == 'multiselect') {
-                $field_name .= '[]';
-            }
-            $this->form_validation->set_rules($field_name, $field['name'], 'required');
-        }
-
-        foreach ($custom_fields_contacts as $field) {
-            $field_name = 'custom_fields[' . $field['fieldto'] . '][' . $field['id'] . ']';
-            if ($field['type'] == 'checkbox' || $field['type'] == 'multiselect') {
-                $field_name .= '[]';
-            }
-            $this->form_validation->set_rules($field_name, $field['name'], 'required');
         }
 
         if ($this->input->post()) {
@@ -643,46 +614,40 @@ class Authentication extends ClientsController
 
             if ($this->form_validation->run() !== false) {
                 $data      = $this->input->post();
-                $countryId = is_numeric($data['country']) ? $data['country'] : 0;
-
-                if (is_automatic_calling_codes_enabled()) {
-                    $customerCountry = get_country($countryId);
-
-                    if ($customerCountry) {
-                        $callingCode = '+' . ltrim($customerCountry->calling_code, '+');
-
-                        if (startsWith($data['contact_phonenumber'], $customerCountry->calling_code)) { // with calling code but without the + prefix
-                            $data['contact_phonenumber'] = '+' . $data['contact_phonenumber'];
-                        } elseif (!startsWith($data['contact_phonenumber'], $callingCode)) {
-                            $data['contact_phonenumber'] = $callingCode . $data['contact_phonenumber'];
-                        }
-                    }
-                }
+                $fullName  = trim((string) ($data[$fields['firstname']] ?? ''));
+                $nameParts = preg_split('/\s+/', $fullName, 2);
+                $firstName = $nameParts[0] ?? $fullName;
+                $lastName  = (isset($nameParts[1]) && trim($nameParts[1]) !== '') ? trim($nameParts[1]) : '-';
+                $phone     = trim((string) ($data['phonenumber'] ?? ''));
+                $address   = trim((string) ($data['address'] ?? ''));
+                $email     = trim((string) ($data[$fields['email']] ?? ''));
+                $password  = (string) $this->input->post('password', false);
+                $countryId = (int) get_option('customer_default_country');
 
                 define('CONTACT_REGISTERING', true);
 
                 $clientid = $this->clients_model->add([
-                      'billing_street'      => $data['address'],
-                      'billing_city'        => $data['city'],
-                      'billing_state'       => $data['state'],
-                      'billing_zip'         => $data['zip'],
+                      'billing_street'      => $address,
+                      'billing_city'        => '',
+                      'billing_state'       => '',
+                      'billing_zip'         => '',
                       'billing_country'     => $countryId,
-                      'firstname'           => $data[$fields['firstname']],
-                      'lastname'            => $data[$fields['lastname']],
-                      'email'               => $data[$fields['email']],
-                      'contact_phonenumber' => $data['contact_phonenumber'] ,
-                      'website'             => $data['website'],
-                      'title'               => $data['title'],
-                      'password'            => $data['passwordr'],
-                      'company'             => $data[$fields['company']],
-                      'vat'                 => isset($data['vat']) ? $data['vat'] : '',
-                      'phonenumber'         => $data['phonenumber'],
-                      'country'             => $data['country'],
-                      'city'                => $data['city'],
-                      'address'             => $data['address'],
-                      'zip'                 => $data['zip'],
-                      'state'               => $data['state'],
-                      'custom_fields'       => isset($data['custom_fields']) && is_array($data['custom_fields']) ? $data['custom_fields'] : [],
+                      'firstname'           => $firstName,
+                      'lastname'            => $lastName,
+                      'email'               => $email,
+                      'contact_phonenumber' => $phone,
+                      'website'             => '',
+                      'title'               => 'Klien / Reseller',
+                      'password'            => $password,
+                      'company'             => $fullName,
+                      'vat'                 => '',
+                      'phonenumber'         => $phone,
+                      'country'             => $countryId,
+                      'city'                => '',
+                      'address'             => $address,
+                      'zip'                 => '',
+                      'state'               => '',
+                      'custom_fields'       => [],
                       'default_language'    => (get_contact_language() != '') ? get_contact_language() : get_option('active_language'),
                 ], true);
 
