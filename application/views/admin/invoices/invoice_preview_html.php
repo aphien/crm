@@ -15,7 +15,8 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
       <?php } ?>
    </div>
 <?php } ?>
-<div id="invoice-preview">
+<div id="invoice-preview" class="kv-inv-sheet">
+   <div class="kv-inv-top-accent"></div>
    <div class="row">
       <?php
 
@@ -90,7 +91,17 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
       </div>
    <?php } ?>
    <div class="col-md-6 col-sm-6">
-      <h4 class="bold">
+      <?php
+      $kvInvDarkLogo = trim((string) get_option('company_logo_dark'));
+      $kvInvMainLogo = trim((string) get_option('company_logo'));
+      $kvInvLogoUrl  = ($kvInvDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvDarkLogo))
+          ? base_url('uploads/company/' . $kvInvDarkLogo)
+          : (($kvInvMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvMainLogo)) ? base_url('uploads/company/' . $kvInvMainLogo) : '');
+      if ($kvInvLogoUrl !== '') {
+          echo '<img src="' . html_escape($kvInvLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
+      }
+      ?>
+      <h4 class="bold kv-inv-num-title">
          <?php
          $tags = get_tags_in($invoice->id,'invoice');
          if(count($tags) > 0){
@@ -103,7 +114,7 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
          </span>
       </a>
    </h4>
-   <address>
+   <address class="kv-inv-org-addr">
       <?php echo format_organization_info(); ?>
    </address>
 </div>
@@ -276,6 +287,29 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
    <?php } ?>
 <?php } ?>
 <hr />
+<?php
+$kvActiveBanks = function_exists('kv_get_bank_logos') ? kv_get_bank_logos(true) : [];
+if (!empty($kvActiveBanks)) { ?>
+   <div class="col-md-12 row mtop15">
+      <p class="bold text-muted mbot8"><i class="fa-solid fa-building-columns"></i> Rekening Pembayaran</p>
+      <div class="kv-inv-bank-strip">
+         <?php foreach ($kvActiveBanks as $bk): ?>
+            <div class="kv-inv-bank-card">
+               <?php if (!empty($bk['logo_url'])): ?>
+                  <img src="<?php echo html_escape($bk['logo_url']); ?>" alt="<?php echo html_escape($bk['name']); ?>" class="kv-inv-bank-logo" />
+               <?php else: ?>
+                  <span class="kv-inv-bank-pill" style="background:<?php echo html_escape($bk['brand_color'] ?: '#071A3F'); ?>;"><?php echo html_escape(strtoupper($bk['name'])); ?></span>
+               <?php endif; ?>
+               <div class="kv-inv-bank-meta">
+                  <strong><?php echo html_escape($bk['name']); ?></strong>
+                  <?php if (!empty($bk['account_no'])): ?><span><?php echo html_escape($bk['account_no']); ?></span><?php endif; ?>
+                  <?php if (!empty($bk['account_holder'])): ?><small>a.n. <?php echo html_escape($bk['account_holder']); ?></small><?php endif; ?>
+               </div>
+            </div>
+         <?php endforeach; ?>
+      </div>
+   </div>
+<?php } ?>
 <?php if($invoice->clientnote != ''){ ?>
    <div class="col-md-12 row mtop15">
       <p class="bold text-muted"><?php echo _l('invoice_note'); ?></p>

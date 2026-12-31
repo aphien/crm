@@ -10,16 +10,32 @@ class Expense_pdf extends App_pdf
 
     public function __construct($expense, $tag = '')
     {
+        $GLOBALS['expense_pdf'] = $expense;
+
         parent::__construct();
 
-        $this->tag     = $tag;
+        // Enforce clean A4 Portrait margins for official Expense Receipt (Bukti Kas Keluar)
+        $this->setPrintHeader(false);
+        $this->SetMargins(15, 14, 15, true);
+        $this->SetAutoPageBreak(true, 14);
+        $this->SetY(14);
+
         $this->expense = $expense;
+        $this->tag     = $tag;
+
+        $this->SetTitle('Kwitansi Pengeluaran #BKK-' . str_pad((string) ($this->expense->expenseid ?? $this->expense->id), 6, '0', STR_PAD_LEFT));
+    }
+
+    public function get_format_array()
+    {
+        return [
+            'orientation' => 'P',
+            'format'      => 'A4',
+        ];
     }
 
     public function prepare()
     {
-        $this->SetTitle($this->expense->category_name);
-
         $this->set_view_vars([
             'expense' => $this->expense,
         ]);
@@ -34,8 +50,8 @@ class Expense_pdf extends App_pdf
 
     protected function file_path()
     {
-        $customPath = APPPATH . 'views/admin/expenses/my_expense_pdf.php';
-        $actualPath = APPPATH . 'views/admin/expenses/expense_pdf.php';
+        $customPath = APPPATH . 'views/themes/' . active_clients_theme() . '/views/my_expensepdf.php';
+        $actualPath = APPPATH . 'views/themes/' . active_clients_theme() . '/views/expensepdf.php';
 
         if (file_exists($customPath)) {
             $actualPath = $customPath;

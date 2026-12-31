@@ -443,6 +443,7 @@
                 'finance':         'fa-solid fa-building-columns',
                 'customers':       'fa-solid fa-tags',
                 'kv-setup-wa':     'fa-brands fa-whatsapp',
+                'kv-logos':        'fa-solid fa-images',
                 'menu-options':    'fa-solid fa-bars-staggered',
                 'modules':         'fa-solid fa-plug',
                 'kv-updater':      'fa-brands fa-github'

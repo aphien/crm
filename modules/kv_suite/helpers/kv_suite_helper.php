@@ -125,12 +125,119 @@ function kv_shipment_statuses()
     ];
 }
 
+function kv_get_custom_courier_logos($forceReload = false)
+{
+    static $cache = null;
+    if ($cache !== null && !$forceReload) {
+        return $cache;
+    }
+    $cache = [];
+    if (function_exists('get_instance')) {
+        $CI = &get_instance();
+        if (isset($CI->db) && $CI->db->table_exists(db_prefix() . 'kv_settings')) {
+            $row = $CI->db->get_where(db_prefix() . 'kv_settings', ['name' => 'custom_courier_logos'])->row();
+            if ($row && !empty($row->value)) {
+                $decoded = json_decode((string) $row->value, true);
+                if (is_array($decoded)) {
+                    $cache = $decoded;
+                }
+            }
+        }
+    }
+    return $cache;
+}
+
 /**
- * Supported couriers list.
+ * Default Indonesian banks & e-wallets merged with admin-managed custom bank logos & account details.
+ */
+function kv_default_bank_catalog()
+{
+    return [
+        'bca'     => ['slug' => 'bca',     'name' => 'Bank BCA',     'brand_color' => '#00529C', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 1, 'builtin' => 1],
+        'bri'     => ['slug' => 'bri',     'name' => 'Bank BRI',     'brand_color' => '#00529B', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 1, 'builtin' => 1],
+        'bni'     => ['slug' => 'bni',     'name' => 'Bank BNI',     'brand_color' => '#F15A22', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'mandiri' => ['slug' => 'mandiri', 'name' => 'Bank Mandiri', 'brand_color' => '#003D79', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'bsi'     => ['slug' => 'bsi',     'name' => 'Bank BSI',     'brand_color' => '#00A39D', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'cimb'    => ['slug' => 'cimb',    'name' => 'CIMB Niaga',   'brand_color' => '#790008', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'qris'    => ['slug' => 'qris',    'name' => 'QRIS',         'brand_color' => '#DC2626', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'gopay'   => ['slug' => 'gopay',   'name' => 'GoPay',        'brand_color' => '#00AED6', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+        'dana'    => ['slug' => 'dana',    'name' => 'DANA',         'brand_color' => '#118EEA', 'account_no' => '', 'account_holder' => '', 'logo_file' => '', 'active' => 0, 'builtin' => 1],
+    ];
+}
+
+function kv_get_bank_logos($activeOnly = false, $forceReload = false)
+{
+    static $cache = null;
+    if ($cache === null || $forceReload) {
+        $merged = kv_default_bank_catalog();
+        if (function_exists('get_instance')) {
+            $CI = &get_instance();
+            if (isset($CI->db) && $CI->db->table_exists(db_prefix() . 'kv_settings')) {
+                $row = $CI->db->get_where(db_prefix() . 'kv_settings', ['name' => 'custom_bank_logos'])->row();
+                if ($row && !empty($row->value)) {
+                    $saved = json_decode((string) $row->value, true);
+                    if (is_array($saved)) {
+                        foreach ($saved as $slug => $item) {
+                            if (!is_array($item)) continue;
+                            $s = strtolower(preg_replace('/[^a-z0-9_-]/i', '', (string) $slug));
+                            if ($s === '') continue;
+                            if (isset($merged[$s])) {
+                                $merged[$s] = array_merge($merged[$s], $item, ['slug' => $s, 'builtin' => 1]);
+                            } else {
+                                $merged[$s] = array_merge([
+                                    'slug'           => $s,
+                                    'name'           => (string) ($item['name'] ?? strtoupper($s)),
+                                    'brand_color'    => '#071A3F',
+                                    'account_no'     => '',
+                                    'account_holder' => '',
+                                    'logo_file'      => '',
+                                    'active'         => 1,
+                                    'builtin'        => 0,
+                                ], $item, ['slug' => $s]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $bankDir = FCPATH . 'uploads/kv_suite/logos/banks/';
+        $bankBase = base_url('uploads/kv_suite/logos/banks/');
+        foreach ($merged as $k => $b) {
+            $lf = trim((string) ($b['logo_file'] ?? ''));
+            $merged[$k]['logo_url']  = ($lf !== '' && is_file($bankDir . $lf)) ? ($bankBase . $lf) : '';
+            $merged[$k]['logo_path'] = ($lf !== '' && is_file($bankDir . $lf)) ? ($bankDir . $lf) : '';
+        }
+        $cache = $merged;
+    }
+
+    if ($activeOnly) {
+        return array_values(array_filter($cache, function ($b) {
+            return !empty($b['active']);
+        }));
+    }
+    return $cache;
+}
+
+function kv_find_bank_logo($modeName)
+{
+    $needle = strtolower(trim((string) $modeName));
+    if ($needle === '') return null;
+    foreach (kv_get_bank_logos(false) as $b) {
+        $bName = strtolower((string) ($b['name'] ?? ''));
+        $bSlug = strtolower((string) ($b['slug'] ?? ''));
+        if (($bSlug !== '' && strpos($needle, $bSlug) !== false) || ($bName !== '' && strpos($needle, $bName) !== false)) {
+            return $b;
+        }
+    }
+    return null;
+}
+
+/**
+ * Supported couriers list (built-in + custom admin couriers).
  */
 function kv_couriers_list()
 {
-    return [
+    $base = [
         'JNE',
         'J&T Express',
         'J&T Cargo',
@@ -152,15 +259,36 @@ function kv_couriers_list()
         'Ambil di Toko',
         'Kurir Internal',
     ];
+    foreach (kv_get_custom_courier_logos() as $item) {
+        $nm = trim((string) ($item['name'] ?? ''));
+        if ($nm !== '' && !in_array($nm, $base, true)) {
+            $base[] = $nm;
+        }
+    }
+    return $base;
 }
 
 /**
- * Resolve exact authentic SVG logo URL(s) for any Indonesian courier / ekspedisi.
+ * Resolve exact authentic logo URL(s) for any Indonesian courier / ekspedisi (custom upload wins).
  */
 function kv_courier_logo_meta($courierName, $companyLogoUrl = '')
 {
     $raw = trim((string) $courierName);
     $key = strtolower($raw);
+
+    // 1. Check admin-uploaded custom courier logos first
+    $customDir  = FCPATH . 'uploads/kv_suite/logos/couriers/';
+    $customBase = base_url('uploads/kv_suite/logos/couriers/');
+    foreach (kv_get_custom_courier_logos() as $cItem) {
+        $cName = strtolower(trim((string) ($cItem['name'] ?? '')));
+        $cFile = trim((string) ($cItem['file'] ?? ''));
+        if ($cName !== '' && $cFile !== '' && is_file($customDir . $cFile)) {
+            if ($key === $cName || ($key !== '' && strpos($key, $cName) !== false)) {
+                return ['logos' => [$customBase . $cFile], 'label' => $raw, 'custom' => true];
+            }
+        }
+    }
+
     $base = base_url('modules/kv_suite/assets/logos/couriers/');
     $dir  = FCPATH . 'modules/kv_suite/assets/logos/couriers/';
 

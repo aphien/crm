@@ -3336,3 +3336,391 @@ html.kv-dark code {
         min-height: 40px;
     }
 }
+
+/* ============================================================================
+   Invoice Executive Preview & Bank Logo Payment Strip (v4.9.0)
+   ============================================================================ */
+.kv-inv-sheet {
+    position: relative;
+    padding-top: 12px;
+}
+.kv-inv-top-accent {
+    height: 5px;
+    border-radius: 999px;
+    background: #071A3F;
+    margin-bottom: 18px;
+}
+.kv-inv-preview-logo {
+    max-height: 40px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 8px;
+    display: block;
+}
+.kv-inv-num-title {
+    font-size: 19px;
+    letter-spacing: 0.2px;
+    margin-top: 0;
+}
+.kv-inv-org-addr {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ay-muted);
+}
+.kv-inv-bank-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+}
+.kv-inv-bank-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--ay-surface);
+    border: 1px solid var(--ay-border);
+}
+.kv-inv-bank-logo {
+    height: 24px;
+    width: auto;
+    max-width: 68px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.kv-inv-bank-pill {
+    padding: 4px 8px;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+}
+.kv-inv-bank-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.35;
+}
+.kv-inv-bank-meta strong { color: var(--ay-ink); }
+.kv-inv-bank-meta span { font-weight: 700; color: var(--ay-blue-text); }
+.kv-inv-bank-meta small { color: var(--ay-muted); font-size: 11px; }
+
+/* ============================================================================
+   Courier & Bank Logo Manager Grid (Atur CRM > Logo Pengiriman & Bank)
+   ============================================================================ */
+.kv-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+}
+.kv-logo-card {
+    background: var(--ay-card);
+    border: 1px solid var(--ay-border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--ay-shadow-sm);
+    transition: transform .14s ease, border-color .14s ease;
+}
+.kv-logo-card:hover {
+    border-color: var(--ay-blue-border);
+    transform: translateY(-1px);
+}
+.kv-logo-preview {
+    height: 76px;
+    border-radius: 12px;
+    background: var(--ay-surface);
+    border: 1px solid var(--ay-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    position: relative;
+}
+.kv-logo-preview img {
+    max-height: 44px;
+    max-width: 140px;
+    width: auto;
+    object-fit: contain;
+}
+.kv-logo-placeholder {
+    font-size: 24px;
+    color: var(--ay-muted);
+}
+.kv-bank-badge-mark {
+    padding: 7px 14px;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+.kv-logo-tag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--ay-card);
+    color: var(--ay-muted);
+    border: 1px solid var(--ay-border);
+}
+.kv-logo-tag.is-custom,
+.kv-logo-tag.is-active {
+    background: #ECFDF5;
+    color: #047857;
+    border-color: #A7F3D0;
+}
+.kv-logo-info strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ay-ink);
+}
+.kv-logo-sub {
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+.kv-logo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+/* ============================================================================
+   Modern Smooth & Trendy Date Picker (.xdsoft_datetimepicker & native date)
+   ============================================================================ */
+@keyframes kvDpPopIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.xdsoft_datetimepicker {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    background: var(--ay-card) !important;
+    color: var(--ay-ink) !important;
+    border: 1px solid var(--ay-border) !important;
+    border-radius: 20px !important;
+    padding: 14px !important;
+    box-shadow: 0 20px 48px rgba(7, 26, 63, 0.16), 0 4px 12px rgba(7, 26, 63, 0.06) !important;
+    animation: kvDpPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1090 !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_datepicker {
+    width: 268px !important;
+    margin: 0 !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_monthpicker {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    padding: 2px 0 12px !important;
+    margin-bottom: 6px !important;
+    border-bottom: 1px solid var(--ay-border) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_monthpicker > button,
+.xdsoft_datetimepicker .xdsoft_today_button {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 10px !important;
+    background-color: var(--ay-surface) !important;
+    border: 1px solid var(--ay-border) !important;
+    opacity: 0.9 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_monthpicker > button:hover,
+.xdsoft_datetimepicker .xdsoft_today_button:hover {
+    background-color: var(--ay-blue-soft) !important;
+    border-color: var(--ay-blue-border) !important;
+    opacity: 1 !important;
+    transform: scale(1.04);
+}
+
+.xdsoft_datetimepicker .xdsoft_label {
+    background: transparent !important;
+    color: var(--ay-ink) !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    padding: 5px 8px !important;
+    border-radius: 10px !important;
+    transition: background-color 0.14s ease;
+}
+
+.xdsoft_datetimepicker .xdsoft_label:hover {
+    background: var(--ay-blue-soft) !important;
+    color: var(--ay-blue-text) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_label > .xdsoft_select {
+    background: var(--ay-card) !important;
+    border: 1px solid var(--ay-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 30px rgba(7, 26, 63, 0.16) !important;
+    padding: 4px !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_label > .xdsoft_select > div > .xdsoft_option {
+    border-radius: 8px !important;
+    padding: 5px 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--ay-ink) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_label > .xdsoft_select > div > .xdsoft_option:hover,
+.xdsoft_datetimepicker .xdsoft_label > .xdsoft_select > div > .xdsoft_option.xdsoft_current {
+    background: #2563EB !important;
+    color: #ffffff !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar table {
+    border-collapse: separate !important;
+    border-spacing: 3px !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar th {
+    background: transparent !important;
+    border: none !important;
+    color: var(--ay-muted) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px;
+    padding: 6px 0 !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 34px !important;
+    width: 34px !important;
+    text-align: center !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--ay-ink) !important;
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td > div {
+    padding: 0 !important;
+    text-align: center !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td.xdsoft_other_month {
+    opacity: 0.35 !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td.xdsoft_today {
+    color: #2563EB !important;
+    font-weight: 800 !important;
+    box-shadow: inset 0 0 0 1.5px #2563EB !important;
+    background: var(--ay-blue-soft) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td:hover {
+    background: var(--ay-blue-soft) !important;
+    color: var(--ay-blue-text) !important;
+    transform: scale(1.06);
+}
+
+.xdsoft_datetimepicker .xdsoft_calendar td.xdsoft_default,
+.xdsoft_datetimepicker .xdsoft_calendar td.xdsoft_current {
+    background: #2563EB !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_timepicker {
+    width: 72px !important;
+    margin-left: 10px !important;
+    border-left: 1px solid var(--ay-border) !important;
+    padding-left: 10px !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_timepicker .xdsoft_time_box {
+    border: 1px solid var(--ay-border) !important;
+    border-radius: 12px !important;
+    background: var(--ay-surface) !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_timepicker .xdsoft_time_box > div > div {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 8px !important;
+    color: var(--ay-ink) !important;
+    font-weight: 600 !important;
+    margin: 2px 4px !important;
+}
+
+.xdsoft_datetimepicker .xdsoft_timepicker .xdsoft_time_box > div > div:hover,
+.xdsoft_datetimepicker .xdsoft_timepicker .xdsoft_time_box > div > div.xdsoft_current {
+    background: #2563EB !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Native date inputs & Perfex datepicker input groups */
+input[type="date"].form-control,
+input[type="month"].form-control,
+.input-group.date input.form-control {
+    border-radius: 12px !important;
+    border: 1.5px solid var(--ay-border-strong) !important;
+    background: var(--ay-surface) !important;
+    color: var(--ay-ink) !important;
+    font-weight: 600 !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+}
+
+.input-group.date input.form-control {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.input-group.date .input-group-addon {
+    border-top-right-radius: 12px !important;
+    border-bottom-right-radius: 12px !important;
+    border: 1.5px solid var(--ay-border-strong) !important;
+    border-left: none !important;
+    background: var(--ay-card-2) !important;
+    color: #2563EB !important;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.input-group.date .input-group-addon:hover {
+    background: var(--ay-blue-soft) !important;
+}
+
+input[type="date"].form-control:focus,
+input[type="month"].form-control:focus,
+.input-group.date input.form-control:focus {
+    background: var(--ay-card) !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+}
+
+html.kv-dark input[type="date"]::-webkit-calendar-picker-indicator,
+html.kv-dark input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xdsoft_datetimepicker {
+        animation: none !important;
+    }
+}

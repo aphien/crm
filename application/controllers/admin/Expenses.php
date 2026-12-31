@@ -197,6 +197,39 @@ class Expenses extends AdminController
         redirect(admin_url('expenses/vendors'));
     }
 
+    public function pdf($id)
+    {
+        if (!has_permission('expenses', '', 'view') && !has_permission('expenses', '', 'view_own')) {
+            access_denied('expenses');
+        }
+        if (!$id) {
+            redirect(admin_url('expenses'));
+        }
+        $expense = $this->expenses_model->get($id);
+        if (!$expense || (!has_permission('expenses', '', 'view') && $expense->addedfrom != get_staff_user_id())) {
+            blank_page(_l('expense_not_found'));
+        }
+
+        $type = 'D';
+        if ($this->input->get('output_type')) {
+            $type = $this->input->get('output_type');
+        }
+        if ($this->input->get('print')) {
+            $type = 'I';
+        }
+
+        require_once(APPPATH . 'libraries/pdf/Expense_pdf.php');
+        try {
+            $pdf = new Expense_pdf($expense);
+            $pdf->prepare();
+            $fileName = 'Kwitansi-Pengeluaran-BKK-' . str_pad((string) $expense->expenseid, 6, '0', STR_PAD_LEFT) . '.pdf';
+            $pdf->Output(mb_strtoupper(slug_it($fileName), 'UTF-8') . '.pdf', $type);
+        } catch (Exception $e) {
+            echo $e->getMessage();
+            die;
+        }
+    }
+
 
     public function import()
     {
@@ -299,20 +332,6 @@ class Expenses extends AdminController
             $data['_currency'] = $data['totals']['currencyid'];
             $this->load->view('admin/expenses/expenses_total_template', $data);
         }
-    }
-
-    // Not used at this time
-    public function pdf($id)
-    {
-        $expense = $this->expenses_model->get($id);
-
-        if (!has_permission('expenses', '', 'view') && $expense->addedfrom != get_staff_user_id()) {
-            access_denied();
-        }
-
-        $pdf = app_pdf('expense', LIBSPATH . 'pdf/Expense_pdf', $expense);
-        // Output PDF to user
-        $pdf->output('#' . slug_it($expense->category_name) . '_' . _d($expense->date) . '.pdf', 'I');
     }
 
     public function delete($id)

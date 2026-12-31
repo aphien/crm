@@ -10,7 +10,7 @@ Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '4.8.0');
+define('KV_SUITE_ASSETS_VER', '4.9.0');
 
 $CI = &get_instance();
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
@@ -232,6 +232,12 @@ function kv_suite_init_menu_items()
     }
 
     if (is_admin()) {
+        $CI->app_menu->add_setup_menu_item('kv-logos', [
+            'name'     => 'Logo Pengiriman & Bank',
+            'href'     => admin_url('kv_suite/logos'),
+            'position' => 27,
+            'icon'     => 'fa-solid fa-images',
+        ]);
         $CI->app_menu->add_setup_menu_item('kv-updater', [
             'name'     => 'Update Pembaruan',
             'href'     => admin_url('kv_suite/updater'),
@@ -333,8 +339,9 @@ function kv_suite_streamline_setup_menu($items)
         'roles'        => ['name' => 'Hak Akses (Role)',    'icon' => 'fa-solid fa-shield-halved',    'position' => 10],
         'finance'      => ['name' => 'Keuangan & Rekening', 'icon' => 'fa-solid fa-building-columns', 'position' => 15],
         'customers'    => ['name' => 'Grup Pelanggan',      'icon' => 'fa-solid fa-tags',             'position' => 20],
-        'kv-setup-wa'  => ['name' => 'WhatsApp & Pengirim', 'icon' => 'fa-brands fa-whatsapp',        'position' => 25],
-        'menu-options' => ['name' => 'Pengaturan Menu',     'icon' => 'fa-solid fa-bars-staggered',   'position' => 30],
+        'kv-setup-wa'  => ['name' => 'WhatsApp & Pengirim',    'icon' => 'fa-brands fa-whatsapp',        'position' => 25],
+        'kv-logos'     => ['name' => 'Logo Pengiriman & Bank', 'icon' => 'fa-solid fa-images',           'position' => 27],
+        'menu-options' => ['name' => 'Pengaturan Menu',        'icon' => 'fa-solid fa-bars-staggered',   'position' => 30],
         'modules'      => ['name' => 'Modul CRM',           'icon' => 'fa-solid fa-plug',             'position' => 35],
         'kv-updater'   => ['name' => 'Update Pembaruan',    'icon' => 'fa-brands fa-github',          'position' => 40],
     ];

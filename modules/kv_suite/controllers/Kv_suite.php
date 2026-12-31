@@ -170,25 +170,34 @@ class Kv_suite extends AdminController
             $invNo = !empty($c['invoice_id']) ? (function_exists('format_invoice_number') ? format_invoice_number($c['invoice_id']) : ('INV-' . $c['invoice_id'])) : '-';
             $isLate = !empty($c['deadline_date']) && $c['stage'] !== 'completed' && strtotime($c['deadline_date']) < strtotime(date('Y-m-d'));
             $isNear = !empty($c['deadline_date']) && $c['stage'] !== 'completed' && !$isLate && strtotime($c['deadline_date']) <= strtotime('+2 days');
+            $dFile = trim((string) ($c['design_file'] ?? ''));
+            $dExt  = $dFile !== '' ? strtolower(pathinfo($dFile, PATHINFO_EXTENSION)) : '';
+            $isImg = in_array($dExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
             $out[] = [
-                'id'            => (int) $c['id'],
-                'spk_number'    => (string) $c['spk_number'],
-                'title'         => (string) $c['title'],
-                'client_id'     => (int) ($c['client_id'] ?? 0),
-                'client_name'   => (string) ($c['client_name'] ?: 'Umum'),
-                'client_phone'  => (string) ($c['client_phone'] ?? ''),
-                'invoice_id'    => (int) ($c['invoice_id'] ?? 0),
-                'inv_number'    => $invNo,
-                'qty_fmt'       => rtrim(rtrim(number_format((float) $c['qty_total'], 2, '.', ''), '0'), '.'),
-                'stage'         => (string) $c['stage'],
-                'stage_label'   => (string) $meta['label'],
-                'priority'      => (string) ($c['priority'] ?: 'normal'),
-                'deadline_fmt'  => !empty($c['deadline_date']) ? date('d/m/Y', strtotime($c['deadline_date'])) : '',
-                'is_late'       => $isLate,
-                'is_near'       => $isNear,
-                'specs'         => (string) ($c['specs'] ?? ''),
-                'design_url'    => !empty($c['design_file']) ? base_url('uploads/kv_suite/designs/' . $c['design_file']) : '',
-                'print_url'     => admin_url('kv_suite/print_spk/' . (int) $c['id']),
+                'id'                => (int) $c['id'],
+                'spk_number'        => (string) $c['spk_number'],
+                'title'             => (string) $c['title'],
+                'client_id'         => (int) ($c['client_id'] ?? 0),
+                'client_name'       => (string) ($c['client_name'] ?: 'Umum'),
+                'client_phone'      => (string) ($c['client_phone'] ?? ''),
+                'invoice_id'        => (int) ($c['invoice_id'] ?? 0),
+                'inv_number'        => $invNo,
+                'qty_total'         => (float) ($c['qty_total'] ?? 1),
+                'qty_fmt'           => rtrim(rtrim(number_format((float) $c['qty_total'], 2, '.', ''), '0'), '.'),
+                'stage'             => (string) $c['stage'],
+                'stage_label'       => (string) $meta['label'],
+                'priority'          => (string) ($c['priority'] ?: 'normal'),
+                'deadline_date'     => (string) ($c['deadline_date'] ?? ''),
+                'deadline_fmt'      => !empty($c['deadline_date']) ? date('d/m/Y', strtotime($c['deadline_date'])) : '',
+                'assigned_staff_id' => (int) ($c['assigned_staff_id'] ?? 0),
+                'is_late'           => $isLate,
+                'is_near'           => $isNear,
+                'specs'             => (string) ($c['specs'] ?? ''),
+                'revision_notes'    => (string) ($c['revision_notes'] ?? ''),
+                'design_file'       => $dFile,
+                'design_url'        => $dFile !== '' ? base_url('uploads/kv_suite/designs/' . $dFile) : '',
+                'is_design_image'   => $isImg,
+                'print_url'         => admin_url('kv_suite/print_spk/' . (int) $c['id']),
                 'invoice_url'   => !empty($c['invoice_id']) ? admin_url('invoices/list_invoices/' . (int) $c['invoice_id']) : '',
                 'delete_url'    => admin_url('kv_suite/delete_spk/' . (int) $c['id']),
                 'wa_message'    => kv_render_template($prodTpl['body'] ?? '', [
@@ -1445,5 +1454,187 @@ class Kv_suite extends AdminController
         $ref = trim((string) ($this->input->post('ref') ?? ''));
         $autoBk = !empty($this->input->post('auto_backup_db'));
         echo json_encode($this->kv_updater->apply_update($ref, $autoBk));
+    }
+
+    // =========================================================================
+    // 9. PENGATURAN LOGO PENGIRIMAN / EKSPEDISI & LOGO BANK (ATUR CRM)
+    // =========================================================================
+
+    public function logos()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        $builtinCouriers = [
+            'JNE', 'J&T Express', 'J&T Cargo', 'SiCepat', 'AnterAja', 'Pos Indonesia',
+            'TIKI', 'Ninja Xpress', 'Wahana', 'Lion Parcel', 'SPX Express', 'ID Express',
+            'SAP Express', 'Lalamove', 'GoSend', 'GrabExpress', 'Indah Cargo', 'Dakota Cargo',
+            'Ambil di Toko', 'Kurir Internal',
+        ];
+        $data['title']            = 'Pengaturan Logo Pengiriman & Logo Bank';
+        $data['active_tab']       = trim((string) ($this->input->get('tab') ?: 'couriers'));
+        $data['couriers']         = kv_couriers_list();
+        $data['builtin_couriers'] = $builtinCouriers;
+        $data['banks']            = kv_get_bank_logos(false, true);
+        $data['company_logo_url'] = $this->_get_company_logo_url();
+        $this->load->view('kv_suite/logos', $data);
+    }
+
+    private function _handle_logo_upload($subFolder, $prefix)
+    {
+        if (empty($_FILES['logo_file']['name']) || ($_FILES['logo_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            return null;
+        }
+        if ((int) ($_FILES['logo_file']['size'] ?? 0) > 2 * 1024 * 1024) {
+            return null;
+        }
+        $ext = strtolower(pathinfo($_FILES['logo_file']['name'], PATHINFO_EXTENSION));
+        $allowed = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+        if (!in_array($ext, $allowed, true)) {
+            return null;
+        }
+        $dir = FCPATH . 'uploads/kv_suite/logos/' . $subFolder . '/';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+            @file_put_contents($dir . 'index.html', '');
+        }
+        if (!is_file($dir . '.htaccess')) {
+            @file_put_contents($dir . '.htaccess', "Options -Indexes\n<FilesMatch \"\\.(php|php[0-9]|phtml|phar|svg|html|htm)$\">\n    Require all denied\n</FilesMatch>\n");
+        }
+        $safePrefix = preg_replace('/[^a-z0-9_-]/i', '_', (string) $prefix);
+        $fileName = $safePrefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (@move_uploaded_file($_FILES['logo_file']['tmp_name'], $dir . $fileName)) {
+            return $fileName;
+        }
+        return null;
+    }
+
+    public function save_courier_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $name = trim((string) $this->input->post('courier_name'));
+            if ($name === '') {
+                set_alert('warning', 'Nama ekspedisi wajib diisi.');
+                redirect(admin_url('kv_suite/logos?tab=couriers'));
+                return;
+            }
+            $key = strtolower(preg_replace('/[^a-z0-9]+/i', '_', $name));
+            $saved = kv_get_custom_courier_logos(true);
+            $oldFile = $saved[$key]['file'] ?? '';
+            $newFile = $this->_handle_logo_upload('couriers', $key);
+
+            $saved[$key] = [
+                'name' => $name,
+                'file' => $newFile ?: $oldFile,
+            ];
+            if ($newFile && $oldFile !== '' && $oldFile !== $newFile) {
+                @unlink(FCPATH . 'uploads/kv_suite/logos/couriers/' . basename($oldFile));
+            }
+            $this->kv_suite_model->save_settings(['custom_courier_logos' => json_encode($saved)]);
+            set_alert('success', 'Logo ekspedisi "' . $name . '" berhasil disimpan.');
+        }
+        redirect(admin_url('kv_suite/logos?tab=couriers'));
+    }
+
+    public function delete_courier_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $name = trim((string) $this->input->post('courier_name'));
+            $key = strtolower(preg_replace('/[^a-z0-9]+/i', '_', $name));
+            $saved = kv_get_custom_courier_logos(true);
+            if (isset($saved[$key])) {
+                if (!empty($saved[$key]['file'])) {
+                    @unlink(FCPATH . 'uploads/kv_suite/logos/couriers/' . basename($saved[$key]['file']));
+                }
+                unset($saved[$key]);
+                $this->kv_suite_model->save_settings(['custom_courier_logos' => json_encode($saved)]);
+                set_alert('success', 'Logo ekspedisi "' . $name . '" berhasil direset/dihapus.');
+            }
+        }
+        redirect(admin_url('kv_suite/logos?tab=couriers'));
+    }
+
+    public function save_bank_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $name = trim((string) $this->input->post('name'));
+            if ($name === '') {
+                set_alert('warning', 'Nama bank / e-wallet wajib diisi.');
+                redirect(admin_url('kv_suite/logos?tab=banks'));
+                return;
+            }
+            $rawSlug = trim((string) $this->input->post('slug'));
+            $slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', $rawSlug !== '' ? $rawSlug : preg_replace('/\s+/', '_', $name)));
+            if ($slug === '') {
+                $slug = 'bank_' . time();
+            }
+            $color = trim((string) $this->input->post('brand_color'));
+            if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+                $color = '#071A3F';
+            }
+
+            $existingRaw = $this->kv_suite_model->get_setting('custom_bank_logos', '{}');
+            $saved = json_decode((string) $existingRaw, true);
+            if (!is_array($saved)) {
+                $saved = [];
+            }
+
+            $oldFile = $saved[$slug]['logo_file'] ?? '';
+            $newFile = $this->_handle_logo_upload('banks', $slug);
+            if ($newFile && $oldFile !== '' && $oldFile !== $newFile) {
+                @unlink(FCPATH . 'uploads/kv_suite/logos/banks/' . basename($oldFile));
+            }
+
+            $saved[$slug] = [
+                'slug'           => $slug,
+                'name'           => $name,
+                'brand_color'    => $color,
+                'account_no'     => trim((string) $this->input->post('account_no')),
+                'account_holder' => trim((string) $this->input->post('account_holder')),
+                'logo_file'      => $newFile ?: $oldFile,
+                'active'         => !empty($this->input->post('active')) ? 1 : 0,
+            ];
+            $this->kv_suite_model->save_settings(['custom_bank_logos' => json_encode($saved)]);
+            set_alert('success', 'Pengaturan bank "' . $name . '" berhasil disimpan.');
+        }
+        redirect(admin_url('kv_suite/logos?tab=banks'));
+    }
+
+    public function delete_bank_logo()
+    {
+        if (!is_admin()) {
+            access_denied('kv_logos');
+        }
+        if ($this->input->method() === 'post') {
+            $slug = strtolower(preg_replace('/[^a-z0-9_-]/i', '', (string) $this->input->post('slug')));
+            $existingRaw = $this->kv_suite_model->get_setting('custom_bank_logos', '{}');
+            $saved = json_decode((string) $existingRaw, true);
+            if (!is_array($saved)) {
+                $saved = [];
+            }
+            $defaults = kv_default_bank_catalog();
+            if (isset($saved[$slug])) {
+                if (!empty($saved[$slug]['logo_file'])) {
+                    @unlink(FCPATH . 'uploads/kv_suite/logos/banks/' . basename($saved[$slug]['logo_file']));
+                }
+                if (isset($defaults[$slug])) {
+                    $saved[$slug]['logo_file'] = '';
+                } else {
+                    unset($saved[$slug]);
+                }
+                $this->kv_suite_model->save_settings(['custom_bank_logos' => json_encode($saved)]);
+                set_alert('success', 'Logo / data bank berhasil dihapus.');
+            }
+        }
+        redirect(admin_url('kv_suite/logos?tab=banks'));
     }
 }

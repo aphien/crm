@@ -14,6 +14,10 @@
 .kv-spk-card.priority-urgent { border-color:#f59e0b; }
 .kv-spk-card.priority-express { border-color:#dc2626; }
 .kv-drag-grip { color:var(--ay-muted); margin-right:6px; cursor:grab; font-size:12px; }
+.kv-spk-thumb-wrap { margin-top:8px; border-radius:10px; overflow:hidden; border:1px solid var(--ay-border); background:var(--ay-surface); position:relative; cursor:pointer; }
+.kv-spk-thumb-wrap img { width:100%; height:118px; object-fit:cover; display:block; transition:transform .2s ease; }
+.kv-spk-thumb-wrap:hover img { transform:scale(1.03); }
+.kv-spk-thumb-badge { position:absolute; right:6px; bottom:6px; background:rgba(7,26,63,.82); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; }
 </style>
 <div id="wrapper">
     <div class="content">
@@ -92,9 +96,36 @@
                                         <?php if (!empty($c['specs'])): ?>
                                             <div class="mtop5 text-muted" style="font-size:11px;white-space:pre-line;max-height:54px;overflow:hidden;"><?php echo html_escape($c['specs']); ?></div>
                                         <?php endif; ?>
-                                        <?php if (!empty($c['design_file'])): ?>
+                                        <?php
+                                            $dFile = trim((string) ($c['design_file'] ?? ''));
+                                            $dExt  = $dFile !== '' ? strtolower(pathinfo($dFile, PATHINFO_EXTENSION)) : '';
+                                            $dUrl  = $dFile !== '' ? base_url('uploads/kv_suite/designs/' . $dFile) : '';
+                                            $isImg = in_array($dExt, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
+                                            $editSpkPayload = [
+                                                'id'                => (int) $c['id'],
+                                                'spk_number'        => (string) $c['spk_number'],
+                                                'invoice_id'        => (int) ($c['invoice_id'] ?? 0),
+                                                'client_id'         => (int) ($c['client_id'] ?? 0),
+                                                'title'             => (string) ($c['title'] ?? ''),
+                                                'qty_total'         => (float) ($c['qty_total'] ?? 1),
+                                                'priority'          => (string) ($c['priority'] ?? 'normal'),
+                                                'stage'             => (string) ($c['stage'] ?? 'design_queue'),
+                                                'deadline_date'     => (string) ($c['deadline_date'] ?? ''),
+                                                'assigned_staff_id' => (int) ($c['assigned_staff_id'] ?? 0),
+                                                'specs'             => (string) ($c['specs'] ?? ''),
+                                                'revision_notes'    => (string) ($c['revision_notes'] ?? ''),
+                                                'design_url'        => $dUrl,
+                                                'is_design_image'   => $isImg,
+                                            ];
+                                        ?>
+                                        <?php if ($dUrl !== '' && $isImg): ?>
+                                            <div class="kv-spk-thumb-wrap kv-img-preview-trigger" data-src="<?php echo html_escape($dUrl); ?>" data-title="<?php echo html_escape($c['spk_number'] . ' - ' . $c['title']); ?>" title="Klik untuk perbesar gambar desain">
+                                                <img src="<?php echo html_escape($dUrl); ?>" alt="Desain <?php echo html_escape($c['spk_number']); ?>" loading="lazy" />
+                                                <span class="kv-spk-thumb-badge"><i class="fa-solid fa-magnifying-glass-plus"></i> Desain</span>
+                                            </div>
+                                        <?php elseif ($dUrl !== ''): ?>
                                             <div class="mtop5">
-                                                <a href="<?php echo base_url('uploads/kv_suite/designs/' . $c['design_file']); ?>" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a>
+                                                <a href="<?php echo html_escape($dUrl); ?>" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a>
                                             </div>
                                         <?php endif; ?>
                                         <hr style="margin:8px 0;" />
@@ -105,7 +136,10 @@
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
-                                        <div class="clearfix">
+                                        <div class="kv-row-actions">
+                                            <button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="<?php echo html_escape(json_encode($editSpkPayload)); ?>" title="Edit SPK &amp; Desain">
+                                                <i class="fa-solid fa-pen"></i> Edit
+                                            </button>
                                             <a href="<?php echo admin_url('kv_suite/print_spk/' . $c['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa fa-print"></i> SPK</a>
                                             <?php if (!empty($c['client_phone'])): ?>
                                                 <button type="button" class="btn btn-success btn-xs kv-prod-wa-btn"
@@ -119,7 +153,7 @@
                                             <?php if (!empty($c['invoice_id'])): ?>
                                                 <a href="<?php echo admin_url('invoices/list_invoices/' . $c['invoice_id']); ?>" class="btn btn-info btn-xs" title="Buka Invoice"><i class="fa fa-file-text-o"></i></a>
                                             <?php endif; ?>
-                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs pull-right _delete" onclick="return confirm('Hapus SPK ini?');"><i class="fa fa-trash"></i></a>
+                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs _delete" onclick="return confirm('Hapus SPK ini?');"><i class="fa fa-trash"></i></a>
                                         </div>
                                     </div>
                                     <?php endforeach; endif; ?>
@@ -275,6 +309,122 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Edit SPK Produksi -->
+<div class="modal fade" id="kvSpkEditModal" tabindex="-1" role="dialog" aria-labelledby="kvSpkEditModalTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <?php echo form_open_multipart(admin_url('kv_suite/create_spk'), ['class' => 'dirty-ignore']); ?>
+            <input type="hidden" name="id" id="kv_edit_spk_id" value="" />
+            <input type="hidden" name="invoice_id" id="kv_edit_spk_inv" value="" />
+            <div class="modal-header">
+                <h4 class="modal-title" id="kvSpkEditModalTitle"><i class="fa-solid fa-pen text-warning"></i> Edit SPK Produksi</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="kv_edit_spk_title">Judul Pesanan / Produk *</label>
+                    <input type="text" id="kv_edit_spk_title" name="title" class="form-control" required />
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_client">Klien</label>
+                            <select id="kv_edit_spk_client" name="client_id" class="form-control selectpicker" data-live-search="true">
+                                <option value="">-- Pilih Klien --</option>
+                                <?php foreach ($clients as $cl): ?>
+                                    <option value="<?php echo (int) $cl['userid']; ?>"><?php echo html_escape($cl['company']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_qty">Total Qty</label>
+                            <input type="number" id="kv_edit_spk_qty" name="qty_total" class="form-control" min="1" step="any" required />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_prio">Prioritas</label>
+                            <select id="kv_edit_spk_prio" name="priority" class="form-control">
+                                <option value="normal">Normal</option>
+                                <option value="urgent">Urgent</option>
+                                <option value="express">Express</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_stage">Tahap Produksi</label>
+                            <select id="kv_edit_spk_stage" name="stage" class="form-control">
+                                <?php foreach ($stages as $sk => $sm): ?>
+                                    <option value="<?php echo $sk; ?>"><?php echo html_escape($sm['label']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_dl">Deadline</label>
+                            <input type="date" id="kv_edit_spk_dl" name="deadline_date" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="kv_edit_spk_staff">PIC / Operator</label>
+                            <select id="kv_edit_spk_staff" name="assigned_staff_id" class="form-control">
+                                <option value="">-- Pilih PIC --</option>
+                                <?php foreach ($staff_list as $st): ?>
+                                    <option value="<?php echo (int) $st['staffid']; ?>"><?php echo html_escape($st['firstname'] . ' ' . $st['lastname']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="kv_edit_spk_specs">Spesifikasi Bahan, Ukuran &amp; Finishing</label>
+                    <textarea id="kv_edit_spk_specs" name="specs" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="kv_edit_spk_notes">Catatan Revisi / Instruksi</label>
+                    <textarea id="kv_edit_spk_notes" name="revision_notes" rows="2" class="form-control"></textarea>
+                </div>
+                <div class="form-group no-mbot">
+                    <label for="kv_edit_spk_file">Ganti / Upload Gambar Desain (JPG/PNG/WEBP/PDF/CDR/AI/ZIP)</label>
+                    <div id="kv_edit_spk_cur_img" class="mbot8" style="display:none;"></div>
+                    <input type="file" id="kv_edit_spk_file" name="design_file" class="form-control" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan</button>
+            </div>
+            <?php echo form_close(); ?>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Preview Gambar Desain SPK -->
+<div class="modal fade" id="kvDesignLightboxModal" tabindex="-1" role="dialog" aria-labelledby="kvLightboxTitle">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="kvLightboxTitle"><i class="fa-solid fa-image text-info"></i> Pratinjau Desain SPK</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body text-center" style="background:var(--ay-surface);">
+                <img id="kvLightboxImg" src="" alt="Desain SPK" style="max-width:100%;max-height:72vh;border-radius:12px;" />
+            </div>
+            <div class="modal-footer">
+                <a id="kvLightboxOpenOrig" href="#" target="_blank" class="btn btn-default btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Buka Ukuran Penuh</a>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
 <?php init_tail(); ?>
 <script>
 $(function() {
@@ -323,16 +473,33 @@ $(function() {
         Object.keys(kvProdStages).forEach(function(sk) {
             opts += '<option value="' + esc(sk) + '"' + (c.stage === sk ? ' selected' : '') + '>Tahap: ' + esc(kvProdStages[sk].label) + '</option>';
         });
+        var designHtml = '';
+        if (c.design_url && c.is_design_image) {
+            designHtml = '<div class="kv-spk-thumb-wrap kv-img-preview-trigger" data-src="' + esc(c.design_url) + '" data-title="' + esc(c.spk_number + ' - ' + c.title) + '" title="Klik untuk perbesar gambar desain">' +
+                '<img src="' + esc(c.design_url) + '" alt="Desain ' + esc(c.spk_number) + '" loading="lazy" />' +
+                '<span class="kv-spk-thumb-badge"><i class="fa-solid fa-magnifying-glass-plus"></i> Desain</span>' +
+            '</div>';
+        } else if (c.design_url) {
+            designHtml = '<div class="mtop5"><a href="' + esc(c.design_url) + '" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a></div>';
+        }
+        var editPayload = JSON.stringify({
+            id: c.id, spk_number: c.spk_number, invoice_id: c.invoice_id || 0, client_id: c.client_id || 0,
+            title: c.title || '', qty_total: c.qty_total || 1, priority: c.priority || 'normal',
+            stage: c.stage || 'design_queue', deadline_date: c.deadline_date || '',
+            assigned_staff_id: c.assigned_staff_id || 0, specs: c.specs || '',
+            revision_notes: c.revision_notes || '', design_url: c.design_url || '', is_design_image: !!c.is_design_image
+        });
         return '<div class="kv-spk-card priority-' + esc(c.priority) + '" draggable="true" data-id="' + c.id + '" data-stage="' + esc(c.stage) + '">' +
             '<div class="clearfix mbot5"><span class="kv-drag-grip" title="Seret kartu untuk memindahkan tahap"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span><strong style="font-size:12px;color:var(--ay-ink);">' + esc(c.spk_number) + '</strong>' + prioBadge + '</div>' +
             '<div class="bold mbot5" style="font-size:13px;">' + esc(c.title) + '</div>' +
             '<div style="font-size:12px;color:var(--ay-ink-soft);"><i class="fa fa-user"></i> ' + esc(c.client_name) + ' | Qty: <strong>' + esc(c.qty_fmt) + '</strong></div>' +
             dlHtml +
             (c.specs ? '<div class="mtop5 text-muted" style="font-size:11px;white-space:pre-line;max-height:54px;overflow:hidden;">' + esc(c.specs) + '</div>' : '') +
-            (c.design_url ? '<div class="mtop5"><a href="' + esc(c.design_url) + '" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a></div>' : '') +
+            designHtml +
             '<hr style="margin:8px 0;" />' +
             '<div class="form-group mbot5"><select class="form-control input-sm kv-stage-select" data-id="' + c.id + '">' + opts + '</select></div>' +
             '<div class="kv-row-actions">' +
+                '<button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="' + esc(editPayload) + '" title="Edit SPK &amp; Desain"><i class="fa-solid fa-pen"></i> Edit</button>' +
                 '<a href="' + esc(c.print_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa fa-print"></i> SPK</a>' +
                 (c.client_phone ? '<button type="button" class="btn btn-success btn-xs kv-prod-wa-btn" data-phone="' + esc(c.client_phone) + '" data-client-id="' + c.client_id + '" data-invoice-id="' + c.invoice_id + '" data-message="' + esc(c.wa_message) + '"><i class="fa fa-whatsapp"></i> WA</button>' : '') +
                 (c.invoice_url ? '<a href="' + esc(c.invoice_url) + '" class="btn btn-info btn-xs" title="Buka Invoice"><i class="fa fa-file-text-o"></i></a>' : '') +
@@ -466,6 +633,42 @@ $(function() {
     $('#kvProdSearchClear').on('click', function() {
         $('#kvProdLiveSearch').val('').focus();
         runProdAjaxSearch();
+    });
+
+    $(document).on('click', '.kv-edit-spk-btn', function() {
+        var d = $(this).data('spk');
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+        $('#kvSpkEditModalTitle').html('<i class="fa-solid fa-pen text-warning"></i> Edit SPK: ' + esc(d.spk_number || ''));
+        $('#kv_edit_spk_id').val(d.id || '');
+        $('#kv_edit_spk_inv').val(d.invoice_id || '');
+        $('#kv_edit_spk_title').val(d.title || '');
+        $('#kv_edit_spk_client').val(d.client_id ? String(d.client_id) : '').selectpicker('refresh');
+        $('#kv_edit_spk_qty').val(d.qty_total || 1);
+        $('#kv_edit_spk_prio').val(d.priority || 'normal');
+        $('#kv_edit_spk_stage').val(d.stage || 'design_queue');
+        $('#kv_edit_spk_dl').val(d.deadline_date || '');
+        $('#kv_edit_spk_staff').val(d.assigned_staff_id ? String(d.assigned_staff_id) : '');
+        $('#kv_edit_spk_specs').val(d.specs || '');
+        $('#kv_edit_spk_notes').val(d.revision_notes || '');
+        $('#kv_edit_spk_file').val('');
+        if (d.design_url && d.is_design_image) {
+            $('#kv_edit_spk_cur_img').html('<img src="' + esc(d.design_url) + '" alt="Desain saat ini" style="max-height:110px;border-radius:10px;border:1px solid var(--ay-border);" />').show();
+        } else if (d.design_url) {
+            $('#kv_edit_spk_cur_img').html('<a href="' + esc(d.design_url) + '" target="_blank" class="btn btn-default btn-xs"><i class="fa-solid fa-paperclip"></i> Lihat File Desain Saat Ini</a>').show();
+        } else {
+            $('#kv_edit_spk_cur_img').hide().empty();
+        }
+        $('#kvSpkEditModal').modal('show');
+    });
+
+    $(document).on('click', '.kv-img-preview-trigger', function() {
+        var src = $(this).attr('data-src') || '';
+        var ttl = $(this).attr('data-title') || 'Pratinjau Desain SPK';
+        if (!src) return;
+        $('#kvLightboxTitle').html('<i class="fa-solid fa-image text-info"></i> ' + esc(ttl));
+        $('#kvLightboxImg').attr('src', src);
+        $('#kvLightboxOpenOrig').attr('href', src);
+        $('#kvDesignLightboxModal').modal('show');
     });
 });
 </script>

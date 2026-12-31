@@ -77,11 +77,30 @@
                <?php } ?>
                <div class="pull-right">
                   <?php if(has_permission('expenses','','edit')){ ?>
-                  <a class="btn btn-default btn-with-tooltip" href="<?php echo admin_url('expenses/expense/'.$expense->expenseid); ?>" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('expense_edit'); ?>"><i class="fa fa-pencil-square-o"></i></a>
+                  <a class="btn btn-default btn-with-tooltip" href="<?php echo admin_url('expenses/expense/'.$expense->expenseid); ?>" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('expense_edit'); ?>"><i class="fa-solid fa-pen-to-square"></i></a>
                   <?php } ?>
-                  <a class="btn btn-default btn-with-tooltip" href="#" onclick="print_expense_information(); return false;" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('print'); ?>">
-                    <i class="fa fa-print"></i>
-                  </a>
+                  <div class="btn-group">
+                     <a href="#" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="PDF Kwitansi Pengeluaran A4">
+                        <i class="fa-solid fa-file-pdf"></i> PDF <span class="caret"></span>
+                     </a>
+                     <ul class="dropdown-menu dropdown-menu-right">
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?output_type=I'); ?>" target="_blank">
+                              <i class="fa-solid fa-eye"></i> Lihat PDF A4
+                           </a>
+                        </li>
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid); ?>">
+                              <i class="fa-solid fa-download"></i> Download PDF A4
+                           </a>
+                        </li>
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?print=true'); ?>" target="_blank">
+                              <i class="fa-solid fa-print"></i> Cetak Kwitansi A4
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
                   <?php if(has_permission('expenses','','create')){ ?>
                   <a class="btn btn-default btn-with-tooltip" href="<?php echo admin_url('expenses/copy/'.$expense->expenseid); ?>" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('expense_copy'); ?>"><i class="fa fa-clone"></i></a>
                   <?php } ?>
