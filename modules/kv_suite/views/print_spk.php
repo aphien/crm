@@ -128,6 +128,20 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Seg
         <div class="sign-col">Operator Produksi<div class="sign-line">( ________________ )</div></div>
         <div class="sign-col">QC / Packing<div class="sign-line">( ________________ )</div></div>
     </div>
+
+    <?php
+    $spkScanUrl = admin_url('kv_suite/kv_ops/spk_scan/' . (int) $order['id']);
+    $spkQrSvg = function_exists('kv_qr_svg') ? kv_qr_svg($spkScanUrl, 2, '#071A3F') : '';
+    if ($spkQrSvg !== ''):
+    ?>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:12px;border-top:1px dashed #94a3b8;">
+        <div style="flex-shrink:0;"><?php echo $spkQrSvg; ?></div>
+        <div style="font-size:11.5px;color:#334155;line-height:1.45;">
+            <strong style="color:#071a3f;">Scan QR Operator Workshop</strong><br />
+            Scan dengan kamera HP untuk langsung memperbarui tahap produksi SPK <strong><?php echo html_escape($order['spk_number']); ?></strong> di Board Kanban.
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 </body>
 </html>

@@ -30,6 +30,13 @@
                </li>
             <?php } ?>
             <?php hooks()->do_action('customers_navigation_end'); ?>
+            <?php if (is_client_logged_in()) { ?>
+            <li class="customers-nav-item-reseller-portal">
+               <a href="<?php echo site_url('reseller_portal'); ?>">
+                  <i class="fa-solid fa-store" aria-hidden="true"></i> Portal Reseller &amp; ACC Desain
+               </a>
+            </li>
+            <?php } ?>
             <li class="customers-nav-item-theme">
                <button type="button" id="kvClientThemeBtn" class="kv-cli-theme-btn" aria-label="Ganti tema Light atau Dark">
                   <i class="fa-solid fa-moon" aria-hidden="true"></i>

@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 5.3.0
+Version: 6.0.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '5.3.0');
+define('KV_SUITE_ASSETS_VER', '6.0.0');
 
 $CI = &get_instance();
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
@@ -150,12 +150,27 @@ function kv_suite_init_menu_items()
         ]);
     }
 
+    if (has_permission('customers', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-reseller-orders', [
+            'name'     => 'Order Reseller',
+            'href'     => admin_url('kv_suite/kv_ops/reseller_orders'),
+            'position' => 11,
+            'icon'     => 'fa-solid fa-cart-shopping',
+        ]);
+    }
+
     if (has_permission('kv_production', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-production', [
             'name'     => 'Produksi & SPK',
             'href'     => admin_url('kv_suite/production'),
             'position' => 22,
             'icon'     => 'fa-solid fa-gears',
+        ]);
+        $CI->app_menu->add_sidebar_menu_item('kv-inventory', [
+            'name'     => 'Stok Bahan Baku',
+            'href'     => admin_url('kv_suite/kv_ops/inventory'),
+            'position' => 23,
+            'icon'     => 'fa-solid fa-warehouse',
         ]);
     }
 
@@ -192,6 +207,21 @@ function kv_suite_init_menu_items()
             'href'     => admin_url('kv_suite/payroll'),
             'position' => 32,
             'icon'     => 'fa-solid fa-money-check-dollar',
+        ]);
+        $CI->app_menu->add_sidebar_menu_item('kv-performance', [
+            'name'     => 'Performa & Bonus',
+            'href'     => admin_url('kv_suite/kv_ops/performance'),
+            'position' => 33,
+            'icon'     => 'fa-solid fa-trophy',
+        ]);
+    }
+
+    if (has_permission('kv_analytics', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-profit-loss', [
+            'name'     => 'Laba Rugi (P&L)',
+            'href'     => admin_url('kv_suite/kv_ops/profit_loss'),
+            'position' => 38,
+            'icon'     => 'fa-solid fa-chart-line',
         ]);
     }
 

@@ -277,3 +277,28 @@ if (!empty($invoice->terms)) {
     $termsBox = '<table width="100%" cellspacing="0" cellpadding="6" border="1" bordercolor="#E2E8F0" bgcolor="#FFFFFF"><tr><td><span style="font-size:7.5pt;font-weight:bold;color:#64748B;">' . mb_strtoupper(_l('terms_and_conditions'), 'UTF-8') . '</span><br /><span style="font-size:8pt;color:#475569;">' . $invoice->terms . '</span></td></tr></table>';
     $pdf->writeHTML($termsBox, true, false, false, false, '');
 }
+
+// Offline Native TCPDF QR Code for 1-Scan Client Order Tracking
+$trackUrl = site_url('authentication/login?track=' . urlencode($invoice_number));
+$pdf->Ln(4);
+$qrY = $pdf->GetY();
+if ($qrY > 255) {
+    $pdf->AddPage();
+    $qrY = $pdf->GetY();
+}
+$qrStyle = [
+    'border'  => 0,
+    'padding' => 1,
+    'fgcolor' => [7, 26, 63],
+    'bgcolor' => [255, 255, 255],
+];
+$pdf->write2DBarcode($trackUrl, 'QRCODE,M', 15, $qrY, 22, 22, $qrStyle, 'N');
+$pdf->SetXY(40, $qrY + 2);
+$pdf->SetFont($font_name, 'B', 8.5);
+$pdf->SetTextColor(7, 26, 63);
+$pdf->Cell(0, 5, 'Lacak Progress Pesanan & Resi Secara Online', 0, 1, 'L');
+$pdf->SetX(40);
+$pdf->SetFont($font_name, '', 7.5);
+$pdf->SetTextColor(71, 85, 105);
+$pdf->MultiCell(140, 4, 'Scan QR Code di samping menggunakan kamera HP untuk memantau status pembayaran, proses produksi SPK, hingga nomor resi pengiriman (' . $invoice_number . ').', 0, 'L', false, 1);
+$pdf->SetTextColor(15, 23, 42);

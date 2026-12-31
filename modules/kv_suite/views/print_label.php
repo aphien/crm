@@ -115,6 +115,20 @@ body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Seg
             <div style="font-size:11px;margin-top:6px;"><strong>Catatan:</strong> <?php echo html_escape($shipment['notes']); ?></div>
         <?php endif; ?>
     </div>
+
+    <?php
+    $trackVal = !empty($shipment['inv_number']) ? $shipment['inv_number'] : ($shipment['tracking_number'] ?? '');
+    $labelQrSvg = ($trackVal !== '' && function_exists('kv_qr_svg')) ? kv_qr_svg(site_url('authentication/login?track=' . urlencode($trackVal)), 2, '#071A3F') : '';
+    if ($labelQrSvg !== ''):
+    ?>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px dashed #333;">
+        <div style="flex-shrink:0;"><?php echo $labelQrSvg; ?></div>
+        <div style="font-size:9.5px;line-height:1.35;color:#111;">
+            <strong>Scan Lacak Pesanan</strong><br />
+            Pantau status pesanan &amp; resi Anda langsung lewat HP.
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 </body>
 </html>

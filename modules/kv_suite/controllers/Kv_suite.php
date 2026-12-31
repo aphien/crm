@@ -103,6 +103,8 @@ class Kv_suite extends AdminController
         $data['wb_to']              = $wbTo;
         $data['wb_metrics']         = $this->kv_suite_model->get_invoice_workbench_metrics();
         $data['wb_invoices']        = $wbInvoices;
+        $this->load->model('kv_suite/kv_ops_model');
+        $data['urgent_alerts']      = $this->kv_ops_model->get_urgent_alerts();
         $data['selected_detail']    = $selectedDetail;
         $data['clients_filter']     = $this->kv_suite_model->get_clients_for_select(150);
         $data['summary']            = $this->kv_suite_model->get_dashboard_summary();

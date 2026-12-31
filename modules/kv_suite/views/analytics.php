@@ -64,6 +64,73 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
         </div>
 
         <!-- Ayasa 2-Column Main Grid (68% Left Primary + 32% Right Rail) -->
+        <?php
+        $uaSpks  = $urgent_alerts['urgent_spks'] ?? [];
+        $uaInvs  = $urgent_alerts['overdue_invs'] ?? [];
+        $uaStock = $urgent_alerts['low_stock'] ?? [];
+        $uaTotal = count($uaSpks) + count($uaInvs) + count($uaStock);
+        if ($uaTotal > 0):
+        ?>
+        <section class="kv-act-panel mbot15" aria-label="Pengingat Prioritas Operasional">
+            <div class="kv-act-head">
+                <div class="kv-act-head-left">
+                    <span class="kv-act-badge-ic" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
+                    <div>
+                        <h4 class="kv-act-title">Pengingat Prioritas Hari Ini <span class="kv-act-count"><?php echo $uaTotal; ?> Perhatian</span></h4>
+                        <p class="kv-act-sub">SPK mendekati H-1 deadline, tagihan piutang/DP jatuh tempo, dan bahan baku menipis.</p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <a href="<?php echo admin_url('kv_suite/kv_ops/profit_loss'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-chart-line"></i> Laba Rugi</a>
+                    <a href="<?php echo admin_url('kv_suite/kv_ops/inventory'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-warehouse"></i> Stok Bahan</a>
+                    <a href="<?php echo admin_url('kv_suite/kv_ops/performance'); ?>" class="btn btn-default btn-xs"><i class="fa-solid fa-trophy"></i> Performa</a>
+                </div>
+            </div>
+            <div class="kv-act-list">
+                <?php foreach (array_slice($uaSpks, 0, 3) as $usp): ?>
+                <div class="kv-act-item">
+                    <div>
+                        <span class="label label-danger mright5">Deadline SPK</span>
+                        <strong><?php echo html_escape($usp['spk_number']); ?></strong> &bull; <?php echo html_escape($usp['title']); ?>
+                        <small class="text-muted mleft5">(Target: <?php echo date('d/m/Y', strtotime($usp['deadline_date'])); ?>)</small>
+                    </div>
+                    <a href="<?php echo admin_url('kv_suite/production'); ?>" class="btn btn-warning btn-xs"><i class="fa-solid fa-gears"></i> Buka Board</a>
+                </div>
+                <?php endforeach; ?>
+                <?php foreach (array_slice($uaInvs, 0, 3) as $uinv):
+                    $uRem = max(0, (float) $uinv['total'] - (float) $uinv['paid_amount']);
+                    $uWa  = function_exists('kv_format_wa_phone') ? kv_format_wa_phone($uinv['client_phone'] ?? '') : '';
+                    $uInvNo = format_invoice_number($uinv['id']);
+                    $uWaTxt = rawurlencode('Halo ' . ($uinv['client_name'] ?: 'Bapak/Ibu') . ', kami mengingatkan tagihan invoice ' . $uInvNo . ' sebesar ' . kv_rupiah($uRem) . ' telah mendekati/melewati jatuh tempo. Terima kasih.');
+                ?>
+                <div class="kv-act-item">
+                    <div>
+                        <span class="label label-warning mright5">Jatuh Tempo</span>
+                        <strong><?php echo html_escape($uInvNo); ?></strong> &bull; <?php echo html_escape($uinv['client_name'] ?: '-'); ?>
+                        <small class="text-danger bold mleft5">Sisa <?php echo kv_rupiah($uRem); ?></small>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                        <?php if ($uWa !== ''): ?>
+                            <a href="https://wa.me/<?php echo html_escape($uWa); ?>?text=<?php echo $uWaTxt; ?>" target="_blank" class="btn btn-success btn-xs"><i class="fa-brands fa-whatsapp"></i> Tagih WA</a>
+                        <?php endif; ?>
+                        <a href="<?php echo admin_url('invoices/list_invoices/' . (int) $uinv['id']); ?>" class="btn btn-default btn-xs">Lihat</a>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+                <?php foreach (array_slice($uaStock, 0, 2) as $ust): ?>
+                <div class="kv-act-item">
+                    <div>
+                        <span class="label label-info mright5">Stok Menipis</span>
+                        <strong><?php echo html_escape($ust['name']); ?></strong>
+                        <small class="text-danger bold mleft5">Sisa <?php echo (float) $ust['current_stock'] . ' ' . html_escape($ust['unit']); ?></small>
+                    </div>
+                    <a href="<?php echo admin_url('kv_suite/kv_ops/inventory'); ?>" class="btn btn-primary btn-xs"><i class="fa-solid fa-warehouse"></i> Restock</a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php endif; ?>
+
         <div class="ay-grid">
             <!-- LEFT PRIMARY COLUMN -->
             <div class="ay-col-primary">

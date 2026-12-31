@@ -113,6 +113,32 @@ function kv_production_stages()
 }
 
 /**
+ * Generate a crisp offline inline SVG QR code using built-in TCPDF2DBarcode.
+ */
+function kv_qr_svg($text, $moduleSize = 3, $color = '#071A3F')
+{
+    $text = trim((string) $text);
+    if ($text === '') {
+        return '';
+    }
+    $path = APPPATH . 'vendor/tecnickcom/tcpdf/tcpdf_barcodes_2d.php';
+    if (!class_exists('TCPDF2DBarcode', false) && is_file($path)) {
+        require_once($path);
+    }
+    if (!class_exists('TCPDF2DBarcode', false)) {
+        return '';
+    }
+    try {
+        $bc = new TCPDF2DBarcode($text, 'QRCODE,M');
+        $svg = $bc->getBarcodeSVGcode((int) $moduleSize, (int) $moduleSize, $color);
+        // Strip XML declaration for clean inline HTML5 SVG embedding
+        return preg_replace('/<\?xml[^>]*\?>\s*/i', '', (string) $svg);
+    } catch (Throwable $e) {
+        return '';
+    }
+}
+
+/**
  * Shipment statuses metadata.
  */
 function kv_shipment_statuses()
