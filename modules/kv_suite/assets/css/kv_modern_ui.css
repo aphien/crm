@@ -3404,7 +3404,7 @@ html.kv-dark code {
     margin-bottom: 18px;
 }
 .kv-inv-preview-logo {
-    max-height: 54px;
+    max-height: 65px;
     width: auto;
     object-fit: contain;
     margin-bottom: 8px;
@@ -4214,4 +4214,231 @@ body.admin .modal-title {
     .kv-inv-action-btns .kv-act-pay-btn {
         flex: 1 1 100%;
     }
+}
+
+/* ============================================================================
+   Modern Notifications Dropdown & General/Logo Settings Cards (v6.3.0)
+   ============================================================================ */
+
+.notifications-wrapper .dropdown-menu.kv-notif-menu {
+    width: 370px !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 0 !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--ay-border) !important;
+    background: var(--ay-card) !important;
+    box-shadow: 0 20px 54px rgba(7, 26, 63, 0.22) !important;
+    overflow: hidden !important;
+    margin-top: 8px !important;
+}
+
+.kv-notif-hdr {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px !important;
+    background: var(--ay-card-2);
+    border-bottom: 1px solid var(--ay-border);
+}
+
+.kv-notif-hdr-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.kv-notif-hdr-title strong {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ay-ink);
+}
+
+.kv-notif-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ay-blue-soft);
+    color: var(--ay-blue-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.kv-notif-mark-all {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--ay-blue-text) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    white-space: nowrap;
+}
+
+.kv-notif-scroll-wrap {
+    padding: 0 !important;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.kv-notif-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.kv-notif-item {
+    border-bottom: 1px solid var(--ay-border);
+    transition: background-color 0.14s ease;
+}
+
+.kv-notif-item:last-child {
+    border-bottom: none;
+}
+
+.kv-notif-item.is-unread {
+    background: var(--ay-blue-soft);
+}
+
+.kv-notif-item:hover {
+    background: var(--ay-table-hover);
+}
+
+.kv-notif-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 16px;
+}
+
+.kv-notif-ava {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+}
+
+.kv-notif-ava img {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 999px;
+}
+
+.kv-notif-sys-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ay-blue-soft);
+    color: var(--ay-blue-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.kv-notif-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.kv-notif-link {
+    display: block !important;
+    padding: 0 !important;
+    color: var(--ay-ink) !important;
+    background: transparent !important;
+    white-space: normal !important;
+    line-height: 1.45 !important;
+    font-size: 12.5px !important;
+}
+
+.kv-notif-time {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--ay-muted);
+}
+
+.kv-notif-dot {
+    width: 9px !important;
+    height: 9px !important;
+    min-width: 9px !important;
+    padding: 0 !important;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: #2563eb !important;
+    display: inline-block !important;
+}
+
+.kv-notif-empty {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--ay-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.kv-notif-empty i {
+    font-size: 26px;
+    opacity: 0.7;
+}
+
+.kv-notif-empty strong {
+    color: var(--ay-ink);
+    font-size: 13.5px;
+}
+
+.kv-notif-empty span {
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.kv-notif-ftr {
+    border-top: 1px solid var(--ay-border);
+    background: var(--ay-card-2);
+    text-align: center;
+}
+
+.kv-notif-ftr a {
+    display: block !important;
+    padding: 11px 16px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--ay-blue-text) !important;
+}
+
+/* General & Logo Settings Cards */
+.kv-logo-setting-card {
+    background: var(--ay-card-2);
+    border: 1px solid var(--ay-border);
+    border-radius: 16px;
+    padding: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.kv-logo-setting-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ay-ink);
+    margin-bottom: 10px;
+}
+
+.kv-logo-setting-preview {
+    height: 92px;
+    border-radius: 12px;
+    border: 1px dashed var(--ay-border-strong);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.kv-logo-setting-preview img {
+    max-height: 68px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
 }

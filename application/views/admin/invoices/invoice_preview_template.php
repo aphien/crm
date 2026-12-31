@@ -156,11 +156,6 @@
                         </li>
                      </ul>
                   </div>
-                  <?php if(!empty($invoice->clientid)){ ?>
-                  <span<?php if($invoice->status == Invoices_model::STATUS_CANCELLED){ ?> data-toggle="tooltip" data-title="<?php echo _l('invoice_cancelled_email_disabled'); ?>"<?php } ?>>
-                  <a href="#" class="invoice-send-to-client btn btn-default kv-act-btn<?php if($invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>" data-toggle="tooltip" title="<?php echo $_tooltip; ?>" data-placement="bottom"><span data-toggle="tooltip" data-title="<?php echo $_tooltip_already_send; ?>"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span></a>
-                  </span>
-                  <?php } ?>
                   <div class="btn-group">
                      <button type="button" class="btn btn-default dropdown-toggle kv-act-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                      <?php echo _l('more'); ?> <span class="caret"></span>

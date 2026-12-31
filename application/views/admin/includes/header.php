@@ -60,12 +60,6 @@ ob_end_clean();
          <li>
             <button type="button" id="kvThemeToggleBtn" class="kv-theme-toggle-btn kv-hdr-icon-btn" aria-label="Ubah mode gelap atau terang" aria-pressed="false"></button>
          </li>
-         <li class="icon header-todo">
-            <a href="<?php echo admin_url('todo'); ?>" data-toggle="tooltip" title="<?php echo _l('nav_todo_items'); ?>" data-placement="bottom" class="kv-hdr-icon-btn">
-               <i class="fa fa-check-square-o" aria-hidden="true"></i>
-               <span class="label bg-warning icon-total-indicator nav-total-todos<?php if($current_user->total_unfinished_todos == 0){echo ' hide';} ?>"><?php echo $current_user->total_unfinished_todos; ?></span>
-            </a>
-         </li>
          <li class="dropdown notifications-wrapper header-notifications" data-toggle="tooltip" title="<?php echo _l('nav_notifications'); ?>" data-placement="bottom">
             <?php $this->load->view('admin/includes/notifications'); ?>
          </li>

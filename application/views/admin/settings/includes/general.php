@@ -1,77 +1,92 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+<?php
+$company_logo      = get_option('company_logo');
+$company_logo_dark = get_option('company_logo_dark');
+$favicon           = get_option('favicon');
+?>
 <div class="row">
 	<div class="col-md-12">
-		<?php $company_logo = get_option('company_logo'); ?>
-		<?php $company_logo_dark = get_option('company_logo_dark'); ?>
-		<?php if($company_logo != ''){ ?>
-			<div class="row">
-				<div class="col-md-9">
-					<img src="<?php echo base_url('uploads/company/'.$company_logo); ?>" class="img img-responsive">
-				</div>
-				<?php if(has_permission('settings','','delete')){ ?>
-					<div class="col-md-3 text-right">
-						<a href="<?php echo admin_url('settings/remove_company_logo'); ?>" data-toggle="tooltip" title="<?php echo _l('settings_general_company_remove_logo_tooltip'); ?>" class="_delete text-danger"><i class="fa fa-remove"></i></a>
+		<h4 class="bold no-mtop mbot15"><i class="fa-solid fa-images text-primary" aria-hidden="true"></i> Logo Perusahaan &amp; Favicon</h4>
+		<div class="row">
+			<!-- Logo Utama (Mode Terang) -->
+			<div class="col-md-4 mbot15">
+				<div class="kv-logo-setting-card">
+					<div class="kv-logo-setting-title">Logo Utama (Mode Terang)</div>
+					<div class="kv-logo-setting-preview is-light">
+						<?php if ($company_logo != '') { ?>
+							<img src="<?php echo base_url('uploads/company/' . $company_logo); ?>" alt="Logo Utama" />
+						<?php } else { ?>
+							<span class="text-muted">Belum ada logo</span>
+						<?php } ?>
 					</div>
-				<?php } ?>
-			</div>
-			<div class="clearfix"></div>
-		<?php } else { ?>
-			<div class="form-group">
-				<label for="company_logo" class="control-label"><?php echo _l('settings_general_company_logo'); ?></label>
-				<input type="file" name="company_logo" class="form-control" value="" data-toggle="tooltip" title="<?php echo _l('settings_general_company_logo_tooltip'); ?>">
-			</div>
-		<?php } ?>
-		<hr />
-		<?php if($company_logo_dark != ''){ ?>
-			<div class="row">
-				<div class="col-md-9">
-					<img src="<?php echo base_url('uploads/company/'.$company_logo_dark); ?>" class="img img-responsive">
-				</div>
-				<?php if(has_permission('settings','','delete')){ ?>
-					<div class="col-md-3 text-right">
-						<a href="<?php echo admin_url('settings/remove_company_logo/dark'); ?>" data-toggle="tooltip" title="<?php echo _l('settings_general_company_remove_logo_tooltip'); ?>" class="_delete text-danger"><i class="fa fa-remove"></i></a>
-					</div>
-				<?php } ?>
-			</div>
-			<div class="clearfix"></div>
-		<?php } else { ?>
-			<div class="form-group">
-				<label for="company_logo_dark" class="control-label"><?php echo _l('company_logo_dark'); ?></label>
-				<input type="file" name="company_logo_dark" class="form-control" value="" data-toggle="tooltip" title="<?php echo _l('settings_general_company_logo_tooltip'); ?>">
-			</div>
-		<?php } ?>
-		<hr />
-		<?php $favicon = get_option('favicon'); ?>
-		<?php if($favicon != ''){ ?>
-			<div class="form-group favicon">
-				<div class="row">
-					<div class="col-md-9">
-						<img src="<?php echo base_url('uploads/company/'.$favicon); ?>" class="img img-responsive">
-					</div>
-					<?php if(has_permission('settings','','delete')){ ?>
-						<div class="col-md-3 text-right">
-							<a href="<?php echo admin_url('settings/remove_fv'); ?>" class="_delete text-danger"><i class="fa fa-remove"></i></a>
-						</div>
+					<?php if ($company_logo != '') { ?>
+						<?php if (has_permission('settings', '', 'delete')) { ?>
+							<a href="<?php echo admin_url('settings/remove_company_logo'); ?>" class="btn btn-danger btn-xs btn-block _delete mtop10"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Logo Utama</a>
+						<?php } ?>
+					<?php } else { ?>
+						<input type="file" name="company_logo" class="form-control input-sm mtop10" accept=".png,.jpg,.jpeg,.webp,.svg" />
 					<?php } ?>
 				</div>
-				<div class="clearfix"></div>
 			</div>
-		<?php } else { ?>
-			<div class="form-group favicon_upload">
-				<label for="favicon" class="control-label"><?php echo _l('settings_general_favicon'); ?></label>
-				<input type="file" name="favicon" class="form-control">
+
+			<!-- Logo Gelap / Dokumen PDF -->
+			<div class="col-md-4 mbot15">
+				<div class="kv-logo-setting-card">
+					<div class="kv-logo-setting-title">Logo Dokumen PDF &amp; Header</div>
+					<div class="kv-logo-setting-preview is-light">
+						<?php if ($company_logo_dark != '') { ?>
+							<img src="<?php echo base_url('uploads/company/' . $company_logo_dark); ?>" alt="Logo PDF" />
+						<?php } else { ?>
+							<span class="text-muted">Belum ada logo</span>
+						<?php } ?>
+					</div>
+					<?php if ($company_logo_dark != '') { ?>
+						<?php if (has_permission('settings', '', 'delete')) { ?>
+							<a href="<?php echo admin_url('settings/remove_company_logo/dark'); ?>" class="btn btn-danger btn-xs btn-block _delete mtop10"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Logo PDF</a>
+						<?php } ?>
+					<?php } else { ?>
+						<input type="file" name="company_logo_dark" class="form-control input-sm mtop10" accept=".png,.jpg,.jpeg,.webp,.svg" />
+					<?php } ?>
+				</div>
 			</div>
-		<?php } ?>
+
+			<!-- Favicon -->
+			<div class="col-md-4 mbot15">
+				<div class="kv-logo-setting-card">
+					<div class="kv-logo-setting-title">Favicon Tab Browser</div>
+					<div class="kv-logo-setting-preview is-light">
+						<?php if ($favicon != '') { ?>
+							<img src="<?php echo base_url('uploads/company/' . $favicon); ?>" alt="Favicon" style="max-height:44px;" />
+						<?php } else { ?>
+							<span class="text-muted">Belum ada favicon</span>
+						<?php } ?>
+					</div>
+					<?php if ($favicon != '') { ?>
+						<?php if (has_permission('settings', '', 'delete')) { ?>
+							<a href="<?php echo admin_url('settings/remove_fv'); ?>" class="btn btn-danger btn-xs btn-block _delete mtop10"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Favicon</a>
+						<?php } ?>
+					<?php } else { ?>
+						<input type="file" name="favicon" class="form-control input-sm mtop10" accept=".png,.ico,.jpg,.jpeg" />
+					<?php } ?>
+				</div>
+			</div>
+		</div>
+
 		<hr />
-		<?php $attrs = (get_option('companyname') != '' ? array() : array('autofocus'=>true)); ?>
-		<?php echo render_input('settings[companyname]','settings_general_company_name',get_option('companyname'),'text',$attrs); ?>
-		<hr />
-		<?php echo render_input('settings[main_domain]','settings_general_company_main_domain',get_option('main_domain')); ?>
-		<hr />
-		<?php render_yes_no_option('rtl_support_admin','settings_rtl_support_admin'); ?>
-		<hr />
-		<?php render_yes_no_option('rtl_support_client','settings_rtl_support_client'); ?>
-		<hr />
-		<?php echo render_input('settings[allowed_files]','settings_allowed_upload_file_types',get_option('allowed_files')); ?>
+		<h4 class="bold mbot15"><i class="fa-solid fa-building text-primary" aria-hidden="true"></i> Identitas Perusahaan &amp; Sistem</h4>
+		<div class="row">
+			<div class="col-md-6">
+				<?php $attrs = (get_option('companyname') != '' ? array() : array('autofocus' => true)); ?>
+				<?php echo render_input('settings[companyname]', 'Nama Perusahaan', get_option('companyname'), 'text', $attrs); ?>
+			</div>
+			<div class="col-md-6">
+				<?php echo render_input('settings[main_domain]', 'Domain Utama Website', get_option('main_domain')); ?>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-md-12">
+				<?php echo render_input('settings[allowed_files]', 'Ekstensi Berkas Unggahan yang Diizinkan', get_option('allowed_files')); ?>
+			</div>
+		</div>
 	</div>
 </div>

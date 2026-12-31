@@ -947,4 +947,142 @@
         box-shadow: 0 10px 26px rgba(7, 26, 63, 0.36);
         flex-shrink: 0;
     }
+
+    /* ------------------------------------------------------------------------
+       v6.3.0: Smooth Horizontal Swipe Tables, Mobile Notifications & Tidy Buttons
+       ------------------------------------------------------------------------ */
+    .table-responsive,
+    .dataTables_wrapper,
+    .dataTables_scrollBody,
+    .kv-kanban-board,
+    .horizontal-tabs {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+    }
+
+    .table-responsive > table,
+    .dataTables_wrapper table.dataTable {
+        min-width: 600px !important;
+        width: 100% !important;
+        margin-bottom: 6px !important;
+    }
+
+    .table-responsive > table th,
+    .table-responsive > table td,
+    .dataTables_wrapper table.dataTable th,
+    .dataTables_wrapper table.dataTable td {
+        white-space: nowrap;
+        padding: 9px 10px !important;
+        font-size: 12.5px !important;
+        vertical-align: middle !important;
+    }
+
+    /* Tidy Action Button Groups on Mobile (zero awkward floats) */
+    .panel-body > ._buttons {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .panel-body > ._buttons > a.btn,
+    .panel-body > ._buttons > button.btn,
+    .panel-body > ._buttons > .btn-group {
+        float: none !important;
+        margin: 0 !important;
+    }
+
+    .panel-body > ._buttons > a.btn,
+    .panel-body > ._buttons > button.btn {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 38px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px;
+        font-size: 12.5px !important;
+        padding: 7px 10px !important;
+    }
+
+    /* Single-row swipeable filter chips */
+    .kv-status-chips {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding-bottom: 4px !important;
+        width: 100% !important;
+    }
+
+    .kv-status-chips .kv-chip {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+    }
+
+    /* Invoice Preview Action Bar & Quick Actions on Mobile */
+    .kv-inv-action-bar {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    .kv-inv-action-btns {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
+    }
+
+    .kv-inv-action-btns > .btn,
+    .kv-inv-action-btns > .btn-group,
+    .kv-inv-action-btns > .btn-group > .btn {
+        width: 100% !important;
+    }
+
+    .kv-inv-action-btns > .kv-act-pay-btn {
+        grid-column: 1 / -1 !important;
+    }
+
+    .kv-iq-wa-bar {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
+    }
+
+    .kv-iq-wa-bar .btn {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    /* Centered Mobile Notifications Dropdown (never clips off-screen) */
+    .notifications-wrapper.open .dropdown-menu.kv-notif-menu {
+        position: fixed !important;
+        top: 62px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        z-index: 1060 !important;
+    }
+
+    /* Sticky bottom save toolbar on Mobile */
+    .btn-bottom-toolbar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+    }
+
+    .btn-bottom-toolbar .btn {
+        flex: 1 1 auto !important;
+        min-height: 40px !important;
+    }
 }
