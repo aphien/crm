@@ -85,18 +85,35 @@
                      </a>
                      <ul class="dropdown-menu dropdown-menu-right">
                         <li>
-                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?output_type=I'); ?>" target="_blank">
-                              <i class="fa-solid fa-eye"></i> Lihat PDF A4
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?output_type=I&paper=a4'); ?>" target="_blank">
+                              <i class="fa-solid fa-eye"></i> Lihat PDF A4 Full
                            </a>
                         </li>
                         <li>
-                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid); ?>">
-                              <i class="fa-solid fa-download"></i> Download PDF A4
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?output_type=I&paper=f4'); ?>" target="_blank">
+                              <i class="fa-solid fa-file-lines"></i> Lihat PDF F4 / Folio Full
+                           </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?paper=a4'); ?>">
+                              <i class="fa-solid fa-download"></i> Download A4
                            </a>
                         </li>
                         <li>
-                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?print=true'); ?>" target="_blank">
-                              <i class="fa-solid fa-print"></i> Cetak Kwitansi A4
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?paper=f4'); ?>">
+                              <i class="fa-solid fa-download"></i> Download F4 (Folio)
+                           </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?print=true&paper=a4'); ?>" target="_blank">
+                              <i class="fa-solid fa-print"></i> Cetak A4
+                           </a>
+                        </li>
+                        <li>
+                           <a href="<?php echo admin_url('expenses/pdf/'.$expense->expenseid.'?print=true&paper=f4'); ?>" target="_blank">
+                              <i class="fa-solid fa-print"></i> Cetak F4 (Folio)
                            </a>
                         </li>
                      </ul>

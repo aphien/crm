@@ -92,14 +92,14 @@
                   <div class="btn-group">
                      <a href="#" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-file-pdf-o"></i><?php if(is_mobile()){echo ' PDF';} ?> <span class="caret"></span></a>
                      <ul class="dropdown-menu dropdown-menu-right">
-                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>"><?php echo _l('view_pdf'); ?></a></li>
-                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>" target="_blank"><?php echo _l('view_pdf_in_new_window'); ?></a></li>
-                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id); ?>"><?php echo _l('download'); ?></a></li>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?print=true'); ?>" target="_blank">
-                           <?php echo _l('print'); ?>
-                           </a>
-                        </li>
+                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I&paper=a4'); ?>" target="_blank"><i class="fa-solid fa-file-pdf"></i> Lihat PDF A4 Full</a></li>
+                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I&paper=f4'); ?>" target="_blank"><i class="fa-solid fa-file-lines"></i> Lihat PDF F4 / Folio Full</a></li>
+                        <li class="divider"></li>
+                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?paper=a4'); ?>"><i class="fa-solid fa-download"></i> Download A4</a></li>
+                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?paper=f4'); ?>"><i class="fa-solid fa-download"></i> Download F4 (Folio)</a></li>
+                        <li class="divider"></li>
+                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?print=true&paper=a4'); ?>" target="_blank"><i class="fa-solid fa-print"></i> Cetak A4</a></li>
+                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?print=true&paper=f4'); ?>" target="_blank"><i class="fa-solid fa-print"></i> Cetak F4 (Folio)</a></li>
                      </ul>
                   </div>
                   <?php
@@ -237,8 +237,21 @@
                            )); ?></h4>
                      </div>
                      <?php } ?>
+                     <div class="col-md-12">
+                        <div class="kv-inv-top-accent"></div>
+                     </div>
                      <div class="col-md-6 col-sm-6">
-                        <h4 class="bold">
+                        <?php
+                        $kvEstDarkLogo = trim((string) get_option('company_logo_dark'));
+                        $kvEstMainLogo = trim((string) get_option('company_logo'));
+                        $kvEstLogoUrl  = ($kvEstDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstDarkLogo))
+                            ? base_url('uploads/company/' . $kvEstDarkLogo)
+                            : (($kvEstMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstMainLogo)) ? base_url('uploads/company/' . $kvEstMainLogo) : '');
+                        if ($kvEstLogoUrl !== '') {
+                            echo '<img src="' . html_escape($kvEstLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
+                        }
+                        ?>
+                        <h4 class="bold kv-inv-num-title">
                            <?php
                               $tags = get_tags_in($estimate->id,'estimate');
                               if(count($tags) > 0){
@@ -251,7 +264,7 @@
                            </span>
                            </a>
                         </h4>
-                        <address>
+                        <address class="kv-inv-org-addr">
                            <?php echo format_organization_info(); ?>
                         </address>
                      </div>

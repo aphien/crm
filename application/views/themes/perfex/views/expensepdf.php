@@ -65,10 +65,15 @@ if (!empty($expense->company)) {
 }
 $txLines .= '<br /><span style="font-size:8.5pt;color:#64748B;">Dicatat Oleh:</span> <span style="font-size:8.5pt;color:#0F172A;">' . html_escape($creatorName) . '</span>';
 
-// Top Executive Navy Stripe
+// Top Executive Navy Stripe (dynamic full width for A4 & F4/Folio)
+$dimensions = $pdf->getPageDimensions();
+$lm = $dimensions['lm'];
+$rm = $dimensions['rm'];
+$contentW = $dimensions['wk'] - $lm - $rm;
+$rightX = $dimensions['wk'] - $rm;
 $pdf->SetFillColor(7, 26, 63);
-$pdf->Rect(15, 14, 180, 2.5, 'F');
-$pdf->SetY(20);
+$pdf->Rect($lm, 12, $contentW, 2.5, 'F');
+$pdf->SetY(18);
 
 // 1. Header Table (flat, no nested tables)
 $headerHtml = '
@@ -91,7 +96,7 @@ $pdf->writeHTML($headerHtml, true, false, false, false, '');
 
 $ySep = $pdf->GetY() + 1;
 $pdf->SetDrawColor(203, 213, 225);
-$pdf->Line(15, $ySep, 195, $ySep);
+$pdf->Line($lm, $ySep, $rightX, $ySep);
 $pdf->SetY($ySep + 4);
 
 // 2. Vendor & Transaction 2-Column Card

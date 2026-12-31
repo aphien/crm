@@ -118,11 +118,28 @@ function set_mailing_constant()
  */
 function get_pdf_format($option_name)
 {
-    $oFormat = strtoupper(get_option($option_name));
+    $oFormat = strtoupper((string) get_option($option_name));
+
+    // Allow instant per-request paper override via ?paper=f4 / ?paper=a4 / ?paper=f4-landscape
+    if (function_exists('get_instance')) {
+        $CI = &get_instance();
+        if (isset($CI->input)) {
+            $reqPaper = strtolower(trim((string) $CI->input->get('paper')));
+            if ($reqPaper === 'f4' || $reqPaper === 'f4-portrait' || $reqPaper === 'folio') {
+                $oFormat = 'F4-PORTRAIT';
+            } elseif ($reqPaper === 'f4-landscape' || $reqPaper === 'folio-landscape') {
+                $oFormat = 'F4-LANDSCAPE';
+            } elseif ($reqPaper === 'a4' || $reqPaper === 'a4-portrait') {
+                $oFormat = 'A4-PORTRAIT';
+            } elseif ($reqPaper === 'a4-landscape') {
+                $oFormat = 'A4-LANDSCAPE';
+            }
+        }
+    }
 
     $data = [
-        'orientation' => '',
-        'format'      => '',
+        'orientation' => 'P',
+        'format'      => 'A4',
     ];
 
     if ($oFormat == 'A4-PORTRAIT') {
@@ -131,6 +148,12 @@ function get_pdf_format($option_name)
     } elseif ($oFormat == 'A4-LANDSCAPE') {
         $data['orientation'] = 'L';
         $data['format']      = 'A4';
+    } elseif ($oFormat == 'F4-PORTRAIT') {
+        $data['orientation'] = 'P';
+        $data['format']      = [215, 330];
+    } elseif ($oFormat == 'F4-LANDSCAPE') {
+        $data['orientation'] = 'L';
+        $data['format']      = [215, 330];
     } elseif ($oFormat == 'LETTER-PORTRAIT') {
         $data['orientation'] = 'P';
         $data['format']      = 'LETTER';

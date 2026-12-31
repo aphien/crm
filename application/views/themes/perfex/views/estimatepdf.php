@@ -3,152 +3,201 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 $dimensions = $pdf->getPageDimensions();
+$lm = $dimensions['lm'];
+$rm = $dimensions['rm'];
+$contentW = $dimensions['wk'] - $lm - $rm;
+$rightX = $dimensions['wk'] - $rm;
 
-$info_right_column = '';
-$info_left_column  = '';
+// Executive Navy top accent bar (full width on A4 & F4/Folio)
+$pdf->SetFillColor(7, 26, 63);
+$pdf->Rect($lm, 10, $contentW, 2.5, 'F');
+$pdf->SetY(16);
 
-$info_right_column .= '<span style="font-weight:bold;font-size:27px;">' . _l('estimate_pdf_heading') . '</span><br />';
-$info_right_column .= '<b style="color:#4e4e4e;"># ' . $estimate_number . '</b>';
+// Controlled company logo
+$darkLogo = trim((string) get_option('company_logo_dark'));
+$mainLogo = trim((string) get_option('company_logo'));
+$logoFile = '';
+if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
+    $logoFile = FCPATH . 'uploads/company/' . $darkLogo;
+} elseif ($mainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $mainLogo)) {
+    $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
+}
+$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="34" /><br />' : (pdf_logo_url() . '<br />');
 
+$statusBg    = '#EFF6FF';
+$statusColor = '#1D4ED8';
+if ((int) $status === 4) { // Accepted
+    $statusBg    = '#ECFDF5';
+    $statusColor = '#047857';
+} elseif ((int) $status === 3 || (int) $status === 5) { // Declined / Expired
+    $statusBg    = '#FEF2F2';
+    $statusColor = '#B91C1C';
+} elseif ((int) $status === 1) { // Draft
+    $statusBg    = '#F1F5F9';
+    $statusColor = '#475569';
+}
+
+$statusText  = format_estimate_status($status, '', false);
+$companyName = get_option('invoice_company_name') ?: get_option('companyname') ?: 'Karya Veteran';
+
+$headerHtml = '
+<table width="100%" cellspacing="0" cellpadding="2" border="0">
+    <tr>
+        <td width="56%" valign="top">
+            ' . $logoHtml . '
+            <div style="color:#475569;font-size:8.5pt;line-height:1.4;">' . format_organization_info() . '</div>
+        </td>
+        <td width="44%" valign="top" align="right">
+            <span style="font-size:19pt;font-weight:bold;color:#071A3F;">' . mb_strtoupper(_l('estimate_pdf_heading'), 'UTF-8') . '</span><br />
+            <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($estimate_number) . '</span><br /><br />';
 if (get_option('show_status_on_pdf_ei') == 1) {
-    $info_right_column .= '<br /><span style="color:rgb(' . estimate_status_color_pdf($status) . ');text-transform:uppercase;">' . format_estimate_status($status, '', false) . '</span>';
+    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:8.5pt;text-transform:uppercase;">&nbsp;&nbsp;' . html_escape($statusText) . '&nbsp;&nbsp;</span>';
 }
+$headerHtml .= '
+        </td>
+    </tr>
+</table>';
 
-// Add logo
-$info_left_column .= pdf_logo_url();
-// Write top left logo and right column info/text
-pdf_multi_row($info_left_column, $info_right_column, $pdf, ($dimensions['wk'] / 2) - $dimensions['lm']);
+$pdf->writeHTML($headerHtml, true, false, false, false, '');
 
-$pdf->ln(10);
+$ySep = $pdf->GetY() + 1;
+$pdf->SetDrawColor(203, 213, 225);
+$pdf->Line($lm, $ySep, $rightX, $ySep);
+$pdf->SetY($ySep + 4);
 
-$organization_info = '<div style="color:#424242;">';
-    $organization_info .= format_organization_info();
-$organization_info .= '</div>';
-
-// Estimate to
-$estimate_info = '<b>' . _l('estimate_to') . '</b>';
-$estimate_info .= '<div style="color:#424242;">';
-$estimate_info .= format_customer_info($estimate, 'estimate', 'billing');
-$estimate_info .= '</div>';
-
-// ship to to
+// Customer & Estimate Meta 2-Column Card
+$toHtml = '<span style="font-size:7.5pt;font-weight:bold;color:#64748B;">' . mb_strtoupper(_l('estimate_to'), 'UTF-8') . '</span><br />';
+$toHtml .= '<span style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($estimate, 'estimate', 'billing') . '</span>';
 if ($estimate->include_shipping == 1 && $estimate->show_shipping_on_estimate == 1) {
-    $estimate_info .= '<br /><b>' . _l('ship_to') . '</b>';
-    $estimate_info .= '<div style="color:#424242;">';
-    $estimate_info .= format_customer_info($estimate, 'estimate', 'shipping');
-    $estimate_info .= '</div>';
+    $toHtml .= '<br /><br /><span style="font-size:7.5pt;font-weight:bold;color:#64748B;">' . mb_strtoupper(_l('ship_to'), 'UTF-8') . '</span><br />';
+    $toHtml .= '<span style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($estimate, 'estimate', 'shipping') . '</span>';
 }
 
-$estimate_info .= '<br />' . _l('estimate_data_date') . ': ' . _d($estimate->date) . '<br />';
-
+$metaHtml = '<span style="font-size:7.5pt;font-weight:bold;color:#64748B;">DETAIL PENAWARAN</span><br />';
+$metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . _l('estimate_data_date') . ':</span> <strong style="font-size:8.5pt;color:#0F172A;">' . _d($estimate->date) . '</strong><br />';
 if (!empty($estimate->expirydate)) {
-    $estimate_info .= _l('estimate_data_expiry_date') . ': ' . _d($estimate->expirydate) . '<br />';
+    $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . _l('estimate_data_expiry_date') . ':</span> <strong style="font-size:8.5pt;color:#D97706;">' . _d($estimate->expirydate) . '</strong><br />';
 }
-
 if (!empty($estimate->reference_no)) {
-    $estimate_info .= _l('reference_no') . ': ' . $estimate->reference_no . '<br />';
+    $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . _l('reference_no') . ':</span> <strong style="font-size:8.5pt;color:#0F172A;">' . html_escape($estimate->reference_no) . '</strong><br />';
 }
-
 if ($estimate->sale_agent != 0 && get_option('show_sale_agent_on_estimates') == 1) {
-    $estimate_info .= _l('sale_agent_string') . ': ' . get_staff_full_name($estimate->sale_agent) . '<br />';
+    $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . _l('sale_agent_string') . ':</span> <span style="font-size:8.5pt;color:#0F172A;">' . get_staff_full_name($estimate->sale_agent) . '</span><br />';
 }
-
 if ($estimate->project_id != 0 && get_option('show_project_on_estimate') == 1) {
-    $estimate_info .= _l('project') . ': ' . get_project_name_by_id($estimate->project_id) . '<br />';
+    $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . _l('project') . ':</span> <span style="font-size:8.5pt;color:#0F172A;">' . get_project_name_by_id($estimate->project_id) . '</span><br />';
 }
-
 foreach ($pdf_custom_fields as $field) {
     $value = get_custom_field_value($estimate->id, $field['id'], 'estimate');
-    if ($value == '') {
-        continue;
-    }
-    $estimate_info .= $field['name'] . ': ' . $value . '<br />';
+    if ($value == '') continue;
+    $metaHtml .= '<span style="font-size:8.5pt;color:#64748B;">' . $field['name'] . ':</span> <span style="font-size:8.5pt;color:#0F172A;">' . $value . '</span><br />';
 }
 
-$left_info  = $swap == '1' ? $estimate_info : $organization_info;
-$right_info = $swap == '1' ? $organization_info : $estimate_info;
+$leftCard  = $swap == '1' ? $metaHtml : $toHtml;
+$rightCard = $swap == '1' ? $toHtml : $metaHtml;
 
-pdf_multi_row($left_info, $right_info, $pdf, ($dimensions['wk'] / 2) - $dimensions['lm']);
+$cardsHtml = '
+<table width="100%" cellspacing="0" cellpadding="7" border="0">
+    <tr>
+        <td width="52%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;line-height:1.45;">' . $leftCard . '</td>
+        <td width="2%">&nbsp;</td>
+        <td width="46%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;line-height:1.55;">' . $rightCard . '</td>
+    </tr>
+</table>';
+$pdf->writeHTML($cardsHtml, true, false, false, false, '');
 
-// The Table
-$pdf->Ln(hooks()->apply_filters('pdf_info_and_table_separator', 6));
-
-// The items table
+// Items Table
+$pdf->Ln(hooks()->apply_filters('pdf_info_and_table_separator', 4));
 $items = get_items_table_data($estimate, 'estimate', 'pdf');
-
 $tblhtml = $items->table();
-
 $pdf->writeHTML($tblhtml, true, false, false, false, '');
 
-$pdf->Ln(8);
-$tbltotal = '';
-$tbltotal .= '<table cellpadding="6" style="font-size:' . ($font_size + 4) . 'px">';
+$pdf->Ln(5);
+
+// Executive Totals Summary
+$tbltotal = '<table width="100%" cellpadding="6" cellspacing="0" border="0" style="font-size:9.5pt;">';
 $tbltotal .= '
 <tr>
-    <td align="right" width="85%"><strong>' . _l('estimate_subtotal') . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($estimate->subtotal, $estimate->currency_name) . '</td>
+    <td width="55%"></td>
+    <td align="right" width="27%" style="color:#475569;border-bottom:1px solid #E2E8F0;"><strong>' . _l('estimate_subtotal') . '</strong></td>
+    <td align="right" width="18%" style="color:#0F172A;border-bottom:1px solid #E2E8F0;">' . app_format_money($estimate->subtotal, $estimate->currency_name) . '</td>
 </tr>';
 
 if (is_sale_discount_applied($estimate)) {
     $tbltotal .= '
     <tr>
-        <td align="right" width="85%"><strong>' . _l('estimate_discount');
+        <td></td>
+        <td align="right" style="color:#475569;border-bottom:1px solid #E2E8F0;"><strong>' . _l('estimate_discount');
     if (is_sale_discount($estimate, 'percent')) {
         $tbltotal .= ' (' . app_format_number($estimate->discount_percent, true) . '%)';
     }
-    $tbltotal .= '</strong>';
-    $tbltotal .= '</td>';
-    $tbltotal .= '<td align="right" width="15%">-' . app_format_money($estimate->discount_total, $estimate->currency_name) . '</td>
+    $tbltotal .= '</strong></td>
+        <td align="right" style="color:#0F172A;border-bottom:1px solid #E2E8F0;">-' . app_format_money($estimate->discount_total, $estimate->currency_name) . '</td>
     </tr>';
 }
 
 foreach ($items->taxes() as $tax) {
-    $tbltotal .= '<tr>
-    <td align="right" width="85%"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)' . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($tax['total_tax'], $estimate->currency_name) . '</td>
-</tr>';
+    $tbltotal .= '
+    <tr>
+        <td></td>
+        <td align="right" style="color:#475569;border-bottom:1px solid #E2E8F0;"><strong>' . $tax['taxname'] . ' (' . app_format_number($tax['taxrate']) . '%)</strong></td>
+        <td align="right" style="color:#0F172A;border-bottom:1px solid #E2E8F0;">' . app_format_money($tax['total_tax'], $estimate->currency_name) . '</td>
+    </tr>';
 }
 
-if ((int)$estimate->adjustment != 0) {
-    $tbltotal .= '<tr>
-    <td align="right" width="85%"><strong>' . _l('estimate_adjustment') . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($estimate->adjustment, $estimate->currency_name) . '</td>
-</tr>';
+if ((int) $estimate->adjustment != 0) {
+    $tbltotal .= '
+    <tr>
+        <td></td>
+        <td align="right" style="color:#475569;border-bottom:1px solid #E2E8F0;"><strong>' . _l('estimate_adjustment') . '</strong></td>
+        <td align="right" style="color:#0F172A;border-bottom:1px solid #E2E8F0;">' . app_format_money($estimate->adjustment, $estimate->currency_name) . '</td>
+    </tr>';
 }
 
 $tbltotal .= '
-<tr style="background-color:#f0f0f0;">
-    <td align="right" width="85%"><strong>' . _l('estimate_total') . '</strong></td>
-    <td align="right" width="15%">' . app_format_money($estimate->total, $estimate->currency_name) . '</td>
+<tr>
+    <td></td>
+    <td align="right" bgcolor="#071A3F" style="color:#FFFFFF;font-weight:bold;">' . _l('estimate_total') . '</td>
+    <td align="right" bgcolor="#071A3F" style="color:#FFFFFF;font-weight:bold;">' . app_format_money($estimate->total, $estimate->currency_name) . '</td>
 </tr>';
-
 $tbltotal .= '</table>';
-
 $pdf->writeHTML($tbltotal, true, false, false, false, '');
 
 if (get_option('total_to_words_enabled') == 1) {
-    // Set the font bold
-    $pdf->SetFont($font_name, 'B', $font_size);
-    $pdf->writeHTMLCell('', '', '', '', _l('num_word') . ': ' . $CI->numberword->convert($estimate->total, $estimate->currency_name), 0, 1, false, true, 'C', true);
-    // Set the font again to normal like the rest of the pdf
+    $terbilang = function_exists('kv_terbilang') ? (trim(kv_terbilang($estimate->total)) . ' Rupiah') : $CI->numberword->convert($estimate->total, $estimate->currency_name);
+    $pdf->SetFont($font_name, 'I', 8.5);
+    $pdf->writeHTMLCell('', '', '', '', '<strong>' . _l('num_word') . ':</strong> ' . html_escape($terbilang), 0, 1, false, true, 'R', true);
     $pdf->SetFont($font_name, '', $font_size);
-    $pdf->Ln(4);
+    $pdf->Ln(3);
 }
 
 if (!empty($estimate->clientnote)) {
-    $pdf->Ln(4);
-    $pdf->SetFont($font_name, 'B', $font_size);
-    $pdf->Cell(0, 0, _l('estimate_note'), 0, 1, 'L', 0, '', 0);
-    $pdf->SetFont($font_name, '', $font_size);
-    $pdf->Ln(2);
-    $pdf->writeHTMLCell('', '', '', '', $estimate->clientnote, 0, 1, false, true, 'L', true);
+    $pdf->Ln(3);
+    $noteBox = '<table width="100%" cellspacing="0" cellpadding="6" border="1" bordercolor="#CBD5E1" bgcolor="#F8FAFC"><tr><td><span style="font-size:7.5pt;font-weight:bold;color:#64748B;">' . mb_strtoupper(_l('estimate_note'), 'UTF-8') . '</span><br /><span style="font-size:8.5pt;color:#334155;">' . $estimate->clientnote . '</span></td></tr></table>';
+    $pdf->writeHTML($noteBox, true, false, false, false, '');
 }
 
 if (!empty($estimate->terms)) {
-    $pdf->Ln(4);
-    $pdf->SetFont($font_name, 'B', $font_size);
-    $pdf->Cell(0, 0, _l('terms_and_conditions') . ":", 0, 1, 'L', 0, '', 0);
-    $pdf->SetFont($font_name, '', $font_size);
-    $pdf->Ln(2);
-    $pdf->writeHTMLCell('', '', '', '', $estimate->terms, 0, 1, false, true, 'L', true);
+    $pdf->Ln(3);
+    $termsBox = '<table width="100%" cellspacing="0" cellpadding="6" border="1" bordercolor="#E2E8F0" bgcolor="#FFFFFF"><tr><td><span style="font-size:7.5pt;font-weight:bold;color:#64748B;">' . mb_strtoupper(_l('terms_and_conditions'), 'UTF-8') . '</span><br /><span style="font-size:8pt;color:#475569;">' . $estimate->terms . '</span></td></tr></table>';
+    $pdf->writeHTML($termsBox, true, false, false, false, '');
 }
+
+// Formal Closing Signature Block
+$pdf->Ln(6);
+$signHtml = '
+<table width="100%" cellspacing="0" cellpadding="5" border="0">
+    <tr>
+        <td width="58%" valign="bottom" style="font-size:8pt;color:#64748B;line-height:1.45;border-top:1px solid #CBD5E1;">
+            <strong style="color:#071A3F;">Konfirmasi Penawaran</strong><br />
+            Harga dan spesifikasi berlaku sesuai tanggal masa berlaku penawaran.<br />
+            Hubungi kami apabila membutuhkan penyesuaian desain atau jumlah pesanan.
+        </td>
+        <td width="42%" valign="top" align="center" style="font-size:8.5pt;color:#334155;border-top:1px solid #CBD5E1;">
+            Hormat Kami,<br /><br /><br /><br />
+            <strong style="color:#071A3F;">' . html_escape($companyName) . '</strong><br />
+            <span style="font-size:7.5pt;color:#64748B;">Tim Penawaran / Sales</span>
+        </td>
+    </tr>
+</table>';
+$pdf->writeHTML($signHtml, true, false, false, false, '');

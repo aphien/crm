@@ -74,10 +74,15 @@ $invItems = $CI->db
     ->get(db_prefix() . 'itemable')
     ->result_array();
 
-// Top Executive Navy Stripe (native TCPDF Rect for crisp edge-to-edge A4 bar)
+// Top Executive Navy Stripe (dynamic full width for A4 & F4/Folio)
+$dimensions = $pdf->getPageDimensions();
+$lm = $dimensions['lm'];
+$rm = $dimensions['rm'];
+$contentW = $dimensions['wk'] - $lm - $rm;
+$rightX = $dimensions['wk'] - $rm;
 $pdf->SetFillColor(7, 26, 63);
-$pdf->Rect(15, 14, 180, 2.5, 'F');
-$pdf->SetY(20);
+$pdf->Rect($lm, 12, $contentW, 2.5, 'F');
+$pdf->SetY(18);
 
 // 1. Flat Single-Level Header Table (no nested tables)
 $headerHtml = '
@@ -102,7 +107,7 @@ $pdf->writeHTML($headerHtml, true, false, false, false, '');
 // Subtle divider line
 $yLine = $pdf->GetY() + 1;
 $pdf->SetDrawColor(203, 213, 225);
-$pdf->Line(15, $yLine, 195, $yLine);
+$pdf->Line($lm, $yLine, $rightX, $yLine);
 $pdf->SetY($yLine + 4);
 
 // 2. Flat 2-Column Metadata Card (no nested tables)
