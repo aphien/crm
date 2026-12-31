@@ -69,7 +69,7 @@ ob_end_clean();
                <li>
                   <button type="button" class="kv-dui-opt" data-desktop-layout="golden">
                      <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                     <span><strong>Golden Ratio (&phi;)</strong><small>Proporsi 38.2% : 61.8% &amp; ruang seimbang</small></span>
+                     <span><strong>Golden Ratio (&phi;)</strong><small>Skala ruang &amp; tipografi proporsional</small></span>
                   </button>
                </li>
                <li>

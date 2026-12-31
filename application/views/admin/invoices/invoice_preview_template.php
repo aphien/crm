@@ -30,59 +30,46 @@
          <?php if($invoice->recurring > 0){
             echo '<div class="ribbon info"><span>'._l('invoice_recurring_indicator').'</span></div>';
             } ?>
-         <div class="horizontal-scrollable-tabs preview-tabs-top">
-            <div class="scroller arrow-left"><i class="fa fa-angle-left"></i></div>
-            <div class="scroller arrow-right"><i class="fa fa-angle-right"></i></div>
-            <div class="horizontal-tabs">
-               <ul class="nav nav-tabs nav-tabs-horizontal mbot15" role="tablist">
-                  <li role="presentation" class="active">
-                     <a href="#tab_invoice" aria-controls="tab_invoice" role="tab" data-toggle="tab">
-                     <?php echo _l('invoice'); ?>
-                     </a>
-                  </li>
-                  <?php if(count($invoice->payments) > 0) { ?>
-                  <li role="presentation">
-                     <a href="#invoice_payments_received" aria-controler="invoice_payments_received" role="tab" data-toggle="tab">
-                     <?php echo _l('payments'); ?> <span class="badge"><?php echo count($invoice->payments); ?></span>
-                     </a>
-                  </li>
-                  <?php } ?>
-                  <?php if(count($applied_credits) > 0) { ?>
-                  <li role="presentation">
-                     <a href="#invoice_applied_credits" aria-controls="invoice_applied_credits" role="tab" data-toggle="tab">
+         <div class="kv-inv-unified-top">
+            <ul class="nav nav-tabs kv-inv-seg-tabs" role="tablist">
+               <li role="presentation" class="active">
+                  <a href="#tab_invoice" aria-controls="tab_invoice" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> <?php echo _l('invoice'); ?>
+                  </a>
+               </li>
+               <?php if(count($invoice->payments) > 0) { ?>
+               <li role="presentation">
+                  <a href="#invoice_payments_received" aria-controls="invoice_payments_received" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-credit-card" aria-hidden="true"></i> <?php echo _l('payments'); ?> <span class="badge"><?php echo count($invoice->payments); ?></span>
+                  </a>
+               </li>
+               <?php } ?>
+               <?php if(count($applied_credits) > 0) { ?>
+               <li role="presentation">
+                  <a href="#invoice_applied_credits" aria-controls="invoice_applied_credits" role="tab" data-toggle="tab">
                      <?php echo _l('applied_credits'); ?> <span class="badge"><?php echo count($applied_credits); ?></span>
-                     </a>
-                  </li>
-                  <?php } ?>
-                  <?php if(count($invoice_recurring_invoices) > 0 || $invoice->recurring != 0) { ?>
-                  <li role="presentation">
-                     <a href="#tab_child_invoices" aria-controls="tab_child_invoices" role="tab" data-toggle="tab">
+                  </a>
+               </li>
+               <?php } ?>
+               <?php if(count($invoice_recurring_invoices) > 0 || $invoice->recurring != 0) { ?>
+               <li role="presentation">
+                  <a href="#tab_child_invoices" aria-controls="tab_child_invoices" role="tab" data-toggle="tab">
                      <?php echo _l('child_invoices'); ?>
-                     </a>
-                  </li>
-                  <?php } ?>
-                  <li role="presentation">
-                     <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
-                     <?php echo _l('invoice_view_activity_tooltip'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation" class="tab-separator">
-                     <a href="#tab_notes" onclick="get_sales_notes(<?php echo $invoice->id; ?>,'invoices'); return false" aria-controls="tab_notes" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate_notes'); ?> <span class="notes-total">
-                     <?php if($totalNotes > 0){ ?>
-                     <span class="badge"><?php echo $totalNotes; ?></span>
-                     <?php } ?>
-                     </span>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" data-title="<?php echo _l('toggle_full_view'); ?>" class="tab-separator toggle_view">
-                     <a href="#" onclick="small_table_full_view(); return false;">
-                     <i class="fa fa-expand"></i></a>
-                  </li>
-               </ul>
-            </div>
-         </div>
-         <div class="kv-inv-action-bar mtop15">
+                  </a>
+               </li>
+               <?php } ?>
+               <li role="presentation">
+                  <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <?php echo _l('invoice_view_activity_tooltip'); ?>
+                  </a>
+               </li>
+               <li role="presentation">
+                  <a href="#tab_notes" onclick="get_sales_notes(<?php echo $invoice->id; ?>,'invoices'); return false" aria-controls="tab_notes" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-note-sticky" aria-hidden="true"></i> <?php echo _l('estimate_notes'); ?>
+                     <span class="notes-total"><?php if($totalNotes > 0){ ?><span class="badge"><?php echo $totalNotes; ?></span><?php } ?></span>
+                  </a>
+               </li>
+            </ul>
             <div class="kv-inv-action-btns _buttons">
                   <?php
                      $_tooltip = _l('invoice_sent_to_email_tooltip');
@@ -179,11 +166,13 @@
                   <a href="#" onclick="record_payment(<?php echo $invoice->id; ?>); return false;" class="btn btn-success kv-act-btn kv-act-pay-btn<?php if($invoice->status == Invoices_model::STATUS_PAID || $invoice->status == Invoices_model::STATUS_CANCELLED){echo ' disabled';} ?>">
                      <i class="fa-solid fa-plus" aria-hidden="true"></i> <span><?php echo _l('payment'); ?></span></a>
                   <?php } ?>
+                  <a href="#" onclick="small_table_full_view(); return false;" class="btn btn-default kv-act-btn kv-act-expand-btn hidden-xs" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('toggle_full_view'); ?>" aria-label="<?php echo _l('toggle_full_view'); ?>">
+                     <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+                  </a>
             </div>
          </div>
          <div class="clearfix"></div>
-         <hr class="hr-panel-heading" />
-         <div class="tab-content">
+         <div class="tab-content mtop15">
             <div role="tabpanel" class="tab-pane active" id="tab_invoice">
                <?php if($invoice->status == Invoices_model::STATUS_CANCELLED && $invoice->recurring > 0) { ?>
                <div class="alert alert-info">

@@ -436,38 +436,7 @@
          <div class="col-md-4">
             <?php $this->load->view('admin/invoice_items/item_select'); ?>
          </div>
-         <?php if(!isset($invoice_from_project) && isset($billable_tasks)){
-          ?>
-         <div class="col-md-3">
-            <div class="form-group select-placeholder input-group-select form-group-select-task_select popover-250">
-              <div class="input-group input-group-select">
-               <select name="task_select" data-live-search="true" id="task_select" class="selectpicker no-margin _select_input_group" data-width="100%" data-none-selected-text="<?php echo _l('bill_tasks'); ?>">
-                  <option value=""></option>
-                  <?php foreach($billable_tasks as $task_billable){ ?>
-                  <option value="<?php echo $task_billable['id']; ?>"<?php if($task_billable['started_timers'] == true){ ?>disabled class="text-danger important" data-subtext="<?php echo _l('invoice_task_billable_timers_found'); ?>" <?php } else {
-                     $task_rel_data = get_relation_data($task_billable['rel_type'],$task_billable['rel_id']);
-                     $task_rel_value = get_relation_values($task_rel_data,$task_billable['rel_type']);
-                     ?>
-                     data-subtext="<?php echo $task_billable['rel_type'] == 'project' ? '' : $task_rel_value['name']; ?>" <?php } ?>><?php echo $task_billable['name']; ?></option>
-                  <?php } ?>
-               </select>
-                <div class="input-group-addon input-group-addon-bill-tasks-help">
-                  <?php
-                    if(isset($invoice) && !empty($invoice->project_id)) {
-                       $help_text = _l('showing_billable_tasks_from_project') . ' ' . get_project_name_by_id($invoice->project_id);
-                    } else {
-                       $help_text = _l('invoice_task_item_project_tasks_not_included');
-                    }
-                    echo '<span class="pointer popover-invoker" data-container=".form-group-select-task_select"
-                      data-trigger="click" data-placement="top" data-toggle="popover" data-content="'.$help_text.'">
-                      <i class="fa fa-question-circle"></i></span>';
-                  ?>
-                </div>
-               </div>
-            </div>
-         </div>
-         <?php } ?>
-         <div class="col-md-<?php if(!isset($invoice_from_project)){ echo 5; }else {echo 8;} ?> text-right show_quantity_as_wrapper">
+         <div class="col-md-8 text-right show_quantity_as_wrapper">
             <div class="mtop10">
                <span><?php echo _l('show_quantity_as'); ?> </span>
                <div class="radio radio-primary radio-inline">

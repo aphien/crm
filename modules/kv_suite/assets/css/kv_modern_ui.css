@@ -4546,6 +4546,84 @@ html, body {
     justify-content: flex-end !important;
 }
 
+/* v6.9.2: Elegant Unified Invoice Preview Header (Segmented Pill Tabs + Action Buttons) */
+.kv-inv-unified-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ay-border);
+}
+
+.kv-inv-seg-tabs {
+    display: inline-flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px !important;
+    margin: 0 !important;
+    border: 1px solid var(--ay-border) !important;
+    border-radius: 13px !important;
+    background: var(--ay-surface) !important;
+}
+
+.kv-inv-seg-tabs > li {
+    margin: 0 !important;
+    float: none !important;
+}
+
+.kv-inv-seg-tabs > li > a {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--ay-ink-soft) !important;
+    background: transparent !important;
+    line-height: 1.2 !important;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kv-inv-seg-tabs > li > a:hover,
+.kv-inv-seg-tabs > li > a:focus {
+    color: var(--ay-ink) !important;
+    background: rgba(15, 23, 42, 0.04) !important;
+}
+
+.kv-inv-seg-tabs > li.active > a,
+.kv-inv-seg-tabs > li.active > a:hover,
+.kv-inv-seg-tabs > li.active > a:focus {
+    background: var(--ay-card) !important;
+    color: var(--ay-blue-text) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+}
+
+.kv-inv-unified-top .kv-inv-action-btns {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.kv-inv-unified-top .kv-act-btn {
+    height: 35px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    border-radius: 10px !important;
+}
+
+.kv-inv-unified-top .kv-act-expand-btn {
+    width: 35px !important;
+    padding: 0 !important;
+}
+
 /* Desktop UI Settings Dropdown (Desktop >= 992px only) */
 .kv-desktop-ui-menu {
     min-width: 268px !important;
@@ -4648,15 +4726,19 @@ html, body {
         padding: var(--kv-gr-md) !important;
     }
 
-    /* Exact Golden Ratio Split View (38.2% list : 61.8% preview) when Invoice/Estimate preview is open */
+    /* Equal 50% - 50% Split View on Desktop when Invoice/Estimate preview is open */
+    #small-table.col-md-5,
     html[data-desktop-layout="golden"] #small-table.col-md-5,
+    html[data-desktop-layout="compact"] #small-table.col-md-5,
     html[data-desktop-layout="wide"] #small-table.col-md-5 {
-        width: 38.2% !important;
+        width: 50% !important;
     }
 
+    .small-table-right-col.col-md-7,
     html[data-desktop-layout="golden"] .small-table-right-col.col-md-7,
+    html[data-desktop-layout="compact"] .small-table-right-col.col-md-7,
     html[data-desktop-layout="wide"] .small-table-right-col.col-md-7 {
-        width: 61.8% !important;
+        width: 50% !important;
     }
 
     /* Compact Desktop Mode */
