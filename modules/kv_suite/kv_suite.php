@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.1.0
+Version: 6.2.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.1.0');
+define('KV_SUITE_ASSETS_VER', '6.2.0');
 
 $CI = &get_instance();
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
@@ -141,12 +141,21 @@ function kv_suite_init_menu_items()
         ]);
     }
 
-    if (has_permission('payments', '', 'view')) {
-        $CI->app_menu->add_sidebar_menu_item('kv-payment-proofs', [
-            'name'     => 'Bukti Transfer',
-            'href'     => admin_url('kv_suite/kv_ops/payment_proofs'),
-            'position' => 15,
-            'icon'     => 'fa-solid fa-money-bill-transfer',
+    if (has_permission('customers', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-reseller-orders', [
+            'name'     => 'Pesanan Reseller',
+            'href'     => admin_url('kv_suite/kv_ops/reseller_orders'),
+            'position' => 11,
+            'icon'     => 'fa-solid fa-cart-shopping',
+        ]);
+    }
+
+    if (has_permission('kv_quotations', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-quotations', [
+            'name'     => 'Penawaran & Prospek',
+            'href'     => admin_url('kv_suite/quotations'),
+            'position' => 16,
+            'icon'     => 'fa-solid fa-handshake',
         ]);
     }
 
@@ -154,23 +163,8 @@ function kv_suite_init_menu_items()
         $CI->app_menu->add_sidebar_menu_item('kv-whatsapp', [
             'name'     => 'WhatsApp & Tagihan',
             'href'     => admin_url('kv_suite/whatsapp'),
-            'position' => 16,
+            'position' => 18,
             'icon'     => 'fa-brands fa-whatsapp',
-        ]);
-        $CI->app_menu->add_sidebar_menu_item('kv-winback', [
-            'name'     => 'Follow-Up Win-Back',
-            'href'     => admin_url('kv_suite/kv_ops/winback'),
-            'position' => 17,
-            'icon'     => 'fa-solid fa-bullhorn',
-        ]);
-    }
-
-    if (has_permission('customers', '', 'view')) {
-        $CI->app_menu->add_sidebar_menu_item('kv-reseller-orders', [
-            'name'     => 'Order Reseller',
-            'href'     => admin_url('kv_suite/kv_ops/reseller_orders'),
-            'position' => 11,
-            'icon'     => 'fa-solid fa-cart-shopping',
         ]);
     }
 
@@ -184,7 +178,7 @@ function kv_suite_init_menu_items()
         $CI->app_menu->add_sidebar_menu_item('kv-inventory', [
             'name'     => 'Stok Bahan Baku',
             'href'     => admin_url('kv_suite/kv_ops/inventory'),
-            'position' => 23,
+            'position' => 24,
             'icon'     => 'fa-solid fa-warehouse',
         ]);
     }
@@ -193,17 +187,8 @@ function kv_suite_init_menu_items()
         $CI->app_menu->add_sidebar_menu_item('kv-shipping', [
             'name'     => 'Pengiriman & Resi',
             'href'     => admin_url('kv_suite/shipping'),
-            'position' => 24,
+            'position' => 26,
             'icon'     => 'fa-solid fa-truck-fast',
-        ]);
-    }
-
-    if (has_permission('kv_production', '', 'view')) {
-        $CI->app_menu->add_sidebar_menu_item('kv-qc-returns', [
-            'name'     => 'QC & Retur',
-            'href'     => admin_url('kv_suite/kv_ops/qc_returns'),
-            'position' => 25,
-            'icon'     => 'fa-solid fa-shield-halved',
         ]);
     }
 
@@ -211,23 +196,8 @@ function kv_suite_init_menu_items()
         $CI->app_menu->add_sidebar_menu_item('kv-catalog', [
             'name'     => 'Katalog & Grosir',
             'href'     => admin_url('kv_suite/catalog'),
-            'position' => 26,
-            'icon'     => 'fa-solid fa-boxes-stacked',
-        ]);
-        $CI->app_menu->add_sidebar_menu_item('kv-calculator', [
-            'name'     => 'Kalkulator Harga',
-            'href'     => admin_url('kv_suite/kv_ops/calculator'),
-            'position' => 27,
-            'icon'     => 'fa-solid fa-calculator',
-        ]);
-    }
-
-    if (has_permission('kv_quotations', '', 'view')) {
-        $CI->app_menu->add_sidebar_menu_item('kv-quotations', [
-            'name'     => 'Penawaran & Prospek',
-            'href'     => admin_url('kv_suite/quotations'),
             'position' => 28,
-            'icon'     => 'fa-solid fa-handshake',
+            'icon'     => 'fa-solid fa-boxes-stacked',
         ]);
     }
 
@@ -235,20 +205,20 @@ function kv_suite_init_menu_items()
         $CI->app_menu->add_sidebar_menu_item('kv-payroll', [
             'name'     => 'Gaji Karyawan',
             'href'     => admin_url('kv_suite/payroll'),
-            'position' => 32,
+            'position' => 34,
             'icon'     => 'fa-solid fa-money-check-dollar',
         ]);
         $CI->app_menu->add_sidebar_menu_item('kv-performance', [
-            'name'     => 'Performa & Bonus',
+            'name'     => 'Kinerja & Bonus',
             'href'     => admin_url('kv_suite/kv_ops/performance'),
-            'position' => 33,
+            'position' => 36,
             'icon'     => 'fa-solid fa-trophy',
         ]);
     }
 
     if (has_permission('kv_analytics', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-profit-loss', [
-            'name'     => 'Laba Rugi (P&L)',
+            'name'     => 'Laba Rugi',
             'href'     => admin_url('kv_suite/kv_ops/profit_loss'),
             'position' => 38,
             'icon'     => 'fa-solid fa-chart-line',
@@ -257,7 +227,7 @@ function kv_suite_init_menu_items()
 
     if (has_permission('kv_backup', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-backup', [
-            'name'     => 'Backup & Export',
+            'name'     => 'Cadangan & Ekspor',
             'collapse' => true,
             'position' => 45,
             'icon'     => 'fa-solid fa-database',
@@ -265,7 +235,7 @@ function kv_suite_init_menu_items()
 
         $CI->app_menu->add_sidebar_children_item('kv-backup', [
             'slug'     => 'kv-backup-db',
-            'name'     => 'Backup Database',
+            'name'     => 'Cadangan Basis Data',
             'href'     => admin_url('backup'),
             'position' => 1,
             'icon'     => 'fa-solid fa-cloud-arrow-down',
@@ -273,7 +243,7 @@ function kv_suite_init_menu_items()
 
         $CI->app_menu->add_sidebar_children_item('kv-backup', [
             'slug'     => 'kv-export-csv',
-            'name'     => 'Export Data CSV',
+            'name'     => 'Ekspor Data CSV',
             'href'     => admin_url('exports'),
             'position' => 2,
             'icon'     => 'fa-solid fa-file-csv',
@@ -345,8 +315,8 @@ function kv_suite_streamline_sidebar_menu($items)
         $items['customers']['icon']     = 'fa-solid fa-users';
     }
     if (isset($items['expenses'])) {
-        $items['expenses']['name']     = 'Biaya & HPP';
-        $items['expenses']['position'] = 35;
+        $items['expenses']['name']     = 'Pengeluaran & HPP';
+        $items['expenses']['position'] = 32;
         $items['expenses']['icon']     = 'fa-solid fa-wallet';
     }
     if (isset($items['reports'])) {

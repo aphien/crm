@@ -61,10 +61,15 @@
                         <h4 class="no-margin bold"><i class="fa-solid fa-circle-plus text-success" aria-hidden="true"></i> Tambah Produk Katalog Baru</h4>
                         <small class="text-muted">Otomatis tersinkron ke Master Item Invoice &amp; Penawaran Perfex.</small>
                         <hr class="hr-panel-heading" />
-                        <?php echo form_open(admin_url('kv_suite/save_product')); ?>
+                        <?php echo form_open_multipart(admin_url('kv_suite/save_product')); ?>
                             <div class="form-group">
                                 <label for="kv_new_prod_desc">Nama Produk *</label>
                                 <input type="text" id="kv_new_prod_desc" name="description" class="form-control" placeholder="Contoh: Plakat Akrilik 12mm Custom + Box" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="kv_new_prod_img">Gambar Produk (JPG / PNG / WEBP)</label>
+                                <input type="file" id="kv_new_prod_img" name="product_image" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                                <small class="text-muted">Tampil otomatis di Katalog Admin &amp; Katalog Publik (/katalog).</small>
                             </div>
                             <div class="form-group">
                                 <label for="kv_new_prod_long">Spesifikasi Default</label>
@@ -96,8 +101,9 @@
                 <div class="panel_s">
                     <div class="panel-body">
                         <div class="kv-page-head mbot10">
-                            <div class="kv-page-head-info">
+                            <div class="kv-page-head-info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                                 <h4 class="no-margin bold"><i class="fa-solid fa-boxes-stacked text-info" aria-hidden="true"></i> Master Katalog Produk (<span id="kvCatCount"><?php echo count($products); ?></span>)</h4>
+                                <a href="<?php echo site_url('katalog'); ?>" target="_blank" class="btn btn-default btn-xs"><i class="fa-solid fa-arrow-up-right-from-square"></i> Katalog Publik</a>
                             </div>
                             <div class="kv-live-search-bar" style="max-width:290px;">
                                 <i class="fa-solid fa-magnifying-glass kv-ls-ic" aria-hidden="true"></i>
@@ -110,6 +116,8 @@
                         <div id="kvCatalogEmpty" style="display:none;text-align:center;padding:24px;color:var(--ay-muted);">Tidak ada produk yang cocok dengan kata kunci pencarian.</div>
 
                         <?php foreach ($products as $p):
+                            $prodImgUrl = (!empty($p['image']) && is_file(FCPATH . 'uploads/kv_suite/products/' . $p['image']))
+                                ? base_url('uploads/kv_suite/products/' . $p['image']) : '';
                             $prodPayload = [
                                 'id'               => (int) $p['id'],
                                 'description'      => (string) ($p['description'] ?? ''),
@@ -121,12 +129,21 @@
                         <div class="panel panel-default mbot15 kv-catalog-card" data-item-id="<?php echo (int) $p['id']; ?>" data-search="<?php echo html_escape(strtolower($p['description'] . ' ' . ($p['long_description'] ?? ''))); ?>">
                             <div class="panel-heading">
                                 <div class="kv-page-head" style="align-items:center;">
-                                    <div class="kv-page-head-info">
-                                        <strong><?php echo html_escape($p['description']); ?></strong>
-                                        <span class="label label-primary" style="font-size:11.5px;margin-left:6px;">Dasar: <?php echo kv_rupiah($p['rate']); ?> / <?php echo html_escape($p['unit'] ?: 'Pcs'); ?></span>
-                                        <?php if (!empty($p['long_description'])): ?>
-                                            <br/><small class="text-muted"><?php echo html_escape($p['long_description']); ?></small>
+                                    <div class="kv-page-head-info" style="display:flex;align-items:center;gap:12px;">
+                                        <?php if ($prodImgUrl !== ''): ?>
+                                            <a href="<?php echo html_escape($prodImgUrl); ?>" target="_blank" rel="noopener" style="flex-shrink:0;">
+                                                <img src="<?php echo html_escape($prodImgUrl); ?>" alt="<?php echo html_escape($p['description']); ?>" style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid var(--ay-border);display:block;" />
+                                            </a>
+                                        <?php else: ?>
+                                            <span style="width:54px;height:54px;border-radius:10px;background:var(--ay-blue-soft);color:var(--ay-blue-text);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
                                         <?php endif; ?>
+                                        <div>
+                                            <strong><?php echo html_escape($p['description']); ?></strong>
+                                            <span class="label label-primary" style="font-size:11.5px;margin-left:6px;">Dasar: <?php echo kv_rupiah($p['rate']); ?> / <?php echo html_escape($p['unit'] ?: 'Pcs'); ?></span>
+                                            <?php if (!empty($p['long_description'])): ?>
+                                                <br/><small class="text-muted"><?php echo html_escape($p['long_description']); ?></small>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
                                     <div class="kv-row-actions">
                                         <?php if (has_permission('kv_catalog', '', 'edit')): ?>
@@ -222,7 +239,7 @@
 <div class="modal fade" id="kvEditProdModal" tabindex="-1" role="dialog" aria-labelledby="kvEditProdTitle">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <?php echo form_open(admin_url('kv_suite/save_product'), ['class' => 'dirty-ignore']); ?>
+            <?php echo form_open_multipart(admin_url('kv_suite/save_product'), ['class' => 'dirty-ignore']); ?>
             <input type="hidden" name="id" id="ep_id" value="" />
             <div class="modal-header">
                 <h4 class="modal-title" id="kvEditProdTitle"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit Produk Katalog</h4>
@@ -232,6 +249,10 @@
                 <div class="form-group">
                     <label for="ep_desc">Nama Produk *</label>
                     <input type="text" name="description" id="ep_desc" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label for="ep_img">Ganti Gambar Produk (Opsional, JPG / PNG / WEBP)</label>
+                    <input type="file" name="product_image" id="ep_img" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
                 </div>
                 <div class="form-group">
                     <label for="ep_long">Spesifikasi Default</label>

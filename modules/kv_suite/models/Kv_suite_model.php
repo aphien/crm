@@ -524,6 +524,9 @@ class Kv_suite_model extends App_Model
             'rate'             => (float) ($data['rate'] ?? 0),
             'unit'             => trim((string) ($data['unit'] ?? 'Pcs')),
         ];
+        if (!empty($data['image']) && $this->db->field_exists('image', $this->p . 'items')) {
+            $payload['image'] = trim((string) $data['image']);
+        }
         if ($id) {
             $this->db->where('id', (int) $id)->update($this->p . 'items', $payload);
             return (int) $id;

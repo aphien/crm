@@ -837,8 +837,28 @@ class Kv_suite extends AdminController
             if (trim((string) ($post['description'] ?? '')) === '') {
                 set_alert('warning', 'Nama produk wajib diisi.');
             } else {
+                if (!empty($_FILES['product_image']['name']) && is_uploaded_file($_FILES['product_image']['tmp_name'])) {
+                    $ext = strtolower(pathinfo($_FILES['product_image']['name'], PATHINFO_EXTENSION));
+                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && (int) $_FILES['product_image']['size'] <= 5 * 1024 * 1024) {
+                        $dir = FCPATH . 'uploads/kv_suite/products/';
+                        if (!is_dir($dir)) {
+                            @mkdir($dir, 0755, true);
+                        }
+                        if (!is_file($dir . '.htaccess')) {
+                            @file_put_contents($dir . '.htaccess', "<FilesMatch \"\\.(php|phtml|php5|phar)$\">\n    Require all denied\n</FilesMatch>\n");
+                        }
+                        $fname = 'prod_' . time() . '_' . mt_rand(100, 999) . '.' . $ext;
+                        if (move_uploaded_file($_FILES['product_image']['tmp_name'], $dir . $fname)) {
+                            $post['image'] = $fname;
+                        }
+                    } else {
+                        set_alert('warning', 'Gambar produk harus berformat JPG, PNG, atau WEBP (maksimal 5 MB).');
+                        redirect(admin_url('kv_suite/catalog'));
+                        return;
+                    }
+                }
                 $this->kv_suite_model->save_catalog_product($post, $id);
-                set_alert('success', $id ? 'Produk katalog berhasil diperbarui.' : 'Produk berhasil disimpan ke Katalog & Master Item Perfex.');
+                set_alert('success', $id ? 'Produk katalog berhasil diperbarui.' : 'Produk berhasil disimpan ke Katalog & Master Item.');
             }
         }
         redirect(admin_url('kv_suite/catalog'));

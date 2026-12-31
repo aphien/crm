@@ -32,7 +32,13 @@ body { margin:0; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFon
 .kv-k-search i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#64748b; }
 .kv-k-search input { width:100%; height:44px; border-radius:12px; border:none; padding:0 14px 0 40px; font-size:14px; font-family:inherit; color:#0f172a; background:#fff; }
 .kv-k-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:16px; }
-.kv-k-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+.kv-k-card { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+.kv-k-media { position:relative; width:100%; aspect-ratio:16/10; background:linear-gradient(135deg,#edf3ff 0%,#e2e8f0 100%); display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid var(--border); }
+html.kv-dark .kv-k-media { background:linear-gradient(135deg,#1d2231 0%,#11141d 100%); }
+.kv-k-media img { width:100%; height:100%; object-fit:cover; display:block; }
+.kv-k-placeholder { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--soft); font-size:12px; font-weight:600; }
+.kv-k-placeholder i { font-size:32px; color:var(--accent); opacity:0.8; }
+.kv-k-body { padding:16px 18px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; flex:1; }
 .kv-k-title { margin:0 0 6px; font-size:15.5px; font-weight:800; color:var(--ink); line-height:1.35; }
 .kv-k-desc { margin:0; font-size:12.5px; color:var(--soft); line-height:1.5; }
 .kv-k-price { font-size:20px; font-weight:800; color:var(--accent); margin-top:8px; }
@@ -70,29 +76,43 @@ body { margin:0; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFon
 
     <div class="kv-k-grid" id="kvKatGrid">
         <?php if (empty($items)): ?>
-            <div class="kv-k-card"><p class="kv-k-desc">Katalog produk sedang disiapkan.</p></div>
+            <div class="kv-k-card"><div class="kv-k-body"><p class="kv-k-desc">Katalog produk sedang disiapkan.</p></div></div>
         <?php else: foreach ($items as $it):
-            $waMsg = rawurlencode('Halo ' . $company_name . ', saya tertarik memesan produk "' . $it['description'] . '" (Harga dasar ' . kv_rupiah($it['rate']) . '). Mohon info detail & estimasi pengerjaannya.');
+            $waMsg = rawurlencode('Halo ' . $company_name . ', saya tertarik memesan produk "' . $it['description'] . '" (Harga dasar ' . kv_rupiah($it['rate']) . '). Mohon informasi detail & estimasi pengerjaannya.');
             $waHref = $cs_wa !== '' ? ('https://wa.me/' . $cs_wa . '?text=' . $waMsg) : site_url('authentication/login');
+            $imgUrl = (!empty($it['image']) && is_file(FCPATH . 'uploads/kv_suite/products/' . $it['image']))
+                ? base_url('uploads/kv_suite/products/' . $it['image']) : '';
         ?>
         <article class="kv-k-card" data-search="<?php echo html_escape(strtolower($it['description'] . ' ' . ($it['long_description'] ?? ''))); ?>">
-            <div>
-                <h2 class="kv-k-title"><?php echo html_escape($it['description']); ?></h2>
-                <?php if (!empty($it['long_description'])): ?>
-                    <p class="kv-k-desc"><?php echo html_escape(mb_strimwidth(strip_tags($it['long_description']), 0, 120, '...')); ?></p>
-                <?php endif; ?>
-                <div class="kv-k-price"><?php echo kv_rupiah($it['rate']); ?> <span style="font-size:12px;font-weight:600;color:var(--soft);">/ <?php echo html_escape($it['unit'] ?: 'pcs'); ?></span></div>
-                <?php if (!empty($it['tiers'])): ?>
-                    <div class="kv-k-tiers">
-                        <?php foreach ($it['tiers'] as $t): ?>
-                            <span class="kv-k-tier"><?php echo (int) $t['min_qty']; ?>+ pcs: <?php echo kv_rupiah($t['unit_price']); ?></span>
-                        <?php endforeach; ?>
+            <div class="kv-k-media">
+                <?php if ($imgUrl !== ''): ?>
+                    <img src="<?php echo html_escape($imgUrl); ?>" alt="<?php echo html_escape($it['description']); ?>" loading="lazy" />
+                <?php else: ?>
+                    <div class="kv-k-placeholder">
+                        <i class="fa-solid fa-award" aria-hidden="true"></i>
+                        <span><?php echo html_escape($company_name); ?></span>
                     </div>
                 <?php endif; ?>
             </div>
-            <a href="<?php echo html_escape($waHref); ?>" target="_blank" rel="noopener" class="kv-k-wa">
-                <i class="fa-brands fa-whatsapp"></i> Pesan via WhatsApp
-            </a>
+            <div class="kv-k-body">
+                <div>
+                    <h2 class="kv-k-title"><?php echo html_escape($it['description']); ?></h2>
+                    <?php if (!empty($it['long_description'])): ?>
+                        <p class="kv-k-desc"><?php echo html_escape(mb_strimwidth(strip_tags($it['long_description']), 0, 120, '...')); ?></p>
+                    <?php endif; ?>
+                    <div class="kv-k-price"><?php echo kv_rupiah($it['rate']); ?> <span style="font-size:12px;font-weight:600;color:var(--soft);">/ <?php echo html_escape($it['unit'] ?: 'pcs'); ?></span></div>
+                    <?php if (!empty($it['tiers'])): ?>
+                        <div class="kv-k-tiers">
+                            <?php foreach ($it['tiers'] as $t): ?>
+                                <span class="kv-k-tier"><?php echo (int) $t['min_qty']; ?>+ pcs: <?php echo kv_rupiah($t['unit_price']); ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <a href="<?php echo html_escape($waHref); ?>" target="_blank" rel="noopener" class="kv-k-wa">
+                    <i class="fa-brands fa-whatsapp"></i> Pesan via WhatsApp
+                </a>
+            </div>
         </article>
         <?php endforeach; endif; ?>
     </div>
