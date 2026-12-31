@@ -4546,27 +4546,34 @@ html, body {
     justify-content: flex-end !important;
 }
 
-/* v6.9.2: Elegant Unified Invoice Preview Header (Segmented Pill Tabs + Action Buttons) */
+/* v6.9.3: Elegant Single-Row Unified Invoice Preview Header */
 .kv-inv-unified-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px 12px;
-    padding-bottom: 14px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--ay-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.kv-inv-unified-top::-webkit-scrollbar {
+    display: none;
 }
 
 .kv-inv-seg-tabs {
     display: inline-flex !important;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px !important;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 3px !important;
     margin: 0 !important;
     border: 1px solid var(--ay-border) !important;
-    border-radius: 13px !important;
+    border-radius: 12px !important;
     background: var(--ay-surface) !important;
+    flex-shrink: 0;
 }
 
 .kv-inv-seg-tabs > li {
@@ -4577,13 +4584,14 @@ html, body {
 .kv-inv-seg-tabs > li > a {
     display: inline-flex !important;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px !important;
+    gap: 5px;
+    padding: 6px 9px !important;
     margin: 0 !important;
     border: none !important;
     border-radius: 9px !important;
-    font-size: 12.5px !important;
+    font-size: 11.5px !important;
     font-weight: 700 !important;
+    white-space: nowrap;
     color: var(--ay-ink-soft) !important;
     background: transparent !important;
     line-height: 1.2 !important;
@@ -4605,22 +4613,24 @@ html, body {
 }
 
 .kv-inv-unified-top .kv-inv-action-btns {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 5px;
     margin-left: auto;
+    flex-shrink: 0;
 }
 
 .kv-inv-unified-top .kv-act-btn {
-    height: 35px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
-    border-radius: 10px !important;
+    height: 32px !important;
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
+    border-radius: 9px !important;
+    white-space: nowrap;
 }
 
 .kv-inv-unified-top .kv-act-expand-btn {
-    width: 35px !important;
+    width: 32px !important;
     padding: 0 !important;
 }
 
