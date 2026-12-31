@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.7.0
+Version: 6.7.1
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.7.0');
+define('KV_SUITE_ASSETS_VER', '6.7.1');
 
 $CI = &get_instance();
 if (isset($CI->db)) {
@@ -28,6 +28,11 @@ hooks()->add_filter('settings_tabs', 'kv_suite_streamline_settings_tabs', 99);
 hooks()->add_filter('customer_profile_tabs', 'kv_suite_streamline_customer_tabs', 99);
 hooks()->add_action('after_invoice_preview_template_rendered', 'kv_suite_render_invoice_panel');
 hooks()->add_filter('get_dashboard_widgets', 'kv_suite_add_dashboard_widget');
+
+// Auto-update SPK stage to 'completed' (Selesai) when linked invoice is PAID
+hooks()->add_action('invoice_status_changed', 'kv_suite_auto_complete_spk_on_invoice_paid', 20);
+hooks()->add_action('after_payment_added', 'kv_suite_auto_complete_spk_on_payment_added', 20);
+hooks()->add_action('after_invoice_updated', 'kv_suite_auto_complete_spk_on_invoice_updated', 20);
 
 // Ayasa Light & Dark UI + App Icons + PWA Manifest hooks
 hooks()->add_action('app_admin_head', 'kv_suite_admin_ui_head', 99);
@@ -649,4 +654,58 @@ function kv_suite_streamline_customer_tabs($tabs)
     }
 
     return $out;
+}
+
+/**
+ * Automatically set linked SPK production order(s) to 'completed' when invoice status becomes PAID.
+ */
+function kv_suite_auto_complete_spk_on_invoice_paid($data)
+{
+    if (!is_array($data)) {
+        return;
+    }
+    $invoiceId = isset($data['invoice_id']) ? (int) $data['invoice_id'] : 0;
+    $status    = isset($data['status']) ? (int) $data['status'] : 0;
+    $paidStatus = class_exists('Invoices_model', false) ? Invoices_model::STATUS_PAID : 2;
+    if ($invoiceId <= 0 || $status !== $paidStatus) {
+        return;
+    }
+    $CI = &get_instance();
+    $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
+    $CI->kv_suite_model->complete_production_for_paid_invoice($invoiceId);
+}
+
+/**
+ * Fallback trigger after a payment is added: if the invoice is now PAID, mark linked SPK as completed.
+ */
+function kv_suite_auto_complete_spk_on_payment_added($paymentId)
+{
+    $payId = (int) $paymentId;
+    if ($payId <= 0) {
+        return;
+    }
+    $CI = &get_instance();
+    $row = $CI->db->select('invoiceid')
+        ->where('id', $payId)
+        ->get(db_prefix() . 'invoicepaymentrecords')
+        ->row();
+    if (!$row || empty($row->invoiceid)) {
+        return;
+    }
+    $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
+    $CI->kv_suite_model->complete_production_for_paid_invoice((int) $row->invoiceid);
+}
+
+/**
+ * Fallback trigger after an invoice is updated: if the invoice is PAID, mark linked SPK as completed.
+ */
+function kv_suite_auto_complete_spk_on_invoice_updated($invoiceId)
+{
+    $invId = (int) $invoiceId;
+    if ($invId <= 0) {
+        return;
+    }
+    $CI = &get_instance();
+    $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
+    $CI->kv_suite_model->complete_production_for_paid_invoice($invId);
 }

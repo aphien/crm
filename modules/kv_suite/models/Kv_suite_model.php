@@ -347,6 +347,47 @@ class Kv_suite_model extends App_Model
         return true;
     }
 
+    /**
+     * Automatically mark linked SPK production order(s) as completed ('Selesai')
+     * when the associated invoice reaches PAID status (status = 2).
+     */
+    public function complete_production_for_paid_invoice($invoiceId)
+    {
+        $invId = (int) $invoiceId;
+        if ($invId <= 0) {
+            return 0;
+        }
+        $tblOrders = $this->p . 'kv_production_orders';
+        if (!$this->db->table_exists($tblOrders)) {
+            return 0;
+        }
+
+        $inv = $this->db->select('id, status')
+            ->where('id', $invId)
+            ->get($this->p . 'invoices')
+            ->row();
+
+        $paidStatus = class_exists('Invoices_model', false) ? Invoices_model::STATUS_PAID : 2;
+        if (!$inv || (int) $inv->status !== $paidStatus) {
+            return 0;
+        }
+
+        $this->db->where('invoice_id', $invId)
+            ->where('stage !=', 'completed')
+            ->update($tblOrders, [
+                'stage'      => 'completed',
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+        $affected = (int) $this->db->affected_rows();
+        if ($affected > 0 && function_exists('log_activity')) {
+            $invNo = function_exists('format_invoice_number') ? format_invoice_number($invId) : ('INV-' . $invId);
+            log_activity('Status SPK diperbarui otomatis menjadi Selesai karena Faktur ' . $invNo . ' Lunas [Jumlah SPK: ' . $affected . ']');
+        }
+
+        return $affected;
+    }
+
     public function delete_production_order($id)
     {
         $this->db->where('id', (int) $id)->delete($this->p . 'kv_production_orders');
