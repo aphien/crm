@@ -6,8 +6,11 @@ $stageLabel = $stages[$order['stage']]['label'] ?? $order['stage'];
 <head>
 <meta charset="utf-8" />
 <title>SPK - <?php echo html_escape($order['spk_number']); ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-body { font-family: Arial, Helvetica, sans-serif; color:#111; margin:20px; font-size:13px; }
+body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color:#0f172a; margin:20px; font-size:13px; -webkit-font-smoothing:antialiased; }
 .sheet { max-width:780px; margin:0 auto; border:2px solid #111; padding:20px; }
 .header { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:2px solid #111; padding-bottom:12px; margin-bottom:15px; }
 .brand-block { display:flex; align-items:center; gap:14px; }

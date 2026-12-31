@@ -7,10 +7,13 @@ $courierLogos = $courierMeta['logos'] ?? [];
 <head>
 <meta charset="utf-8" />
 <title>Label Pengiriman A6 - <?php echo html_escape($shipment['inv_number']); ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 @page { size: 100mm 150mm; margin: 4mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: Arial, Helvetica, sans-serif; margin: 16px; color: #000; background: #f3f4f6; }
+body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 16px; color: #0f172a; background: #f3f4f6; -webkit-font-smoothing: antialiased; }
 .no-print { text-align: center; margin-bottom: 12px; display: flex; justify-content: center; gap: 8px; }
 .no-print button { padding: 9px 18px; font-size: 13px; font-weight: 700; border-radius: 10px; border: 1px solid #071a3f; background: #071a3f; color: #fff; cursor: pointer; }
 .label-a6 { width: 92mm; min-height: 138mm; border: 2px solid #000; padding: 8px; margin: 0 auto; background: #fff; }
@@ -25,7 +28,7 @@ body { font-family: Arial, Helvetica, sans-serif; margin: 16px; color: #000; bac
 .inv-meta strong { font-size: 12px; }
 .resi-box { text-align: center; border: 1.5px solid #000; padding: 6px 8px; margin: 7px 0; background: #f8fafc; }
 .resi-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #444; }
-.resi-val { font-family: "Courier New", Consolas, monospace; font-size: 15px; font-weight: 900; letter-spacing: 1.4px; margin-top: 2px; word-break: break-all; }
+.resi-val { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 15px; font-weight: 900; letter-spacing: 1.4px; margin-top: 2px; word-break: break-all; }
 .fragile { border: 2px solid #000; padding: 4px 6px; text-align: center; font-weight: 800; font-size: 11px; margin: 7px 0; letter-spacing: 0.6px; background: #fff7ed; }
 .section { border-bottom: 1px dashed #333; padding: 7px 0; }
 .lbl { font-size: 9.5px; text-transform: uppercase; color: #444; font-weight: 800; letter-spacing: 0.4px; }

@@ -10,10 +10,13 @@ $terbilangText = trim(kv_terbilang($slip['net_salary'] ?? 0)) ?: 'Nol';
 <head>
 <meta charset="utf-8" />
 <title>Slip Gaji - <?php echo html_escape($slip['slip_number'] . ' - ' . $slip['full_name']); ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 @page { size: A5 landscape; margin: 8mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 20px; background: #f1f5f9; font-size: 12.5px; }
+body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0f172a; margin: 20px; background: #f1f5f9; font-size: 12.5px; -webkit-font-smoothing: antialiased; }
 .no-print { max-width: 780px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
 .no-print button { padding: 9px 18px; font-size: 13px; font-weight: 700; border-radius: 10px; border: 1px solid #071a3f; background: #071a3f; color: #fff; cursor: pointer; }
 .slip-sheet { max-width: 780px; margin: 0 auto; background: #fff; border: 1.5px solid #071a3f; border-radius: 10px; padding: 20px 24px; }

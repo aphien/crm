@@ -1,4 +1,7 @@
-<?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
+$isPartiallyPaid = ((int) ($invoice->status ?? 0) === 3); // Invoices_model::STATUS_PARTIALLY
+?>
 <div class="clearfix"></div>
 <div class="kv-iq-wrap" id="kv-invoice-suite-panel">
     <div class="kv-iq-panel">
@@ -10,8 +13,10 @@
                     <h4>Aksi Cepat Karya Veteran <span class="kv-iq-inv-tag"><?php echo html_escape($inv_number); ?></span></h4>
                     <div class="kv-iq-meta-pills">
                         <span><i class="fa-brands fa-whatsapp text-success"></i> <?php echo html_escape($phone ?: 'WA belum diisi'); ?></span>
-                        <span>Dibayar: <strong><?php echo kv_rupiah($paid_total); ?></strong></span>
-                        <span>Sisa: <strong class="<?php echo $remaining_total > 0 ? 'text-danger' : 'text-success'; ?>"><?php echo kv_rupiah($remaining_total); ?></strong></span>
+                        <?php if ($isPartiallyPaid): ?>
+                            <span>DP Dibayar: <strong><?php echo kv_rupiah($paid_total); ?></strong></span>
+                            <span>Sisa: <strong class="<?php echo $remaining_total > 0 ? 'text-danger' : 'text-success'; ?>"><?php echo kv_rupiah($remaining_total); ?></strong></span>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -22,7 +27,7 @@
                 </button>
                 <?php if ($remaining_total > 0): ?>
                     <button type="button" class="btn btn-warning btn-sm kv-inv-wa-btn" data-tpl="payment_reminder">
-                        <i class="fa-solid fa-bell"></i> Tagih DP / Pelunasan
+                        <i class="fa-solid fa-bell"></i> <?php echo $isPartiallyPaid ? 'Tagih Pelunasan DP' : 'Tagih Pembayaran'; ?>
                     </button>
                 <?php else: ?>
                     <button type="button" class="btn btn-info btn-sm kv-inv-wa-btn" data-tpl="payment_receipt">

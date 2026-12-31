@@ -6,6 +6,8 @@
 :root,
 html[data-kv-theme="light"] {
     color-scheme: light;
+    --kv-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --kv-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     --ay-surface: #f2f2f7;
     --ay-card: #ffffff;
     --ay-card-2: #f8f9fc;
@@ -14,8 +16,8 @@ html[data-kv-theme="light"] {
     --ay-mob-pill: rgba(242, 242, 247, 0.95);
     --ay-ink: #0f172a;
     --ay-ink-soft: #475569;
-    --ay-muted: #64748b;
-    --ay-eyebrow: #94a3b8;
+    --ay-muted: #475569;
+    --ay-eyebrow: #475569;
     --ay-border: #e8ecf2;
     --ay-border-strong: #d5dce6;
     --ay-border-glass: rgba(255, 255, 255, 0.88);
@@ -29,10 +31,10 @@ html[data-kv-theme="light"] {
     --ay-blue-soft: #edf3ff;
     --ay-blue-border: #c8d6ee;
 
-    --ay-amber: #d99045;
+    --ay-amber: #9a4d09;
     --ay-peach-soft: #fff7ed;
     --ay-peach-border: #f5dec2;
-    --ay-success: #0d7a5f;
+    --ay-success: #047857;
     --ay-danger: #dc2626;
 
     --ay-metric-inc: #eceff4;
@@ -110,12 +112,55 @@ html[data-kv-theme="dark"] {
 
 body,
 body.admin {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-family: var(--kv-font-sans) !important;
     background-color: var(--ay-surface) !important;
     color: var(--ay-ink) !important;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum" 1;
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Global Typography Consistency (preserves Font Awesome & Glyphicon icon fonts) */
+body.admin h1,
+body.admin h2,
+body.admin h3,
+body.admin h4,
+body.admin h5,
+body.admin h6,
+body.admin p,
+body.admin a,
+body.admin li,
+body.admin label,
+body.admin input,
+body.admin select,
+body.admin textarea,
+body.admin button,
+body.admin table,
+body.admin th,
+body.admin td,
+body.admin .btn,
+body.admin .form-control,
+body.admin .dropdown-menu,
+body.admin .modal-content,
+body.admin .panel_s,
+body.admin .panel-body,
+body.admin .tooltip,
+body.admin .popover,
+body.admin .alert,
+body.admin .badge,
+body.admin .label,
+body.admin .nav-tabs,
+body.admin .dataTables_wrapper,
+body.admin .bootstrap-select .dropdown-toggle,
+body.admin .xdsoft_datetimepicker {
+    font-family: var(--kv-font-sans) !important;
+}
+
+body.admin code,
+body.admin pre,
+body.admin kbd,
+body.admin .kv-mono {
+    font-family: var(--kv-font-mono) !important;
 }
 
 #wrapper {
@@ -1763,8 +1808,15 @@ hr {
 }
 
 .btn-warning {
-    background: #c77b2a !important;
-    border-color: #c77b2a !important;
+    background: #b45309 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+}
+
+.btn-warning:hover,
+.btn-warning:focus {
+    background: #92400e !important;
+    border-color: #92400e !important;
     color: #ffffff !important;
 }
 
@@ -2783,6 +2835,7 @@ html.kv-dark code {
     background:
         radial-gradient(circle at 86% 24%, var(--ay-hero-glow), transparent 44%),
         linear-gradient(135deg, var(--ay-hero-from) 0%, var(--ay-hero-mid) 52%, var(--ay-hero-to) 100%);
+    background-color: #071a3f;
     box-shadow: 0 12px 28px rgba(7, 26, 63, 0.25);
 }
 
@@ -3743,4 +3796,191 @@ html.kv-dark input[type="month"]::-webkit-calendar-picker-indicator {
     .xdsoft_datetimepicker {
         animation: none !important;
     }
+}
+
+/* ============================================================================
+   Light & Dark Mode Contrast & Readability Hardening (v5.0.0)
+   Guarantees WCAG-compliant contrast on headings, tables, badges, and buttons
+   ============================================================================ */
+
+/* Invoice & Estimate Items Table Header (fixes white-on-light-gray in Light Mode) */
+.table.items thead th,
+.table.items thead td,
+.invoice-preview-table thead th,
+.estimate-preview-table thead th {
+    background-color: #071a3f !important;
+    color: #ffffff !important;
+    border-color: #0f2654 !important;
+}
+
+html.kv-dark .table.items thead th,
+html.kv-dark .table.items thead td,
+html[data-kv-theme="dark"] .table.items thead th,
+html[data-kv-theme="dark"] .table.items thead td {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+}
+
+/* Dark Mode: override inline dark colors (#424242, #333, #000) in invoice/estimate descriptions */
+html.kv-dark .table.items tbody td,
+html.kv-dark .table.items tbody td span[style*="color"],
+html.kv-dark .table.items tbody td p[style*="color"],
+html[data-kv-theme="dark"] .table.items tbody td,
+html[data-kv-theme="dark"] .table.items tbody td span[style*="color"],
+html[data-kv-theme="dark"] .table.items tbody td p[style*="color"] {
+    color: var(--ay-ink-soft) !important;
+}
+
+html.kv-dark .table.items tbody td strong,
+html.kv-dark .table.items tbody td b,
+html[data-kv-theme="dark"] .table.items tbody td strong,
+html[data-kv-theme="dark"] .table.items tbody td b {
+    color: var(--ay-ink) !important;
+}
+
+/* Dark Mode: high-contrast success buttons */
+html.kv-dark .btn-success,
+html[data-kv-theme="dark"] .btn-success {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #ffffff !important;
+}
+
+html.kv-dark .btn-success:hover,
+html.kv-dark .btn-success:focus,
+html[data-kv-theme="dark"] .btn-success:hover,
+html[data-kv-theme="dark"] .btn-success:focus {
+    background: #065f46 !important;
+    border-color: #065f46 !important;
+    color: #ffffff !important;
+}
+
+/* Light Mode: crisp readable Perfex status labels & text utilities */
+html:not(.kv-dark) .label-success,
+html[data-kv-theme="light"] .label-success {
+    color: #047857 !important;
+    border-color: #059669 !important;
+    background-color: #ecfdf5 !important;
+}
+
+html:not(.kv-dark) .label-warning,
+html[data-kv-theme="light"] .label-warning {
+    color: #9a3412 !important;
+    border-color: #d97706 !important;
+    background-color: #fffbeb !important;
+}
+
+html:not(.kv-dark) .label-info,
+html[data-kv-theme="light"] .label-info {
+    color: #0369a1 !important;
+    border-color: #0284c7 !important;
+    background-color: #f0f9ff !important;
+}
+
+html:not(.kv-dark) .label-primary,
+html[data-kv-theme="light"] .label-primary {
+    color: #1d4ed8 !important;
+    border-color: #2563eb !important;
+    background-color: #eff6ff !important;
+}
+
+html:not(.kv-dark) .label-danger,
+html[data-kv-theme="light"] .label-danger {
+    color: #b91c1c !important;
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+}
+
+html:not(.kv-dark) .text-success,
+html[data-kv-theme="light"] .text-success {
+    color: #047857 !important;
+}
+
+html:not(.kv-dark) .text-warning,
+html[data-kv-theme="light"] .text-warning {
+    color: #b45309 !important;
+}
+
+html:not(.kv-dark) .text-info,
+html[data-kv-theme="light"] .text-info {
+    color: #0369a1 !important;
+}
+
+html:not(.kv-dark) .text-primary,
+html[data-kv-theme="light"] .text-primary {
+    color: #1d4ed8 !important;
+}
+
+html:not(.kv-dark) .text-danger,
+html[data-kv-theme="light"] .text-danger {
+    color: #b91c1c !important;
+}
+
+/* Dark Mode: crisp bright Perfex status labels & text utilities */
+html.kv-dark .label-success,
+html[data-kv-theme="dark"] .label-success {
+    color: #6ee7b7 !important;
+    border-color: #059669 !important;
+    background-color: rgba(16, 185, 129, 0.16) !important;
+}
+
+html.kv-dark .label-warning,
+html[data-kv-theme="dark"] .label-warning {
+    color: #fcd34d !important;
+    border-color: #d97706 !important;
+    background-color: rgba(245, 158, 11, 0.16) !important;
+}
+
+html.kv-dark .label-info,
+html[data-kv-theme="dark"] .label-info {
+    color: #7dd3fc !important;
+    border-color: #0284c7 !important;
+    background-color: rgba(14, 165, 233, 0.16) !important;
+}
+
+html.kv-dark .label-primary,
+html[data-kv-theme="dark"] .label-primary {
+    color: #93c5fd !important;
+    border-color: #3b82f6 !important;
+    background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+html.kv-dark .label-danger,
+html[data-kv-theme="dark"] .label-danger {
+    color: #fca5a5 !important;
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.18) !important;
+}
+
+html.kv-dark .text-success,
+html[data-kv-theme="dark"] .text-success {
+    color: #34d399 !important;
+}
+
+html.kv-dark .text-warning,
+html[data-kv-theme="dark"] .text-warning {
+    color: #fbbf24 !important;
+}
+
+html.kv-dark .text-info,
+html[data-kv-theme="dark"] .text-info {
+    color: #38bdf8 !important;
+}
+
+html.kv-dark .text-danger,
+html[data-kv-theme="dark"] .text-danger {
+    color: #f87171 !important;
+}
+
+/* Headings & Titles Readability across Light & Dark */
+body.admin h1,
+body.admin h2,
+body.admin h3,
+body.admin h4,
+body.admin h5,
+body.admin h6,
+body.admin .panel-title,
+body.admin .modal-title {
+    color: var(--ay-ink);
 }

@@ -175,7 +175,8 @@
                            <?php echo app_format_money($invoice->total, $invoice->currency_name); ?>
                         </td>
                      </tr>
-                     <?php if (count($invoice->payments) > 0 && get_option('show_total_paid_on_invoice') == 1) { ?>
+                     <?php $isPartiallyPaid = ((int) $invoice->status === Invoices_model::STATUS_PARTIALLY); ?>
+                     <?php if ($isPartiallyPaid && count($invoice->payments) > 0 && get_option('show_total_paid_on_invoice') == 1) { ?>
                         <tr>
                            <td><span class="bold"><?php echo _l('invoice_total_paid'); ?></span></td>
                            <td>
@@ -191,7 +192,7 @@
                            </td>
                         </tr>
                      <?php } ?>
-                     <?php if (get_option('show_amount_due_on_invoice') == 1 && $invoice->status != Invoices_model::STATUS_CANCELLED) { ?>
+                     <?php if ($isPartiallyPaid && get_option('show_amount_due_on_invoice') == 1) { ?>
                         <tr>
                            <td><span class="<?php if ($invoice->total_left_to_pay > 0) {
                                                 echo 'text-danger ';

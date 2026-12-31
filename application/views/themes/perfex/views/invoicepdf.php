@@ -175,7 +175,9 @@ $tbltotal .= '
     <td align="right" bgcolor="#071A3F" style="color:#FFFFFF;font-weight:bold;">' . app_format_money($invoice->total, $invoice->currency_name) . '</td>
 </tr>';
 
-if (count($invoice->payments) > 0 && get_option('show_total_paid_on_invoice') == 1) {
+$isPartiallyPaid = ((int) $invoice->status === Invoices_model::STATUS_PARTIALLY);
+
+if ($isPartiallyPaid && count($invoice->payments) > 0 && get_option('show_total_paid_on_invoice') == 1) {
     $paidSum = sum_from_table(db_prefix() . 'invoicepaymentrecords', [
         'field' => 'amount',
         'where' => ['invoiceid' => $invoice->id],
@@ -197,7 +199,7 @@ if (get_option('show_credits_applied_on_invoice') == 1 && $credits_applied = tot
     </tr>';
 }
 
-if (get_option('show_amount_due_on_invoice') == 1 && $invoice->status != Invoices_model::STATUS_CANCELLED) {
+if ($isPartiallyPaid && get_option('show_amount_due_on_invoice') == 1) {
     $dueColor = ((float) $invoice->total_left_to_pay > 0) ? '#DC2626' : '#047857';
     $tbltotal .= '
     <tr>

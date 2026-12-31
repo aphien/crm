@@ -103,12 +103,12 @@ function kv_send_wa_via_api($apiUrl, $apiToken, $phone, $message)
 function kv_production_stages()
 {
     return [
-        'design_queue'    => ['label' => 'Antre Desain',       'color' => '#6366f1', 'icon' => 'fa-pencil'],
-        'client_approval' => ['label' => 'ACC Klien',          'color' => '#f59e0b', 'icon' => 'fa-check-square-o'],
-        'uv_cutting'      => ['label' => 'Cetak UV / Cutting', 'color' => '#3b82f6', 'icon' => 'fa-print'],
-        'finishing_box'   => ['label' => 'Finishing & Box',    'color' => '#8b5cf6', 'icon' => 'fa-gift'],
-        'ready_ship'      => ['label' => 'Siap Kirim / Ambil', 'color' => '#10b981', 'icon' => 'fa-cube'],
-        'completed'       => ['label' => 'Selesai',            'color' => '#059669', 'icon' => 'fa-flag-checkered'],
+        'design_queue'    => ['label' => 'Antre Desain',       'color' => '#4f46e5', 'icon' => 'fa-pencil'],
+        'client_approval' => ['label' => 'ACC Klien',          'color' => '#b45309', 'icon' => 'fa-check-square-o'],
+        'uv_cutting'      => ['label' => 'Cetak UV / Cutting', 'color' => '#1d4ed8', 'icon' => 'fa-print'],
+        'finishing_box'   => ['label' => 'Finishing & Box',    'color' => '#6d28d9', 'icon' => 'fa-gift'],
+        'ready_ship'      => ['label' => 'Siap Kirim / Ambil', 'color' => '#047857', 'icon' => 'fa-cube'],
+        'completed'       => ['label' => 'Selesai',            'color' => '#065f46', 'icon' => 'fa-flag-checkered'],
     ];
 }
 
