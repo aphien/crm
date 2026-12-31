@@ -272,22 +272,7 @@ function validate_contact_form() {
             <?php if(hooks()->apply_filters('contact_email_required', "true") === "true"){ ?>
             required: true,
             <?php } ?>
-            email: true,
-            // Use this hook only if the contacts are not logging into the customers area and you are not using support tickets piping.
-            <?php if(hooks()->apply_filters('contact_email_unique', "true") === "true"){ ?>
-            remote: {
-                url: admin_url + "misc/contact_email_exists",
-                type: 'post',
-                data: {
-                    email: function() {
-                        return $('#contact input[name="email"]').val();
-                    },
-                    userid: function() {
-                        return $('body').find('input[name="contactid"]').val();
-                    }
-                }
-            }
-            <?php } ?>
+            email: true
         }
     }, contactFormHandler);
 }

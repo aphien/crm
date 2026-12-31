@@ -523,7 +523,6 @@
        appValidateForm($('.staff-form'), {
            firstname: 'required',
            lastname: 'required',
-           username: 'required',
            password: {
                required: {
                    depends: function(element) {
@@ -533,19 +532,7 @@
            },
            email: {
                required: true,
-               email: true,
-               remote: {
-                   url: admin_url + "misc/staff_email_exists",
-                   type: 'post',
-                   data: {
-                       email: function() {
-                           return $('input[name="email"]').val();
-                       },
-                       memberid: function() {
-                           return $('input[name="memberid"]').val();
-                       }
-                   }
-               }
+               email: true
            }
        });
    });

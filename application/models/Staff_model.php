@@ -399,7 +399,8 @@ class Staff_model extends App_Model
         $this->db->where('email', $data['email']);
         $email = $this->db->get(db_prefix() . 'staff')->row();
         if ($email) {
-            die('Email already exists');
+            set_alert('warning', 'Email "' . html_escape($data['email']) . '" sudah terdaftar oleh pengguna lain.');
+            return false;
         }
         $data['admin'] = 0;
         if (is_admin()) {
