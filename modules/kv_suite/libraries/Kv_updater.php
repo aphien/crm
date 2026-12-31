@@ -309,11 +309,20 @@ class Kv_updater
             return ['success' => false, 'message' => $dl['error']];
         }
 
-        // Step 4: Verify & extract ZIP
+        // Step 4: Verify & extract ZIP safely (block Zip Slip path traversal entries)
         $zip = new ZipArchive();
         if ($zip->open($zipPath) !== true) {
             $this->rrmdir($workDir);
             return ['success' => false, 'message' => 'File arsip ZIP dari GitHub rusak atau tidak valid.'];
+        }
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $entryName = (string) $zip->getNameIndex($i);
+            $normEntry = str_replace('\\', '/', $entryName);
+            if (strpos($normEntry, '../') !== false || strpos($normEntry, '/..') !== false || $normEntry === '..' || strpos($normEntry, '/') === 0 || preg_match('/^[A-Za-z]:/', $normEntry)) {
+                $zip->close();
+                $this->rrmdir($workDir);
+                return ['success' => false, 'message' => 'Arsip ZIP ditolak karena mengandung path tidak aman.'];
+            }
         }
         $zip->extractTo($extractDir);
         $zip->close();

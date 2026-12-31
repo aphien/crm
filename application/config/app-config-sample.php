@@ -77,6 +77,9 @@ define('APP_DB_COLLATION', 'utf8_general_ci');
 define('SESS_DRIVER', 'database');
 define('SESS_SAVE_PATH', 'sessions');
 define('APP_SESSION_COOKIE_SAME_SITE', 'Lax');
+define('APP_COOKIE_HTTPONLY', true);
+// Set true when running over HTTPS on production hosting (e.g. Niagahoster SSL)
+define('APP_COOKIE_SECURE', false);
 
 /**
  * Enables CSRF Protection

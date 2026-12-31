@@ -83,6 +83,9 @@ class Authentication extends ClientsController
         header('Content-Type: application/json; charset=utf-8');
 
         $rawQ = trim((string) ($this->input->get_post('q') ?? ''));
+        if (mb_strlen($rawQ) > 60) {
+            $rawQ = mb_substr($rawQ, 0, 60);
+        }
         $compactQ = preg_replace('/\s+/', '', $rawQ);
         if (mb_strlen($compactQ) < 4) {
             echo json_encode([
@@ -92,6 +95,23 @@ class Authentication extends ClientsController
             ]);
             return;
         }
+
+        // Lightweight session rate-limit (max 35 lookups per 60 seconds)
+        $nowTs = time();
+        $rl = (array) ($this->session->userdata('kv_track_rl') ?: []);
+        $rl = array_values(array_filter($rl, function ($ts) use ($nowTs) {
+            return ($nowTs - (int) $ts) < 60;
+        }));
+        if (count($rl) >= 35) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Terlalu banyak permintaan pencarian dalam 1 menit. Silakan tunggu sebentar lalu coba lagi.',
+                'orders'  => [],
+            ]);
+            return;
+        }
+        $rl[] = $nowTs;
+        $this->session->set_userdata('kv_track_rl', $rl);
 
         $p = db_prefix();
         $this->load->helper('kv_suite/kv_suite');

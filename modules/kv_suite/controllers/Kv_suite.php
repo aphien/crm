@@ -138,6 +138,10 @@ class Kv_suite extends AdminController
     public function live_search()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!is_staff_logged_in()) {
+            echo json_encode(['success' => false, 'data' => ['clients' => [], 'invoices' => [], 'products' => []]]);
+            return;
+        }
         $q = trim((string) ($this->input->get_post('q') ?? ''));
         if (mb_strlen($q) < 1) {
             echo json_encode(['success' => true, 'q' => $q, 'data' => ['clients' => [], 'invoices' => [], 'products' => []]]);
@@ -150,6 +154,10 @@ class Kv_suite extends AdminController
     public function search_production()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_production', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'data' => []]);
+            return;
+        }
         $q = trim((string) ($this->input->get_post('q') ?? ''));
         $orders = $this->kv_suite_model->get_production_orders(['q' => $q]);
         $stages = kv_production_stages();
@@ -199,6 +207,10 @@ class Kv_suite extends AdminController
     public function search_shipments()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_shipping', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'data' => []]);
+            return;
+        }
         $q = trim((string) ($this->input->get_post('q') ?? ''));
         $status = trim((string) ($this->input->get_post('status') ?? ''));
         $shipments = $this->kv_suite_model->get_shipments(['q' => $q, 'status' => $status]);
@@ -249,6 +261,10 @@ class Kv_suite extends AdminController
     public function search_catalog()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_catalog', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'matched_ids' => []]);
+            return;
+        }
         $q = mb_strtolower(trim((string) ($this->input->get_post('q') ?? '')));
         $products = $this->kv_suite_model->get_catalog_with_tiers();
         $ids = [];
@@ -264,6 +280,10 @@ class Kv_suite extends AdminController
     public function search_receivables()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_whatsapp', '', 'view') && !has_permission('invoices', '', 'view') && !has_permission('invoices', '', 'view_own')) {
+            echo json_encode(['success' => false, 'count' => 0, 'matched_ids' => []]);
+            return;
+        }
         $q = mb_strtolower(trim((string) ($this->input->get_post('q') ?? '')));
         $rows = $this->kv_suite_model->get_receivables_list();
         $ids = [];
@@ -280,6 +300,10 @@ class Kv_suite extends AdminController
     public function search_followups()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_quotations', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'matched_ids' => []]);
+            return;
+        }
         $q = mb_strtolower(trim((string) ($this->input->get_post('q') ?? '')));
         $stage = trim((string) ($this->input->get_post('stage') ?? ''));
         $rows = $this->kv_suite_model->get_followups($stage);
@@ -296,6 +320,10 @@ class Kv_suite extends AdminController
     public function search_quotations()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_quotations', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'matched_ids' => []]);
+            return;
+        }
         $q = mb_strtolower(trim((string) ($this->input->get_post('q') ?? '')));
         $rows = $this->kv_suite_model->get_recent_quotations(50);
         $ids = [];
@@ -311,8 +339,12 @@ class Kv_suite extends AdminController
 
     public function invoice_detail_json($invoiceId)
     {
-        $detail = $this->kv_suite_model->get_workbench_invoice_detail((int) $invoiceId);
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('invoices', '', 'view') && !has_permission('invoices', '', 'view_own') && !has_permission('kv_beranda', '', 'view')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            return;
+        }
+        $detail = $this->kv_suite_model->get_workbench_invoice_detail((int) $invoiceId);
         if (!$detail) {
             echo json_encode(['success' => false, 'message' => 'Invoice tidak ditemukan.']);
             return;
@@ -322,6 +354,9 @@ class Kv_suite extends AdminController
 
     public function export_bank_csv()
     {
+        if (!has_permission('kv_beranda', '', 'view') && !has_permission('reports', '', 'view')) {
+            access_denied('kv_beranda');
+        }
         $fromDate = trim((string) ($this->input->get('from') ?: date('Y-m-01')));
         $toDate   = trim((string) ($this->input->get('to') ?: date('Y-m-d')));
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromDate)) {
@@ -345,6 +380,9 @@ class Kv_suite extends AdminController
 
     public function add_expense()
     {
+        if (!has_permission('expenses', '', 'create') && !is_admin()) {
+            access_denied('expenses');
+        }
         if ($this->input->method() === 'post') {
             $amount = (float) $this->input->post('amount');
             if ($amount <= 0) {
@@ -404,6 +442,10 @@ class Kv_suite extends AdminController
     public function send_wa()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_whatsapp', '', 'view') && !has_permission('invoices', '', 'view') && !has_permission('invoices', '', 'view_own') && !has_permission('kv_production', '', 'view') && !has_permission('kv_shipping', '', 'view') && !has_permission('kv_payroll', '', 'view')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            return;
+        }
         $phone     = trim((string) $this->input->post('phone'));
         $message   = (string) $this->input->post('message', false);
         $category  = trim((string) ($this->input->post('category') ?: 'general'));
@@ -613,6 +655,10 @@ class Kv_suite extends AdminController
     public function update_spk_stage()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_production', '', 'edit') && !has_permission('kv_production', '', 'create') && !is_admin()) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            return;
+        }
         $id    = (int) $this->input->post('id');
         $stage = trim((string) $this->input->post('stage'));
         $ok    = $this->kv_suite_model->update_production_stage($id, $stage);
@@ -631,6 +677,9 @@ class Kv_suite extends AdminController
 
     public function print_spk($id)
     {
+        if (!has_permission('kv_production', '', 'view') && !has_permission('invoices', '', 'view')) {
+            access_denied('kv_production');
+        }
         $order = $this->kv_suite_model->get_production_order((int) $id);
         if (!$order) {
             show_404();
@@ -654,8 +703,12 @@ class Kv_suite extends AdminController
         if (!is_dir($uploadDir)) {
             @mkdir($uploadDir, 0755, true);
         }
+        $htaccessFile = $uploadDir . '.htaccess';
+        if (!is_file($htaccessFile)) {
+            @file_put_contents($htaccessFile, "Options -Indexes\n<FilesMatch \"\\.(php|php[0-9]|phtml|phar|svg|html|htm)$\">\n    Require all denied\n</FilesMatch>\n");
+        }
         $ext = strtolower(pathinfo($_FILES['design_file']['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'cdr', 'ai', 'svg', 'zip'];
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'cdr', 'ai', 'zip'];
         if (!in_array($ext, $allowed, true)) {
             return null;
         }
@@ -718,6 +771,9 @@ class Kv_suite extends AdminController
 
     public function print_label($id)
     {
+        if (!has_permission('kv_shipping', '', 'view') && !has_permission('invoices', '', 'view')) {
+            access_denied('kv_shipping');
+        }
         $shipment = $this->kv_suite_model->get_shipment((int) $id);
         if (!$shipment) {
             show_404();
@@ -730,6 +786,9 @@ class Kv_suite extends AdminController
 
     public function print_surat_jalan($id)
     {
+        if (!has_permission('kv_shipping', '', 'view') && !has_permission('invoices', '', 'view')) {
+            access_denied('kv_shipping');
+        }
         $shipment = $this->kv_suite_model->get_shipment((int) $id);
         if (!$shipment) {
             show_404();
@@ -831,6 +890,10 @@ class Kv_suite extends AdminController
     public function calculate_price()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_catalog', '', 'view') && !has_permission('kv_quotations', '', 'view') && !has_permission('invoices', '', 'view')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            return;
+        }
         $itemId = (int) ($this->input->get_post('item_id') ?: 0);
         $qty    = (int) ($this->input->get_post('qty') ?: 1);
         $res    = $this->kv_suite_model->calculate_tiered_price($itemId, $qty);
@@ -866,6 +929,10 @@ class Kv_suite extends AdminController
 
     public function save_followup()
     {
+        $isEdit = !empty($this->input->post('id'));
+        if (!has_permission('kv_quotations', '', $isEdit ? 'edit' : 'create')) {
+            access_denied('kv_quotations');
+        }
         if ($this->input->method() === 'post') {
             $post = $this->input->post();
             $id   = !empty($post['id']) ? (int) $post['id'] : null;
@@ -878,6 +945,10 @@ class Kv_suite extends AdminController
     public function update_followup_stage()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_quotations', '', 'edit') && !has_permission('kv_quotations', '', 'create')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
+            return;
+        }
         $id       = (int) $this->input->post('id');
         $stage    = trim((string) $this->input->post('stage'));
         $nextDate = trim((string) ($this->input->post('next_followup_date') ?? ''));
@@ -897,6 +968,9 @@ class Kv_suite extends AdminController
 
     public function create_quick_quotation()
     {
+        if (!has_permission('kv_quotations', '', 'create')) {
+            access_denied('kv_quotations');
+        }
         if ($this->input->method() === 'post') {
             $post  = $this->input->post();
             $descs = $post['item_desc'] ?? [];
@@ -982,6 +1056,9 @@ class Kv_suite extends AdminController
 
     public function convert_estimate_to_invoice($estimateId)
     {
+        if (!has_permission('invoices', '', 'create') && !has_permission('kv_quotations', '', 'edit')) {
+            access_denied('kv_quotations');
+        }
         $this->load->model('estimates_model');
         $invoiceId = $this->estimates_model->convert_to_invoice((int) $estimateId, false, false);
         if ($invoiceId) {
@@ -1052,6 +1129,10 @@ class Kv_suite extends AdminController
     public function search_payroll()
     {
         header('Content-Type: application/json; charset=utf-8');
+        if (!has_permission('kv_payroll', '', 'view')) {
+            echo json_encode(['success' => false, 'count' => 0, 'matched_ids' => []]);
+            return;
+        }
         $type   = trim((string) ($this->input->get_post('type') ?: 'slips'));
         $q      = trim((string) ($this->input->get_post('q') ?? ''));
         $period = trim((string) ($this->input->get_post('period') ?: date('Y-m')));
