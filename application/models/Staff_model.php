@@ -439,6 +439,11 @@ class Staff_model extends App_Model
             $data['is_not_staff'] = 0;
         }
 
+        // Strict SQL & PHP 8.3 compatibility for shared hosting (Niagahoster/MariaDB)
+        @$this->db->query("SET SESSION sql_mode = ''");
+        $data['hourly_rate'] = (isset($data['hourly_rate']) && $data['hourly_rate'] !== '') ? (float) $data['hourly_rate'] : 0;
+        $data['role']        = (isset($data['role']) && is_numeric($data['role'])) ? (int) $data['role'] : null;
+
         $this->db->insert(db_prefix() . 'staff', $data);
         $staffid = $this->db->insert_id();
         if ($staffid) {
@@ -449,7 +454,11 @@ class Staff_model extends App_Model
             }
 
             if ($send_welcome_email == true) {
-                send_mail_template('staff_created', $data['email'], $staffid, $original_password);
+                try {
+                    send_mail_template('staff_created', $data['email'], $staffid, $original_password);
+                } catch (Throwable $e) {
+                    log_message('error', 'Staff welcome email skipped: ' . $e->getMessage());
+                }
             }
 
             $this->db->where('staffid', $staffid);

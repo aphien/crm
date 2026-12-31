@@ -5,14 +5,17 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 6.5.0
+Version: 6.5.1
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '6.5.0');
+define('KV_SUITE_ASSETS_VER', '6.5.1');
 
 $CI = &get_instance();
+if (isset($CI->db)) {
+    @$CI->db->query("SET SESSION sql_mode = ''");
+}
 $CI->load->helper(KV_SUITE_MODULE_NAME . '/kv_suite');
 
 register_activation_hook(KV_SUITE_MODULE_NAME, 'kv_suite_activation_hook');

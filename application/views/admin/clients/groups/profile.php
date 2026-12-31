@@ -22,11 +22,8 @@
    <div class="col-md-12">
       <?php
          // Keep Perfex required hidden defaults cleanly without cluttering the profile UI
-         $defaultCurrencyVal = '';
-         if (isset($client)) {
-             $defaultCurrencyVal = (string) $client->default_currency;
-         }
-         $defaultCountryVal = isset($client) ? (string) $client->country : (string) get_option('customer_default_country');
+         $defaultCurrencyVal = (isset($client) && is_numeric($client->default_currency)) ? (string) (int) $client->default_currency : '0';
+         $defaultCountryVal  = (isset($client) && is_numeric($client->country)) ? (string) (int) $client->country : (string) ((int) get_option('customer_default_country'));
       ?>
       <input type="hidden" name="default_currency" value="<?php echo html_escape($defaultCurrencyVal); ?>" />
       <input type="hidden" name="country" value="<?php echo html_escape($defaultCountryVal); ?>" />

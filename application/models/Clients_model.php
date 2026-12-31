@@ -109,6 +109,13 @@ class Clients_model extends App_Model
      */
     public function add($data, $withContact = false)
     {
+        @$this->db->query("SET SESSION sql_mode = ''");
+        if (isset($data['default_currency']) && $data['default_currency'] === '') {
+            $data['default_currency'] = 0;
+        }
+        if (isset($data['country']) && $data['country'] === '') {
+            $data['country'] = 0;
+        }
         $data = $this->check_zero_columns($data);
 
         $data = hooks()->apply_filters('before_client_added', $data);
