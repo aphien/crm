@@ -9,19 +9,11 @@ class Import_customers extends App_import
 
     private $countryFields = ['country', 'billing_country', 'shipping_country'];
 
-    protected $requiredFields = ['firstname', 'lastname', 'email'];
+    protected $requiredFields = ['company'];
 
     public function __construct()
     {
         $this->notImportableFields = hooks()->apply_filters('not_importable_clients_fields', ['userid', 'id', 'is_primary', 'password', 'datecreated', 'last_ip', 'last_login', 'last_password_change', 'active', 'new_pass_key', 'new_pass_key_requested', 'leadid', 'default_currency', 'profile_image', 'default_language', 'direction', 'show_primary_contact', 'invoice_emails', 'estimate_emails', 'project_emails', 'task_emails', 'contract_emails', 'credit_note_emails', 'ticket_emails', 'addedfrom', 'registration_confirmed', 'last_active_time', 'email_verified_at', 'email_verification_key', 'email_verification_sent_at']);
-
-        if (get_option('company_is_required') == 1) {
-            $this->requiredFields[] = 'company';
-        }
-
-        $this->addImportGuidelinesInfo('Duplicate email rows won\'t be imported.', true);
-
-        $this->addImportGuidelinesInfo('Make sure you configure the default contact permission in <a href="' . admin_url('settings?group=clients') . '" target="_blank">Setup->Settings->Customers</a> to get the best results like auto assigning contact permissions and email notification settings based on the permission.');
 
         parent::__construct();
     }
@@ -52,7 +44,9 @@ class Import_customers extends App_import
                 } elseif (in_array($databaseFields[$i], $this->countryFields)) {
                     $row[$i] = $this->countryValue($row[$i]);
                 } elseif ($databaseFields[$i] == 'email') {
-                    $duplicate = $this->isDuplicateContact($row[$i]);
+                    if ($row[$i] !== '') {
+                        $duplicate = $this->isDuplicateContact($row[$i]);
+                    }
                 } elseif ($databaseFields[$i] == 'stripe_id') {
                     if (empty($row[$i]) || (!empty($row[$i]) && !startsWith($row[$i], 'cus_'))) {
                         $row[$i] = null;
@@ -91,21 +85,36 @@ class Import_customers extends App_import
                 $id = null;
 
                 if (!$this->isSimulation()) {
-                    $insert['datecreated']           = date('Y-m-d H:i:s');
-                    $insert['donotsendwelcomeemail'] = true;
+                    $insert['datecreated']            = date('Y-m-d H:i:s');
+                    $insert['donotsendwelcomeemail']  = true;
+                    $insert['registration_confirmed'] = 1;
+                    $insert['active']                 = 1;
 
-                    if ($this->ci->input->post('default_pass_all')) {
-                        $insert['password'] = $this->ci->input->post('default_pass_all', false);
-                    }
-
-                    if ($this->shouldAddContactUnderCustomer($insert)) {
-                        $this->addContactUnderCustomer($insert);
-
+                    if (empty($insert['company'])) {
                         continue;
                     }
 
-                    $insert['is_primary'] = 1;
-                    $id                   = $this->ci->clients_model->add($insert, true);
+                    $hasEmail = !empty($insert['email']);
+                    if ($hasEmail) {
+                        if (empty($insert['firstname'])) {
+                            $insert['firstname'] = $insert['company'];
+                        }
+                        if (empty($insert['lastname'])) {
+                            $insert['lastname'] = '-';
+                        }
+                        if ($this->ci->input->post('default_pass_all')) {
+                            $insert['password'] = $this->ci->input->post('default_pass_all', false);
+                        }
+                        if ($this->shouldAddContactUnderCustomer($insert)) {
+                            $this->addContactUnderCustomer($insert);
+                            continue;
+                        }
+                        $insert['is_primary'] = 1;
+                        $id = $this->ci->clients_model->add($insert, true);
+                    } else {
+                        unset($insert['email'], $insert['firstname'], $insert['lastname']);
+                        $id = $this->ci->clients_model->add($insert, false);
+                    }
 
                     if ($id) {
                         if ($this->ci->input->post('groups_in[]')) {
@@ -133,16 +142,47 @@ class Import_customers extends App_import
 
     public function formatFieldNameForHeading($field)
     {
-        if (strtolower($field) == 'title') {
+        $map = [
+            'company'     => 'Nama Pelanggan',
+            'phonenumber' => 'No. HP / WhatsApp',
+            'email'       => 'Email (Opsional)',
+            'address'     => 'Alamat',
+            'city'        => 'Kota',
+        ];
+        $k = strtolower((string) $field);
+        if (isset($map[$k])) {
+            return $map[$k];
+        }
+        if ($k == 'title') {
             return 'Position';
         }
 
         return parent::formatFieldNameForHeading($field);
     }
 
+    protected function company_formatSampleData()
+    {
+        return 'PT Maju Bersama';
+    }
+
+    protected function phonenumber_formatSampleData()
+    {
+        return '081234567890';
+    }
+
     protected function email_formatSampleData()
     {
-        return uniqid() . '@example.com';
+        return 'pelanggan@contoh.id';
+    }
+
+    protected function address_formatSampleData()
+    {
+        return 'Jl. Merdeka No. 10, Ciputat';
+    }
+
+    protected function city_formatSampleData()
+    {
+        return 'Tangerang Selatan';
     }
 
     protected function failureRedirectURL()
@@ -152,13 +192,10 @@ class Import_customers extends App_import
 
     protected function afterSampleTableHeadingText($field)
     {
-        $contactFields = [
-            'firstname', 'lastname', 'email', 'contact_phonenumber', 'title',
-        ];
-
-        if (in_array($field, $contactFields)) {
-            return '<br /><span class="text-info">' . _l('import_contact_field') . '</span>';
+        if (strtolower((string) $field) === 'company') {
+            return '<br /><span class="text-danger">Wajib diisi</span>';
         }
+        return '';
     }
 
     private function insertCustomerGroups($groups, $customer_id)

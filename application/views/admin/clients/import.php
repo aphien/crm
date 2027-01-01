@@ -6,16 +6,17 @@
       <div class="col-md-12">
         <div class="panel_s">
           <div class="panel-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-              <div>
-                <h3 class="no-margin bold"><i class="fa-solid fa-file-import text-primary" aria-hidden="true"></i> Impor Data Pelanggan (CSV)</h3>
-                <p class="text-muted mtop5 no-margin">Unggah daftar pelanggan atau reseller secara massal menggunakan berkas berformat CSV.</p>
+            <div class="kv-page-head">
+              <div class="kv-page-head-info">
+                <h4 class="no-margin bold"><i class="fa-solid fa-file-import text-primary" aria-hidden="true"></i> Impor Data Pelanggan (CSV)</h4>
+                <p class="text-muted mtop5 no-margin">Unggah daftar pelanggan atau reseller secara massal dengan format 5 kolom ringkas sesuai tampilan CRM saat ini.</p>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="kv-page-head-actions">
                 <?php echo $this->import->downloadSampleFormHtml(); ?>
-                <a href="<?php echo admin_url('clients'); ?>" class="btn btn-default btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Pelanggan</a>
+                <a href="<?php echo admin_url('clients'); ?>" class="btn btn-default btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Kembali</span></a>
               </div>
             </div>
+            <hr class="hr-panel-heading" />
 
             <?php echo $this->import->maxInputVarsWarningHtml(); ?>
 
@@ -33,11 +34,10 @@
                   </div>
                   <?php
                   if (is_admin() || get_option('staff_members_create_inline_customer_groups') == '1') {
-                      echo render_select_with_input_group('groups_in[]', $groups, array('id', 'name'), 'Grup Pelanggan / Reseller', ($this->input->post('groups_in') ? $this->input->post('groups_in') : array()), '<a href="#" data-toggle="modal" data-target="#customer_group_modal"><i class="fa fa-plus"></i></a>', array('multiple' => true, 'data-actions-box' => true), array(), '', '', false);
+                      echo render_select_with_input_group('groups_in[]', $groups, array('id', 'name'), 'Grup Pelanggan / Reseller (Opsional)', ($this->input->post('groups_in') ? $this->input->post('groups_in') : array()), '<a href="#" data-toggle="modal" data-target="#customer_group_modal"><i class="fa-solid fa-plus"></i></a>', array('multiple' => true, 'data-actions-box' => true), array(), '', '', false);
                   } else {
-                      echo render_select('groups_in[]', $groups, array('id', 'name'), 'Grup Pelanggan / Reseller', ($this->input->post('groups_in') ? $this->input->post('groups_in') : array()), array('multiple' => true, 'data-actions-box' => true), array(), '', '', false);
+                      echo render_select('groups_in[]', $groups, array('id', 'name'), 'Grup Pelanggan / Reseller (Opsional)', ($this->input->post('groups_in') ? $this->input->post('groups_in') : array()), array('multiple' => true, 'data-actions-box' => true), array(), '', '', false);
                   }
-                  echo render_input('default_pass_all', 'Kata Sandi Bawaan untuk Semua Kontak (Opsional)', $this->input->post('default_pass_all'));
                   ?>
                   <div class="form-group mtop15 no-mbot" style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary import btn-import-submit" style="flex:1;"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Impor Sekarang</button>
@@ -52,9 +52,9 @@
                 <div class="alert alert-info mbot15" style="border-radius:14px;">
                   <strong><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Panduan Singkat Impor:</strong>
                   <ol style="margin:6px 0 0 18px;padding:0;line-height:1.6;">
-                    <li>Klik tombol <strong>Unduh Contoh</strong> di kanan atas untuk mendapatkan format kolom resmi.</li>
-                    <li>Isi minimal kolom <strong>Nama Depan</strong>, <strong>Nama Belakang</strong>, <strong>Email</strong>, <strong>Perusahaan / Nama</strong>, dan <strong>No. Telepon</strong>.</li>
-                    <li>Gunakan <strong>Simulasi Impor</strong> terlebih dahulu untuk memeriksa kebenaran data sebelum disimpan.</li>
+                    <li>Klik <strong>Unduh Contoh</strong> di kanan atas untuk mendapatkan template CSV 5 kolom resmi.</li>
+                    <li>Kolom wajib hanya <strong>Nama Pelanggan</strong>; kolom <strong>No. HP / WhatsApp</strong>, <strong>Email</strong>, <strong>Alamat</strong>, dan <strong>Kota</strong> bersifat opsional.</li>
+                    <li>Klik <strong>Simulasi Impor</strong> terlebih dahulu untuk memeriksa pratinjau data sebelum disimpan ke CRM.</li>
                   </ol>
                 </div>
 

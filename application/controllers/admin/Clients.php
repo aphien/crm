@@ -843,19 +843,13 @@ class Clients extends AdminController
             access_denied('customers');
         }
 
-        $dbFields = $this->db->list_fields(db_prefix() . 'contacts');
-        foreach ($dbFields as $key => $contactField) {
-            if ($contactField == 'phonenumber') {
-                $dbFields[$key] = 'contact_phonenumber';
-            }
-        }
-
-        $dbFields = array_merge($dbFields, $this->db->list_fields(db_prefix() . 'clients'));
+        // Streamlined 5-column import matching current Karya Veteran CRM customer fields
+        $dbFields = ['company', 'phonenumber', 'email', 'address', 'city'];
 
         $this->load->library('import/import_customers', [], 'import');
 
         $this->import->setDatabaseFields($dbFields)
-                     ->setCustomFields(get_custom_fields('customers'));
+                     ->setCustomFields([]);
 
         if ($this->input->post('download_sample') === 'true') {
             $this->import->downloadSample();

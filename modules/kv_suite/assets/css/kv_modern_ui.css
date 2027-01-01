@@ -4730,19 +4730,19 @@ html, body {
         padding: var(--kv-gr-md) !important;
     }
 
-    /* 55% Left - 45% Right Split View on Desktop when Invoice/Estimate preview is open */
+    /* Equal 50% - 50% Split View on Desktop when Invoice/Estimate preview is open */
     #small-table.col-md-5,
     html[data-desktop-layout="golden"] #small-table.col-md-5,
     html[data-desktop-layout="compact"] #small-table.col-md-5,
     html[data-desktop-layout="wide"] #small-table.col-md-5 {
-        width: 55% !important;
+        width: 50% !important;
     }
 
     .small-table-right-col.col-md-7,
     html[data-desktop-layout="golden"] .small-table-right-col.col-md-7,
     html[data-desktop-layout="compact"] .small-table-right-col.col-md-7,
     html[data-desktop-layout="wide"] .small-table-right-col.col-md-7 {
-        width: 45% !important;
+        width: 50% !important;
     }
 
     /* Compact Desktop Mode */
@@ -4939,5 +4939,51 @@ table.dataTable tbody tr:hover,
         background: var(--ay-card) !important;
         color: var(--ay-blue-text) !important;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+    }
+}
+
+/* v7.8.0: Clean Minimal Invoice Header Typography (matching requested layout) */
+.kv-inv-clean-addr {
+    margin-bottom: 0 !important;
+    line-height: 1.55 !important;
+    font-size: 13px !important;
+    color: var(--ay-ink-soft) !important;
+}
+
+.kv-inv-org-addr b,
+.kv-inv-org-addr strong,
+.kv-inv-billto-label,
+.kv-inv-client-addr b,
+.kv-inv-client-addr strong,
+.kv-inv-client-addr a {
+    font-weight: 800 !important;
+    color: var(--ay-ink) !important;
+    text-decoration: none !important;
+}
+
+.kv-inv-billto-label {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.kv-inv-hdr-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.kv-inv-date-line {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--ay-ink);
+    font-weight: 500;
+}
+
+@media (max-width: 767px) {
+    .kv-inv-hdr-right {
+        align-items: flex-start;
+        text-align: left !important;
+        margin-top: 14px;
     }
 }

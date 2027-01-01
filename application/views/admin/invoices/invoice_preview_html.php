@@ -90,7 +90,7 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
          )); ?></h4>
       </div>
    <?php } ?>
-   <div class="col-md-6 col-sm-6">
+   <div class="col-md-6 col-sm-6 kv-inv-hdr-left">
       <?php
       $kvInvDarkLogo = trim((string) get_option('company_logo_dark'));
       $kvInvMainLogo = trim((string) get_option('company_logo'));
@@ -105,7 +105,7 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
          <?php
          $tags = get_tags_in($invoice->id,'invoice');
          if(count($tags) > 0){
-           echo '<i class="fa fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i>';
+           echo '<i class="fa-solid fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i> ';
         }
         ?>
         <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>">
@@ -114,28 +114,27 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
          </strong>
       </a>
    </h4>
-   <address class="kv-inv-org-addr">
+   <address class="kv-inv-org-addr kv-inv-clean-addr">
       <?php echo format_organization_info(); ?>
    </address>
 </div>
 <?php hooks()->do_action('after_left_panel_invoice_preview_template', $invoice); ?>
-<div class="col-sm-6 text-right">
-   <span class="bold"><?php echo _l('invoice_bill_to'); ?>:</span>
-   <address>
-      <?php echo format_customer_info($invoice, 'invoice', 'billing', true); ?>
-   </address>
-   <?php if($invoice->include_shipping == 1 && $invoice->show_shipping_on_invoice == 1){ ?>
-      <span class="bold"><?php echo _l('ship_to'); ?>:</span>
-      <address>
-         <?php echo format_customer_info($invoice, 'invoice', 'shipping'); ?>
+<div class="col-md-6 col-sm-6 text-right kv-inv-hdr-right">
+   <div class="kv-inv-billto-block">
+      <div class="kv-inv-billto-label"><?php echo _l('invoice_bill_to'); ?>:</div>
+      <address class="kv-inv-client-addr kv-inv-clean-addr">
+         <?php echo format_customer_info($invoice, 'invoice', 'billing', true); ?>
       </address>
-   <?php } ?>
-   <p class="no-mbot">
-      <span class="bold">
-         <?php echo _l('invoice_data_date'); ?>
-      </span>
-      <?php echo _d($invoice->date); ?>
-   </p>
+      <?php if($invoice->include_shipping == 1 && $invoice->show_shipping_on_invoice == 1){ ?>
+         <div class="kv-inv-billto-label mtop10"><?php echo _l('ship_to'); ?>:</div>
+         <address class="kv-inv-client-addr kv-inv-clean-addr">
+            <?php echo format_customer_info($invoice, 'invoice', 'shipping'); ?>
+         </address>
+      <?php } ?>
+   </div>
+   <div class="kv-inv-date-line">
+      <span><?php echo _l('invoice_data_date'); ?></span> <?php echo _d($invoice->date); ?>
+   </div>
    <div class="kv-inv-action-status kv-inv-status-below-date">
       <?php echo format_invoice_status($invoice->status, ''); ?>
       <?php

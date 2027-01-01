@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 7.7.0
+Version: 7.8.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '7.7.0');
+define('KV_SUITE_ASSETS_VER', '7.8.0');
 
 // Global backend safeguard: normalize Indonesian thousand-dot money strings (e.g. "3.000.000" -> "3000000")
 // on known money POST fields so all forms, AJAX calls, invoices, payments, expenses & payroll save exact amounts.
