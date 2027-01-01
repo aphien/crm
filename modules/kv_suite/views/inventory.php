@@ -4,16 +4,77 @@
     <div class="content">
         <div class="row">
             <div class="col-md-12">
+                <ul class="nav nav-tabs kv-pay-tabs mbot15" role="tablist">
+                    <li role="presentation">
+                        <a href="<?php echo admin_url('expenses'); ?>"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Pengeluaran &amp; HPP</a>
+                    </li>
+                    <li role="presentation" class="active">
+                        <a href="<?php echo admin_url('kv_suite/kv_ops/inventory'); ?>">
+                            <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Stok Bahan Baku
+                            <?php if (!empty($low_stock)): ?><span class="badge" style="background:#dc2626;color:#fff;margin-left:4px;"><?php echo count($low_stock); ?></span><?php endif; ?>
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="<?php echo admin_url('expenses/vendors'); ?>"><i class="fa-solid fa-store" aria-hidden="true"></i> Vendor &amp; Supplier</a>
+                    </li>
+                </ul>
                 <div class="panel_s">
                     <div class="panel-body">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-                            <div>
-                                <h3 class="no-margin bold"><i class="fa-solid fa-warehouse text-primary" aria-hidden="true"></i> Stok Bahan Baku Workshop</h3>
-                                <p class="text-muted mtop5 no-margin">Pantau ketersediaan akrilik, box beludru, kayu, plat kuningan, dan tinta UV dengan peringatan stok menipis.</p>
+                        <div class="kv-page-head">
+                            <div class="kv-page-head-info">
+                                <h4 class="no-margin bold"><i class="fa-solid fa-warehouse text-primary" aria-hidden="true"></i> Pemasukan &amp; Stok Bahan Baku Workshop</h4>
+                                <p class="text-muted mtop5 no-margin">Kelola stok akrilik, box beludru, kayu, plat kuningan, dan tinta UV. Pembelian stok masuk dapat langsung tercatat otomatis ke Pengeluaran &amp; HPP.</p>
                             </div>
-                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvMaterialModal" onclick="kvResetMaterialForm()">
-                                <i class="fa-solid fa-plus"></i> Tambah Bahan Baku
-                            </button>
+                            <div class="kv-page-head-actions">
+                                <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-default btn-sm">
+                                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> <span>Catat Pengeluaran</span>
+                                </a>
+                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvMaterialModal" onclick="kvResetMaterialForm()">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Tambah Bahan</span>
+                                </button>
+                            </div>
+                        </div>
+                        <hr class="hr-panel-heading" />
+
+                        <?php
+                            $kvStockAssetVal = 0.0;
+                            foreach ($materials as $matItem) {
+                                $kvStockAssetVal += max(0, (float) $matItem['current_stock']) * max(0, (float) $matItem['unit_cost']);
+                            }
+                        ?>
+                        <div class="kv-pay-kpi-grid mbot15">
+                            <div class="kv-pay-kpi">
+                                <span class="kv-pay-kpi-ic" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></span>
+                                <div>
+                                    <div class="kv-pay-kpi-lbl">Total Jenis Bahan</div>
+                                    <div class="kv-pay-kpi-val"><?php echo number_format(count($materials), 0, ',', '.'); ?></div>
+                                    <div class="kv-pay-kpi-sub">Terdaftar di gudang workshop</div>
+                                </div>
+                            </div>
+                            <div class="kv-pay-kpi">
+                                <span class="kv-pay-kpi-ic is-green" aria-hidden="true"><i class="fa-solid fa-coins"></i></span>
+                                <div>
+                                    <div class="kv-pay-kpi-lbl">Nilai Aset Stok</div>
+                                    <div class="kv-pay-kpi-val"><?php echo kv_rupiah($kvStockAssetVal); ?></div>
+                                    <div class="kv-pay-kpi-sub">Estimasi nilai persediaan aktif</div>
+                                </div>
+                            </div>
+                            <div class="kv-pay-kpi">
+                                <span class="kv-pay-kpi-ic is-red" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                                <div>
+                                    <div class="kv-pay-kpi-lbl">Stok Menipis</div>
+                                    <div class="kv-pay-kpi-val"><?php echo number_format(count($low_stock), 0, ',', '.'); ?> Item</div>
+                                    <div class="kv-pay-kpi-sub">Di bawah batas minimum</div>
+                                </div>
+                            </div>
+                            <div class="kv-pay-kpi">
+                                <span class="kv-pay-kpi-ic is-amber" aria-hidden="true"><i class="fa-solid fa-wallet"></i></span>
+                                <div>
+                                    <div class="kv-pay-kpi-lbl">Pengeluaran Bulan Ini</div>
+                                    <div class="kv-pay-kpi-val"><?php echo kv_rupiah($month_expense_total ?? 0); ?></div>
+                                    <div class="kv-pay-kpi-sub">Terhubung dengan Pengeluaran &amp; HPP</div>
+                                </div>
+                            </div>
                         </div>
 
                         <?php if (!empty($low_stock)): ?>
@@ -35,7 +96,7 @@
                                         <span class="label label-danger mleft5">Sisa: <?php echo (float) $ls['current_stock'] . ' ' . html_escape($ls['unit']); ?></span>
                                         <small class="text-muted mleft10">Minimum: <?php echo (float) $ls['min_stock'] . ' ' . html_escape($ls['unit']); ?></small>
                                     </div>
-                                    <button type="button" class="btn btn-success btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $ls['id']; ?>, '<?php echo html_escape(addslashes($ls['name'])); ?>', 'in')">
+                                    <button type="button" class="btn btn-success btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $ls['id']; ?>, '<?php echo html_escape(addslashes($ls['name'])); ?>', 'in', <?php echo (float) ($ls['unit_cost'] ?? 0); ?>)">
                                         <i class="fa-solid fa-plus"></i> Tambah Stok Masuk
                                     </button>
                                 </div>
@@ -87,10 +148,12 @@
                                         <td class="text-right"><?php echo kv_rupiah($m['unit_cost']); ?></td>
                                         <td><?php echo html_escape($m['vendor_name'] ?: '-'); ?></td>
                                         <td class="text-right" style="white-space:nowrap;">
-                                            <button type="button" class="btn btn-success btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $m['id']; ?>, '<?php echo html_escape(addslashes($m['name'])); ?>', 'in')" title="Stok Masuk"><i class="fa-solid fa-arrow-down"></i> Masuk</button>
-                                            <button type="button" class="btn btn-warning btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $m['id']; ?>, '<?php echo html_escape(addslashes($m['name'])); ?>', 'out')" title="Stok Keluar"><i class="fa-solid fa-arrow-up"></i> Keluar</button>
-                                            <button type="button" class="btn btn-default btn-xs" onclick='kvEditMaterial(<?php echo json_encode($m); ?>)'><i class="fa-solid fa-pen"></i></button>
-                                            <a href="<?php echo admin_url('kv_suite/kv_ops/delete_material/' . (int) $m['id']); ?>" class="btn btn-danger btn-xs _delete"><i class="fa-solid fa-trash"></i></a>
+                                            <div class="kv-row-actions">
+                                                <button type="button" class="btn btn-success btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $m['id']; ?>, '<?php echo html_escape(addslashes($m['name'])); ?>', 'in', <?php echo (float) ($m['unit_cost'] ?? 0); ?>)" title="Stok Masuk"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Masuk</button>
+                                                <button type="button" class="btn btn-warning btn-xs" onclick="kvOpenStockAdjust(<?php echo (int) $m['id']; ?>, '<?php echo html_escape(addslashes($m['name'])); ?>', 'out', <?php echo (float) ($m['unit_cost'] ?? 0); ?>)" title="Stok Keluar"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Keluar</button>
+                                                <button type="button" class="btn btn-default btn-xs" onclick='kvEditMaterial(<?php echo json_encode($m); ?>)' title="Edit"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                                                <a href="<?php echo admin_url('kv_suite/kv_ops/delete_material/' . (int) $m['id']); ?>" class="btn btn-danger btn-xs _delete" title="Hapus"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
+                                            </div>
                                         </td>
                                     </tr>
                                     <?php endforeach; endif; ?>
@@ -191,8 +254,18 @@
             </div>
             <div class="modal-body">
                 <p><strong id="kvAdjMatName"></strong></p>
-                <div class="form-group"><label>Jumlah *</label><input type="number" step="0.01" min="0.01" name="qty" class="form-control" required /></div>
-                <div class="form-group"><label>Referensi (No. SPK / Nota)</label><input type="text" name="reference" class="form-control" placeholder="Contoh: SPK-202612-0001" /></div>
+                <div class="form-group"><label>Jumlah *</label><input type="number" step="0.01" min="0.01" name="qty" id="kv_adj_qty" class="form-control" required /></div>
+                <div id="kv_adj_expense_wrap">
+                    <div class="form-group">
+                        <label>Total Biaya Pembelian (Rp)</label>
+                        <input type="number" step="1" min="0" name="purchase_cost" id="kv_adj_cost" class="form-control" placeholder="0" />
+                    </div>
+                    <div class="checkbox checkbox-primary mbot10">
+                        <input type="checkbox" name="record_expense" id="kv_adj_rec_exp" value="1" checked />
+                        <label for="kv_adj_rec_exp">Catat otomatis ke Pengeluaran &amp; HPP</label>
+                    </div>
+                </div>
+                <div class="form-group"><label>Referensi (No. SPK / Nota)</label><input type="text" name="reference" class="form-control" placeholder="Contoh: SPK-202612-0001 / Nota Supplier" /></div>
                 <div class="form-group"><label>Catatan</label><input type="text" name="notes" class="form-control" placeholder="Keterangan singkat" /></div>
             </div>
             <div class="modal-footer">
@@ -204,6 +277,7 @@
     </div>
 </div>
 
+<?php init_tail(); ?>
 <script>
 function kvResetMaterialForm() {
     $('#kvMatModalTitle').text('Tambah Bahan Baku');
@@ -219,14 +293,27 @@ function kvEditMaterial(m) {
     $('#kv_mat_cost').val(m.unit_cost || 0); $('#kv_mat_vendor').val(m.vendor_name || ''); $('#kv_mat_notes').val(m.notes || '');
     $('#kvMaterialModal').modal('show');
 }
-function kvOpenStockAdjust(id, name, type) {
+var kvAdjUnitCost = 0;
+function kvOpenStockAdjust(id, name, type, unitCost) {
+    kvAdjUnitCost = parseFloat(unitCost || 0) || 0;
     $('#kv_adj_mid').val(id);
     $('#kv_adj_type').val(type);
     $('#kvAdjMatName').text(name);
-    $('#kvAdjTitle').text(type === 'in' ? 'Stok Masuk (Pembelian)' : 'Stok Keluar (Pemakaian SPK)');
+    $('#kvAdjTitle').text(type === 'in' ? 'Stok Masuk (Pembelian Bahan)' : 'Stok Keluar (Pemakaian SPK)');
+    $('#kv_adj_qty').val('');
+    $('#kv_adj_cost').val('');
+    $('#kv_adj_expense_wrap').toggle(type === 'in');
+    $('#kv_adj_rec_exp').prop('checked', type === 'in');
     $('#kvAdjustModal').modal('show');
 }
+$(function() {
+    $('#kv_adj_qty').on('input change', function() {
+        if ($('#kv_adj_type').val() === 'in' && kvAdjUnitCost > 0) {
+            var q = parseFloat($(this).val() || 0) || 0;
+            $('#kv_adj_cost').val(q > 0 ? Math.round(q * kvAdjUnitCost) : '');
+        }
+    });
+});
 </script>
-<?php init_tail(); ?>
 </body>
 </html>

@@ -81,13 +81,22 @@ class Kv_ops extends AdminController
         $cat = trim((string) ($this->input->get('category') ?? ''));
         $q   = trim((string) ($this->input->get('q') ?? ''));
 
-        $data['title']      = 'Stok Bahan Baku Workshop';
-        $data['category']   = $cat;
-        $data['q']          = $q;
-        $data['materials']  = $this->kv_ops_model->get_materials($cat, $q);
-        $data['low_stock']  = $this->kv_ops_model->get_low_stock_materials(12);
-        $data['logs']       = $this->kv_ops_model->get_recent_material_logs(15);
-        $data['categories'] = ['Akrilik', 'Box & Kemasan', 'Kayu & Base', 'Plat Kuningan / Logam', 'Tinta & Consumable UV', 'Lainnya'];
+        $ymStart = date('Y-m-01');
+        $ymEnd   = date('Y-m-t');
+        $expRow  = $this->db->select('COALESCE(SUM(amount), 0) AS total_exp', false)
+            ->where('date >=', $ymStart)
+            ->where('date <=', $ymEnd)
+            ->get(db_prefix() . 'expenses')
+            ->row();
+
+        $data['title']               = 'Pengeluaran & Stok Bahan Baku';
+        $data['category']            = $cat;
+        $data['q']                   = $q;
+        $data['materials']           = $this->kv_ops_model->get_materials($cat, $q);
+        $data['low_stock']           = $this->kv_ops_model->get_low_stock_materials(12);
+        $data['logs']                = $this->kv_ops_model->get_recent_material_logs(15);
+        $data['month_expense_total'] = $expRow ? (float) $expRow->total_exp : 0.0;
+        $data['categories']          = ['Akrilik', 'Box & Kemasan', 'Kayu & Base', 'Plat Kuningan / Logam', 'Tinta & Consumable UV', 'Lainnya'];
         $this->load->view('kv_suite/inventory', $data);
     }
 
@@ -105,15 +114,62 @@ class Kv_ops extends AdminController
     {
         $this->require_access('kv_production', 'edit');
         if ($this->input->post()) {
+            $matId = (int) $this->input->post('material_id');
+            $type  = trim((string) $this->input->post('type'));
+            $qty   = (float) $this->input->post('qty');
+            $ref   = trim((string) $this->input->post('reference'));
+            $notes = trim((string) $this->input->post('notes'));
+
             $res = $this->kv_ops_model->adjust_stock(
-                $this->input->post('material_id'),
-                $this->input->post('type'),
-                $this->input->post('qty'),
-                $this->input->post('reference'),
-                $this->input->post('notes'),
+                $matId,
+                $type,
+                $qty,
+                $ref,
+                $notes,
                 get_staff_user_id()
             );
-            set_alert($res !== false ? 'success' : 'warning', $res !== false ? 'Mutasi stok berhasil dicatat.' : 'Gagal mencatat mutasi stok.');
+
+            $expLogged = false;
+            $cost = (float) $this->input->post('purchase_cost');
+            if ($res !== false && $type === 'in' && !empty($this->input->post('record_expense')) && $cost > 0) {
+                $mat = $this->db->get_where(db_prefix() . 'kv_materials', ['id' => $matId])->row_array();
+                $catRow = $this->db->select('id')
+                    ->like('name', 'Bahan', 'both')
+                    ->limit(1)
+                    ->get(db_prefix() . 'expenses_categories')
+                    ->row();
+                if (!$catRow) {
+                    $catRow = $this->db->select('id')->order_by('id', 'ASC')->limit(1)->get(db_prefix() . 'expenses_categories')->row();
+                }
+                $currRow = $this->db->select('id')->where('isdefault', 1)->limit(1)->get(db_prefix() . 'currencies')->row();
+                $matName = $mat ? (string) ($mat['name'] ?? 'Bahan Baku') : 'Bahan Baku';
+                $matUnit = $mat ? (string) ($mat['unit'] ?? 'Unit') : 'Unit';
+                $expNote = 'Pembelian stok masuk: ' . $matName . ' (' . rtrim(rtrim(number_format($qty, 2, '.', ''), '0'), '.') . ' ' . $matUnit . ')';
+                if ($notes !== '') {
+                    $expNote .= ' - ' . $notes;
+                }
+                $this->db->insert(db_prefix() . 'expenses', [
+                    'category'     => $catRow ? (int) $catRow->id : 1,
+                    'currency'     => $currRow ? (int) $currRow->id : 1,
+                    'amount'       => $cost,
+                    'reference_no' => $ref,
+                    'note'         => $expNote,
+                    'expense_name' => 'Pembelian Bahan: ' . $matName,
+                    'date'         => date('Y-m-d'),
+                    'addedfrom'    => get_staff_user_id() ?: 1,
+                    'dateadded'    => date('Y-m-d H:i:s'),
+                ]);
+                $expLogged = ($this->db->affected_rows() > 0);
+            }
+
+            if ($res !== false) {
+                $msg = $expLogged
+                    ? ('Mutasi stok masuk & Pengeluaran ' . kv_rupiah($cost) . ' berhasil dicatat!')
+                    : 'Mutasi stok berhasil dicatat.';
+                set_alert('success', $msg);
+            } else {
+                set_alert('warning', 'Gagal mencatat mutasi stok.');
+            }
         }
         redirect(admin_url('kv_suite/kv_ops/inventory'));
     }

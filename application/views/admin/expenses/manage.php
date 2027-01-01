@@ -4,11 +4,32 @@
    <div class="content">
       <div class="row">
          <div class="col-md-12">
+            <?php
+               $kvLowStockCnt = 0;
+               if ($this->db->table_exists(db_prefix() . 'kv_materials')) {
+                   $kvLowStockCnt = (int) $this->db->where('current_stock <= min_stock', null, false)->count_all_results(db_prefix() . 'kv_materials');
+               }
+            ?>
+            <ul class="nav nav-tabs kv-pay-tabs mbot15" role="tablist">
+               <li role="presentation" class="active">
+                  <a href="<?php echo admin_url('expenses'); ?>"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Pengeluaran &amp; HPP</a>
+               </li>
+               <?php if (is_admin() || has_permission('kv_production', '', 'view')): ?>
+               <li role="presentation">
+                  <a href="<?php echo admin_url('kv_suite/kv_ops/inventory'); ?>">
+                     <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Stok Bahan Baku
+                     <?php if ($kvLowStockCnt > 0): ?><span class="badge" style="background:#dc2626;color:#fff;margin-left:4px;"><?php echo $kvLowStockCnt; ?></span><?php endif; ?>
+                  </a>
+               </li>
+               <?php endif; ?>
+               <li role="presentation">
+                  <a href="<?php echo admin_url('expenses/vendors'); ?>"><i class="fa-solid fa-store" aria-hidden="true"></i> Vendor &amp; Supplier</a>
+               </li>
+            </ul>
             <div class="panel_s mbot10">
                <div class="panel-body _buttons">
                   <?php if(has_permission('expenses','','create')){ ?>
                   <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-info"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?php echo _l('new_expense'); ?></a>
-                  <a href="<?php echo admin_url('expenses/vendors'); ?>" class="btn btn-default mleft5"><i class="fa-solid fa-store" aria-hidden="true"></i> Kelola Vendor / Supplier</a>
                   <a href="<?php echo admin_url('expenses/import'); ?>" class="btn btn-default mleft5 kv-hide-mobile"><i class="fa-solid fa-file-import" aria-hidden="true"></i> <?php echo _l('import_expenses'); ?></a>
                   <?php } ?>
                   <?php $this->load->view('admin/expenses/filter_by_template'); ?>

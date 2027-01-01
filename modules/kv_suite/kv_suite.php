@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 7.2.0
+Version: 7.3.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '7.2.0');
+define('KV_SUITE_ASSETS_VER', '7.3.0');
 
 $CI = &get_instance();
 if (isset($CI->db)) {
@@ -183,12 +183,6 @@ function kv_suite_init_menu_items()
             'position' => 22,
             'icon'     => 'fa-solid fa-gears',
         ]);
-        $CI->app_menu->add_sidebar_menu_item('kv-inventory', [
-            'name'     => 'Stok Bahan Baku',
-            'href'     => admin_url('kv_suite/kv_ops/inventory'),
-            'position' => 24,
-            'icon'     => 'fa-solid fa-warehouse',
-        ]);
     }
 
     if (has_permission('kv_shipping', '', 'view')) {
@@ -317,7 +311,7 @@ function kv_suite_streamline_sidebar_menu($items)
         $items['customers']['icon']     = 'fa-solid fa-users';
     }
     if (isset($items['expenses'])) {
-        $items['expenses']['name']     = 'Pengeluaran & HPP';
+        $items['expenses']['name']     = 'Pengeluaran & Stok';
         $items['expenses']['position'] = 32;
         $items['expenses']['icon']     = 'fa-solid fa-wallet';
     }
