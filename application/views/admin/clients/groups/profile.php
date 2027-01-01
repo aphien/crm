@@ -67,10 +67,7 @@
 
          <div class="col-md-6">
             <?php $value = (isset($client) ? $client->address : ''); ?>
-            <?php echo render_textarea('address', 'Alamat Lengkap', $value, array('rows' => 4)); ?>
-
-            <?php $value = (isset($client) ? $client->city : ''); ?>
-            <?php echo render_input('city', 'Kota / Kabupaten', $value); ?>
+            <?php echo render_textarea('address', 'Alamat Lengkap', $value, array('rows' => 7)); ?>
          </div>
       </div>
 

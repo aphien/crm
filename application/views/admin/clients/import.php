@@ -9,7 +9,7 @@
             <div class="kv-page-head">
               <div class="kv-page-head-info">
                 <h4 class="no-margin bold"><i class="fa-solid fa-file-import text-primary" aria-hidden="true"></i> Impor Data Pelanggan (CSV)</h4>
-                <p class="text-muted mtop5 no-margin">Unggah daftar pelanggan atau reseller secara massal dengan format 5 kolom ringkas sesuai tampilan CRM saat ini.</p>
+                <p class="text-muted mtop5 no-margin">Unggah daftar pelanggan atau reseller secara massal dengan format 4 kolom ringkas sesuai tampilan CRM saat ini.</p>
               </div>
               <div class="kv-page-head-actions">
                 <?php echo $this->import->downloadSampleFormHtml(); ?>
@@ -52,8 +52,8 @@
                 <div class="alert alert-info mbot15" style="border-radius:14px;">
                   <strong><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Panduan Singkat Impor:</strong>
                   <ol style="margin:6px 0 0 18px;padding:0;line-height:1.6;">
-                    <li>Klik <strong>Unduh Contoh</strong> di kanan atas untuk mendapatkan template CSV 5 kolom resmi.</li>
-                    <li>Kolom wajib hanya <strong>Nama Pelanggan</strong>; kolom <strong>No. HP / WhatsApp</strong>, <strong>Email</strong>, <strong>Alamat</strong>, dan <strong>Kota</strong> bersifat opsional.</li>
+                    <li>Klik <strong>Unduh Contoh</strong> di kanan atas untuk mendapatkan template CSV 4 kolom resmi.</li>
+                    <li>Kolom wajib hanya <strong>Nama Pelanggan</strong>; kolom <strong>No. HP / WhatsApp</strong>, <strong>Email</strong>, dan <strong>Alamat</strong> bersifat opsional.</li>
                     <li>Klik <strong>Simulasi Impor</strong> terlebih dahulu untuk memeriksa pratinjau data sebelum disimpan ke CRM.</li>
                   </ol>
                 </div>

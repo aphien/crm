@@ -843,8 +843,8 @@ class Clients extends AdminController
             access_denied('customers');
         }
 
-        // Streamlined 5-column import matching current Karya Veteran CRM customer fields
-        $dbFields = ['company', 'phonenumber', 'email', 'address', 'city'];
+        // Streamlined 4-column import matching current Karya Veteran CRM customer fields
+        $dbFields = ['company', 'phonenumber', 'email', 'address'];
 
         $this->load->library('import/import_customers', [], 'import');
 
