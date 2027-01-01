@@ -18,7 +18,7 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 } elseif ($mainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $mainLogo)) {
     $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
 }
-$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="66" /><br />' : (pdf_logo_url() . '<br />');
+$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="66" />' : pdf_logo_url();
 
 $statusBg = '#FEF2F2';
 $statusColor = '#B91C1C';
@@ -35,90 +35,68 @@ if ((int) $status === Invoices_model::STATUS_PAID) {
 
 $statusText = format_invoice_status($status, '', false);
 
-$organization_info = '<div style="color:#475569;font-size:8.5pt;line-height:1.4;">' . format_organization_info() . '</div>';
+$organization_info = '<div style="color:#334155;font-size:8.8pt;line-height:1.45;">' . format_organization_info() . '</div>';
 $organization_info = hooks()->apply_filters('invoicepdf_organization_info', $organization_info, $invoice);
 
-$headerHtml = '
-<table width="100%" cellspacing="0" cellpadding="2" border="0">
-    <tr>
-        <td width="56%" valign="top">
-            ' . $logoHtml . '
-            ' . $organization_info . '
-        </td>
-        <td width="44%" valign="top" align="right">
-            <span style="font-size:20pt;font-weight:bold;color:#071A3F;">' . _l('invoice_pdf_heading') . '</span><br />
-            <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($invoice_number) . '</span><br /><br />';
+$billToRight = '<div style="font-size:8.8pt;color:#0F172A;line-height:1.45;">';
+$billToRight .= '<strong>' . _l('invoice_bill_to') . ':</strong><br />';
+$billToRight .= format_customer_info($invoice, 'invoice', 'billing');
+if ($invoice->include_shipping == 1 && $invoice->show_shipping_on_invoice == 1) {
+    $billToRight .= '<br /><strong>' . _l('ship_to') . ':</strong><br />' . format_customer_info($invoice, 'invoice', 'shipping');
+}
+$billToRight .= '<br /><br />';
+$billToRight .= '<span style="color:#0F172A;">' . _l('invoice_data_date') . ' ' . _d($invoice->date) . '</span>';
+$billToRight = hooks()->apply_filters('invoice_pdf_header_after_date', $billToRight, $invoice);
+
+if (!empty($invoice->duedate)) {
+    $billToRight .= '<br /><span style="color:#475569;">' . _l('invoice_data_duedate') . ' ' . _d($invoice->duedate) . '</span>';
+    $billToRight = hooks()->apply_filters('invoice_pdf_header_after_due_date', $billToRight, $invoice);
+}
+if ($invoice->sale_agent != 0 && get_option('show_sale_agent_on_invoices') == 1) {
+    $billToRight .= '<br /><span style="color:#475569;">' . _l('sale_agent_string') . ': ' . get_staff_full_name($invoice->sale_agent) . '</span>';
+    $billToRight = hooks()->apply_filters('invoice_pdf_header_after_sale_agent', $billToRight, $invoice);
+}
+$billToRight = hooks()->apply_filters('invoice_pdf_header_before_custom_fields', $billToRight, $invoice);
+foreach ($pdf_custom_fields as $field) {
+    $value = get_custom_field_value($invoice->id, $field['id'], 'invoice');
+    if ($value == '') {
+        continue;
+    }
+    $billToRight .= '<br /><span style="color:#475569;">' . $field['name'] . ': ' . $value . '</span>';
+}
+$billToRight = hooks()->apply_filters('invoice_pdf_header_after_custom_fields', $billToRight, $invoice);
+$billToRight = hooks()->apply_filters('invoice_pdf_info', $billToRight, $invoice);
 
 if (get_option('show_status_on_pdf_ei') == 1) {
-    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">' . html_escape($statusText) . '</span>';
+    $billToRight .= '<br /><span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9pt;text-transform:uppercase;">&nbsp; ' . html_escape($statusText) . ' &nbsp;</span>';
 }
 if (
     $status != Invoices_model::STATUS_PAID && $status != Invoices_model::STATUS_CANCELLED && get_option('show_pay_link_to_invoice_pdf') == 1
     && found_invoice_mode($payment_modes, $invoice->id, false)
 ) {
-    $headerHtml .= ' &nbsp;<a style="color:#059669;text-decoration:none;font-weight:bold;font-size:8.5pt;text-transform:uppercase;" href="' . site_url('invoice/' . $invoice->id . '/' . $invoice->hash) . '">' . _l('view_invoice_pdf_link_pay') . '</a>';
+    $billToRight .= ' &nbsp;<a style="color:#059669;text-decoration:none;font-weight:bold;font-size:8.5pt;text-transform:uppercase;" href="' . site_url('invoice/' . $invoice->id . '/' . $invoice->hash) . '">' . _l('view_invoice_pdf_link_pay') . '</a>';
 }
+$billToRight .= '</div>';
 
-$headerHtml .= '
+$headerHtml = '
+<table width="100%" cellspacing="0" cellpadding="2" border="0">
+    <tr>
+        <td width="56%" valign="top">' . $logoHtml . '</td>
+        <td width="44%" valign="top" align="right">
+            <span style="font-size:21pt;font-weight:bold;color:#0F172A;">' . _l('invoice_pdf_heading') . '</span><br />
+            <span style="font-size:10.5pt;font-weight:bold;color:#334155;"># ' . html_escape($invoice_number) . '</span>
         </td>
+    </tr>
+    <tr>
+        <td colspan="2" height="14"></td>
+    </tr>
+    <tr>
+        <td width="54%" valign="top">' . $organization_info . '</td>
+        <td width="46%" valign="top" align="right">' . $billToRight . '</td>
     </tr>
 </table>';
 
 $pdf->writeHTML($headerHtml, true, false, false, false, '');
-
-$ySep = $pdf->GetY() + 1;
-$pdf->SetDrawColor(203, 213, 225);
-$pdf->Line($dimensions['lm'], $ySep, $dimensions['wk'] - $dimensions['rm'], $ySep);
-$pdf->SetY($ySep + 4);
-
-// Customer billing/shipping + Invoice metadata 2-column card (adaptive & balanced for A4 & F4)
-$billToHtml = '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">' . mb_strtoupper(_l('invoice_bill_to'), 'UTF-8') . '</div>';
-$billToHtml .= '<div style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($invoice, 'invoice', 'billing') . '</div>';
-if ($invoice->include_shipping == 1 && $invoice->show_shipping_on_invoice == 1) {
-    $billToHtml .= '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-top:1px solid #E2E8F0;padding-top:4px;margin-top:6px;">' . mb_strtoupper(_l('ship_to'), 'UTF-8') . '</div>';
-    $billToHtml .= '<div style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($invoice, 'invoice', 'shipping') . '</div>';
-}
-
-$metaHtml = '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">DETAIL FAKTUR</div>';
-$metaHtml .= '<div style="font-size:8.5pt;line-height:1.55;">';
-$metaHtml .= '<span style="color:#64748B;">' . _l('invoice_data_date') . '</span> <strong style="color:#0F172A;">' . _d($invoice->date) . '</strong><br />';
-$metaHtml = hooks()->apply_filters('invoice_pdf_header_after_date', $metaHtml, $invoice);
-
-if (!empty($invoice->duedate)) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('invoice_data_duedate') . '</span> <strong style="color:#DC2626;">' . _d($invoice->duedate) . '</strong><br />';
-    $metaHtml = hooks()->apply_filters('invoice_pdf_header_after_due_date', $metaHtml, $invoice);
-}
-if ($invoice->sale_agent != 0 && get_option('show_sale_agent_on_invoices') == 1) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('sale_agent_string') . ':</span> <span style="color:#0F172A;">' . get_staff_full_name($invoice->sale_agent) . '</span><br />';
-    $metaHtml = hooks()->apply_filters('invoice_pdf_header_after_sale_agent', $metaHtml, $invoice);
-}
-if ($invoice->project_id != 0 && get_option('show_project_on_invoice') == 1) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('project') . ':</span> <span style="color:#0F172A;">' . get_project_name_by_id($invoice->project_id) . '</span><br />';
-    $metaHtml = hooks()->apply_filters('invoice_pdf_header_after_project_name', $metaHtml, $invoice);
-}
-$metaHtml = hooks()->apply_filters('invoice_pdf_header_before_custom_fields', $metaHtml, $invoice);
-foreach ($pdf_custom_fields as $field) {
-    $value = get_custom_field_value($invoice->id, $field['id'], 'invoice');
-    if ($value == '')
-        continue;
-    $metaHtml .= '<span style="color:#64748B;">' . $field['name'] . ':</span> <span style="color:#0F172A;">' . $value . '</span><br />';
-}
-$metaHtml .= '</div>';
-$metaHtml = hooks()->apply_filters('invoice_pdf_header_after_custom_fields', $metaHtml, $invoice);
-$metaHtml = hooks()->apply_filters('invoice_pdf_info', $metaHtml, $invoice);
-
-$leftCard = $swap == '1' ? $metaHtml : $billToHtml;
-$rightCard = $swap == '1' ? $billToHtml : $metaHtml;
-
-$cardsHtml = '
-<table width="100%" cellspacing="0" cellpadding="8" border="0" style="table-layout:fixed;">
-    <tr>
-        <td width="50%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;word-wrap:break-word;">' . $leftCard . '</td>
-        <td width="2%">&nbsp;</td>
-        <td width="48%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;word-wrap:break-word;">' . $rightCard . '</td>
-    </tr>
-</table>';
-$pdf->writeHTML($cardsHtml, true, false, false, false, '');
 
 // Items Table
 $pdf->Ln(hooks()->apply_filters('pdf_info_and_table_separator', 4));
