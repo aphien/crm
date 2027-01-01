@@ -767,7 +767,7 @@ class Kv_suite extends AdminController
         $data['q']               = $q;
         $data['shipments']       = $this->kv_suite_model->get_shipments(['status' => $status, 'q' => $q]);
         $data['statuses']        = kv_shipment_statuses();
-        $data['couriers']        = kv_couriers_list();
+        $data['couriers']        = kv_couriers_list(true);
         $data['recent_invoices'] = $this->kv_suite_model->get_recent_invoices_for_select(80);
         $data['settings']        = $this->kv_suite_model->get_settings();
         $data['ship_tpl']        = $this->kv_suite_model->get_wa_template('shipping_resi');
@@ -1646,6 +1646,7 @@ class Kv_suite extends AdminController
                 'active'         => !empty($this->input->post('active')) ? 1 : 0,
             ];
             $this->kv_suite_model->save_settings(['custom_bank_logos' => json_encode($saved)]);
+            kv_sync_bank_to_payment_modes($name, $slug, $saved[$slug]['active']);
             set_alert('success', 'Pengaturan bank "' . $name . '" berhasil disimpan.');
         }
         redirect(admin_url('kv_suite/logos?tab=banks'));
@@ -1731,6 +1732,7 @@ class Kv_suite extends AdminController
                         'active'         => $newActive,
                     ];
                     $this->kv_suite_model->save_settings(['custom_bank_logos' => json_encode($saved)]);
+                    kv_sync_bank_to_payment_modes($cur['name'], $slug, $newActive);
                     set_alert('success', 'Logo bank "' . $cur['name'] . '" berhasil ' . ($newActive ? 'diaktifkan.' : 'dinonaktifkan.'));
                 }
             }

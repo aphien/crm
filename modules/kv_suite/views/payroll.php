@@ -853,21 +853,26 @@ $(function() {
     }
 
     function recalcSlipLive() {
-        var base = Number($('#ps_base_salary').val()) || 0;
-        var pos  = Number($('#ps_allow_pos').val()) || 0;
-        var tr   = Number($('#ps_allow_trans').val()) || 0;
-        var meal = Number($('#ps_allow_meal').val()) || 0;
-        var ot   = Number($('#ps_ot_pay').val()) || 0;
-        var bon  = Number($('#ps_bonus_prod').val()) || 0;
-        var othA = Number($('#ps_other_allow').val()) || 0;
+        var pv = function(sel) {
+            var s = String($(sel).val() || '').trim();
+            if (!s) return 0;
+            return Number(s.replace(/[^0-9-]/g, '')) || 0;
+        };
+        var base = pv('#ps_base_salary');
+        var pos  = pv('#ps_allow_pos');
+        var tr   = pv('#ps_allow_trans');
+        var meal = pv('#ps_allow_meal');
+        var ot   = pv('#ps_ot_pay');
+        var bon  = pv('#ps_bonus_prod');
+        var othA = pv('#ps_other_allow');
         var gross = base + pos + tr + meal + ot + bon + othA;
 
-        var dAbs  = Number($('#ps_ded_absent').val()) || 0;
-        var dAdv  = Number($('#ps_ded_advance').val()) || 0;
-        var dKes  = Number($('#ps_ded_bpjs_kes').val()) || 0;
-        var dTk   = Number($('#ps_ded_bpjs_tk').val()) || 0;
-        var dTax  = Number($('#ps_ded_tax').val()) || 0;
-        var dOth  = Number($('#ps_ded_other').val()) || 0;
+        var dAbs  = pv('#ps_ded_absent');
+        var dAdv  = pv('#ps_ded_advance');
+        var dKes  = pv('#ps_ded_bpjs_kes');
+        var dTk   = pv('#ps_ded_bpjs_tk');
+        var dTax  = pv('#ps_ded_tax');
+        var dOth  = pv('#ps_ded_other');
         var ded = dAbs + dAdv + dKes + dTk + dTax + dOth;
         var net = Math.max(0, gross - ded);
 

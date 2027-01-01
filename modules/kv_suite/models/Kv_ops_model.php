@@ -92,6 +92,12 @@ class Kv_ops_model extends App_Model
             if (!$this->db->field_exists('invoice_item_id', $p . 'kv_materials')) {
                 $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `invoice_item_id` INT(11) NOT NULL DEFAULT 0 AFTER `vendor_name`;");
             }
+            if (!$this->db->field_exists('show_price_in_invoice', $p . 'kv_materials')) {
+                $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `show_price_in_invoice` TINYINT(1) NOT NULL DEFAULT 1 AFTER `invoice_item_id`;");
+            }
+            if (!$this->db->field_exists('material_date', $p . 'kv_materials')) {
+                $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `material_date` DATE NULL AFTER `show_price_in_invoice`;");
+            }
         }
     }
 
@@ -308,6 +314,58 @@ class Kv_ops_model extends App_Model
         return $this->save_material_categories($filtered);
     }
 
+    public function rename_material_category($oldName, $newName)
+    {
+        $oldName = trim((string) $oldName);
+        $newName = trim((string) $newName);
+        if ($oldName === '' || $newName === '') {
+            return false;
+        }
+        $cats = $this->get_material_categories();
+        $updated = [];
+        $replaced = false;
+        foreach ($cats as $c) {
+            if (strcasecmp($c, $oldName) === 0) {
+                $updated[] = $newName;
+                $replaced = true;
+            } else {
+                $updated[] = $c;
+            }
+        }
+        if (!$replaced) {
+            $updated[] = $newName;
+        }
+        $ok = $this->save_material_categories($updated);
+        if ($ok && $this->db->table_exists(db_prefix() . 'kv_materials')) {
+            $this->db->where('category', $oldName)->update(db_prefix() . 'kv_materials', [
+                'category'   => $newName,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+        }
+        return $ok;
+    }
+
+    public function toggle_material_invoice_price($id)
+    {
+        $p   = db_prefix();
+        $mid = (int) $id;
+        if ($mid <= 0) {
+            return null;
+        }
+        $mat = $this->db->where('id', $mid)->get($p . 'kv_materials')->row_array();
+        if (!$mat) {
+            return null;
+        }
+        $cur = isset($mat['show_price_in_invoice']) ? (int) $mat['show_price_in_invoice'] : 1;
+        $newVal = $cur ? 0 : 1;
+        $this->db->where('id', $mid)->update($p . 'kv_materials', [
+            'show_price_in_invoice' => $newVal,
+            'updated_at'            => date('Y-m-d H:i:s'),
+        ]);
+        $this->sync_material_to_invoice_item($mid);
+        return $newVal;
+    }
+
     /**
      * Ensure an item group "Bahan Baku" exists in tblitems_groups and upsert this material into tblitems
      * so it can be selected directly as a Product / Item when creating Invoices.
@@ -336,10 +394,11 @@ class Kv_ops_model extends App_Model
             }
         }
 
-        // 2. Determine item rate (prefer optional sell_price, fallback to unit_cost, default 0)
+        // 2. Determine item rate (respect show_price_in_invoice toggle; prefer optional sell_price, fallback to unit_cost)
+        $showPrice = isset($mat['show_price_in_invoice']) ? (int) $mat['show_price_in_invoice'] : 1;
         $sellPrice = isset($mat['sell_price']) ? (float) $mat['sell_price'] : 0.0;
         $unitCost  = isset($mat['unit_cost']) ? (float) $mat['unit_cost'] : 0.0;
-        $rate      = $sellPrice > 0 ? $sellPrice : ($unitCost > 0 ? $unitCost : 0.0);
+        $rate      = $showPrice ? ($sellPrice > 0 ? $sellPrice : ($unitCost > 0 ? $unitCost : 0.0)) : 0.0;
 
         $desc = trim((string) $mat['name']);
         $longParts = [];
@@ -404,18 +463,33 @@ class Kv_ops_model extends App_Model
         $p   = db_prefix();
         $id  = (int) ($data['id'] ?? 0);
         $now = date('Y-m-d H:i:s');
+        $cleanNum = function ($v) {
+            $s = trim((string) $v);
+            if ($s === '') return 0.0;
+            // Strip Indonesian thousand dots if formatted like 3.000.000
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $s)) {
+                $s = str_replace('.', '', $s);
+            }
+            return (float) $s;
+        };
+        $matDate = trim((string) ($data['material_date'] ?? ''));
+        if ($matDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $matDate)) {
+            $matDate = date('Y-m-d');
+        }
         $row = [
-            'sku'           => trim((string) ($data['sku'] ?? '')),
-            'name'          => trim((string) ($data['name'] ?? '')),
-            'category'      => trim((string) ($data['category'] ?? 'Akrilik')) ?: 'Akrilik',
-            'unit'          => trim((string) ($data['unit'] ?? 'Pcs')) ?: 'Pcs',
-            'current_stock' => (float) ($data['current_stock'] ?? 0),
-            'min_stock'     => (float) ($data['min_stock'] ?? 5),
-            'unit_cost'     => (float) (($data['unit_cost'] ?? '') !== '' ? $data['unit_cost'] : 0),
-            'sell_price'    => (float) (($data['sell_price'] ?? '') !== '' ? $data['sell_price'] : 0),
-            'vendor_name'   => trim((string) ($data['vendor_name'] ?? '')),
-            'notes'         => trim((string) ($data['notes'] ?? '')),
-            'updated_at'    => $now,
+            'sku'                   => trim((string) ($data['sku'] ?? '')),
+            'name'                  => trim((string) ($data['name'] ?? '')),
+            'category'              => trim((string) ($data['category'] ?? 'Akrilik')) ?: 'Akrilik',
+            'unit'                  => trim((string) ($data['unit'] ?? 'Pcs')) ?: 'Pcs',
+            'current_stock'         => (float) ($data['current_stock'] ?? 0),
+            'min_stock'             => (float) ($data['min_stock'] ?? 5),
+            'unit_cost'             => $cleanNum($data['unit_cost'] ?? ''),
+            'sell_price'            => $cleanNum($data['sell_price'] ?? ''),
+            'vendor_name'           => trim((string) ($data['vendor_name'] ?? '')),
+            'show_price_in_invoice' => !empty($data['show_price_in_invoice']) ? 1 : 0,
+            'material_date'         => $matDate,
+            'notes'                 => trim((string) ($data['notes'] ?? '')),
+            'updated_at'            => $now,
         ];
         if ($row['name'] === '') {
             return false;
@@ -435,7 +509,7 @@ class Kv_ops_model extends App_Model
         return $savedId;
     }
 
-    public function adjust_stock($material_id, $type, $qty, $reference = '', $notes = '', $staff_id = 0)
+    public function adjust_stock($material_id, $type, $qty, $reference = '', $notes = '', $staff_id = 0, $log_date = '')
     {
         $p   = db_prefix();
         $mid = (int) $material_id;
@@ -452,6 +526,10 @@ class Kv_ops_model extends App_Model
             ? ((float) $mat['current_stock'] + $qty)
             : max(0.0, (float) $mat['current_stock'] - $qty);
 
+        $createdAt = ($log_date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $log_date))
+            ? ($log_date . ' ' . date('H:i:s'))
+            : date('Y-m-d H:i:s');
+
         $this->db->where('id', $mid)->update($p . 'kv_materials', [
             'current_stock' => $newStock,
             'updated_at'    => date('Y-m-d H:i:s'),
@@ -463,7 +541,7 @@ class Kv_ops_model extends App_Model
             'reference'   => trim((string) $reference),
             'notes'       => trim((string) $notes),
             'staff_id'    => (int) $staff_id,
-            'created_at'  => date('Y-m-d H:i:s'),
+            'created_at'  => $createdAt,
         ]);
         return $newStock;
     }

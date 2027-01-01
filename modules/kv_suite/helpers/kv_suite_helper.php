@@ -315,10 +315,55 @@ function kv_find_bank_logo($modeName)
     return null;
 }
 
+function kv_sync_bank_to_payment_modes($bankName, $slug, $active)
+{
+    if (!function_exists('get_instance')) {
+        return;
+    }
+    $CI = &get_instance();
+    if (!isset($CI->db) || !$CI->db->table_exists(db_prefix() . 'payment_modes')) {
+        return;
+    }
+    $tbl    = db_prefix() . 'payment_modes';
+    $active = !empty($active) ? 1 : 0;
+    $name   = trim((string) $bankName);
+    $slug   = strtolower(trim((string) $slug));
+    if ($name === '' && $slug === '') {
+        return;
+    }
+
+    $modes = $CI->db->get($tbl)->result_array();
+    $matchedIds = [];
+    foreach ($modes as $m) {
+        $mName = strtolower(trim((string) ($m['name'] ?? '')));
+        if ($mName === '') continue;
+        if (($name !== '' && $mName === strtolower($name))
+            || ($slug !== '' && strpos($mName, $slug) !== false)
+            || ($name !== '' && strpos($mName, strtolower($name)) !== false)) {
+            $matchedIds[] = (int) $m['id'];
+        }
+    }
+
+    if (!empty($matchedIds)) {
+        $CI->db->where_in('id', $matchedIds)->update($tbl, ['active' => $active]);
+    } elseif ($active === 1 && $name !== '') {
+        $CI->db->insert($tbl, [
+            'name'                => strtoupper($name),
+            'description'         => $name,
+            'show_on_pdf'         => 0,
+            'invoices_only'       => 0,
+            'expenses_only'       => 0,
+            'selected_by_default' => 0,
+            'active'              => 1,
+        ]);
+    }
+}
+
 /**
  * Supported couriers list (built-in + custom admin couriers).
+ * Pass $activeOnly = true to exclude couriers disabled in Pengaturan Logo Pengiriman.
  */
-function kv_couriers_list()
+function kv_couriers_list($activeOnly = false)
 {
     $base = [
         'JNE',
@@ -347,6 +392,11 @@ function kv_couriers_list()
         if ($nm !== '' && !in_array($nm, $base, true)) {
             $base[] = $nm;
         }
+    }
+    if ($activeOnly) {
+        $base = array_values(array_filter($base, function ($cName) {
+            return kv_is_courier_logo_active($cName);
+        }));
     }
     return $base;
 }

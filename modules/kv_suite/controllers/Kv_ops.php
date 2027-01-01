@@ -78,8 +78,10 @@ class Kv_ops extends AdminController
     public function inventory()
     {
         $this->require_access('kv_production', 'view');
-        $cat = trim((string) ($this->input->get('category') ?? ''));
-        $q   = trim((string) ($this->input->get('q') ?? ''));
+        $cat      = trim((string) ($this->input->get('category') ?? ''));
+        $q        = trim((string) ($this->input->get('q') ?? ''));
+        $dateFrom = trim((string) ($this->input->get('date_from') ?? ''));
+        $dateTo   = trim((string) ($this->input->get('date_to') ?? ''));
 
         $ymStart = date('Y-m-01');
         $ymEnd   = date('Y-m-t');
@@ -92,10 +94,22 @@ class Kv_ops extends AdminController
         $this->load->model('expenses_model');
         $vendors = method_exists($this->expenses_model, 'get_vendors') ? $this->expenses_model->get_vendors('') : [];
 
+        $materials = $this->kv_ops_model->get_materials($cat, $q);
+        if ($dateFrom !== '' || $dateTo !== '') {
+            $materials = array_values(array_filter($materials, function ($m) use ($dateFrom, $dateTo) {
+                $d = !empty($m['material_date']) ? substr((string) $m['material_date'], 0, 10) : substr((string) ($m['created_at'] ?? ''), 0, 10);
+                if ($dateFrom !== '' && $d < $dateFrom) return false;
+                if ($dateTo !== '' && $d > $dateTo) return false;
+                return true;
+            }));
+        }
+
         $data['title']               = 'Pengeluaran & Stok Bahan Baku';
         $data['category']            = $cat;
         $data['q']                   = $q;
-        $data['materials']           = $this->kv_ops_model->get_materials($cat, $q);
+        $data['date_from']           = $dateFrom;
+        $data['date_to']             = $dateTo;
+        $data['materials']           = $materials;
         $data['low_stock']           = $this->kv_ops_model->get_low_stock_materials(12);
         $data['logs']                = $this->kv_ops_model->get_recent_material_logs(15);
         $data['month_expense_total'] = $expRow ? (float) $expRow->total_exp : 0.0;
@@ -118,11 +132,15 @@ class Kv_ops extends AdminController
     {
         $this->require_access('kv_production', 'edit');
         if ($this->input->post()) {
-            $matId = (int) $this->input->post('material_id');
-            $type  = trim((string) $this->input->post('type'));
-            $qty   = (float) $this->input->post('qty');
-            $ref   = trim((string) $this->input->post('reference'));
-            $notes = trim((string) $this->input->post('notes'));
+            $matId   = (int) $this->input->post('material_id');
+            $type    = trim((string) $this->input->post('type'));
+            $qty     = (float) $this->input->post('qty');
+            $ref     = trim((string) $this->input->post('reference'));
+            $notes   = trim((string) $this->input->post('notes'));
+            $logDate = trim((string) $this->input->post('log_date'));
+            if ($logDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $logDate)) {
+                $logDate = date('Y-m-d');
+            }
 
             $res = $this->kv_ops_model->adjust_stock(
                 $matId,
@@ -130,11 +148,16 @@ class Kv_ops extends AdminController
                 $qty,
                 $ref,
                 $notes,
-                get_staff_user_id()
+                get_staff_user_id(),
+                $logDate
             );
 
             $expLogged = false;
-            $cost = (float) $this->input->post('purchase_cost');
+            $rawCost = trim((string) $this->input->post('purchase_cost'));
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawCost)) {
+                $rawCost = str_replace('.', '', $rawCost);
+            }
+            $cost = (float) $rawCost;
             if ($res !== false && $type === 'in' && !empty($this->input->post('record_expense')) && $cost > 0) {
                 $mat = $this->db->get_where(db_prefix() . 'kv_materials', ['id' => $matId])->row_array();
                 $catRow = $this->db->select('id')
@@ -159,7 +182,7 @@ class Kv_ops extends AdminController
                     'reference_no' => $ref,
                     'note'         => $expNote,
                     'expense_name' => 'Pembelian Bahan: ' . $matName,
-                    'date'         => date('Y-m-d'),
+                    'date'         => $logDate,
                     'addedfrom'    => get_staff_user_id() ?: 1,
                     'dateadded'    => date('Y-m-d H:i:s'),
                 ]);
@@ -209,6 +232,31 @@ class Kv_ops extends AdminController
                 $this->kv_ops_model->delete_material_category($name);
                 set_alert('success', 'Kategori bahan baku "' . $name . '" berhasil dihapus.');
             }
+        }
+        redirect(admin_url('kv_suite/kv_ops/inventory'));
+    }
+
+    public function rename_material_category()
+    {
+        $this->require_access('kv_production', 'edit');
+        if ($this->input->post()) {
+            $oldName = trim((string) $this->input->post('old_name'));
+            $newName = trim((string) $this->input->post('new_name'));
+            if ($oldName !== '' && $newName !== '' && $this->kv_ops_model->rename_material_category($oldName, $newName)) {
+                set_alert('success', 'Kategori "' . $oldName . '" berhasil diubah menjadi "' . $newName . '".');
+            } else {
+                set_alert('warning', 'Nama kategori baru wajib diisi.');
+            }
+        }
+        redirect(admin_url('kv_suite/kv_ops/inventory'));
+    }
+
+    public function toggle_material_invoice_price($id)
+    {
+        $this->require_access('kv_production', 'edit');
+        $newVal = $this->kv_ops_model->toggle_material_invoice_price((int) $id);
+        if ($newVal !== null) {
+            set_alert('success', $newVal ? 'Harga item diaktifkan pada tampilan Invoice.' : 'Harga item dinonaktifkan pada tampilan Invoice (diisi manual).');
         }
         redirect(admin_url('kv_suite/kv_ops/inventory'));
     }
