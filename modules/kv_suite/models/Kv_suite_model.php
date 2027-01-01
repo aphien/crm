@@ -388,6 +388,29 @@ class Kv_suite_model extends App_Model
         return $affected;
     }
 
+    /**
+     * Bulk-sync any SPK production order whose linked invoice is already PAID (status = 2)
+     * so Production Board, Live Work, and Calendar are always 100% consistent.
+     */
+    public function sync_paid_invoices_to_completed_spk()
+    {
+        $tblOrders = $this->p . 'kv_production_orders';
+        $tblInv    = $this->p . 'invoices';
+        if (!$this->db->table_exists($tblOrders) || !$this->db->table_exists($tblInv)) {
+            return 0;
+        }
+        $paidStatus = class_exists('Invoices_model', false) ? (int) Invoices_model::STATUS_PAID : 2;
+        $now = date('Y-m-d H:i:s');
+        $this->db->query(
+            "UPDATE `{$tblOrders}` p
+             INNER JOIN `{$tblInv}` i ON i.id = p.invoice_id
+             SET p.stage = 'completed', p.updated_at = ?
+             WHERE i.status = ? AND p.stage != 'completed'",
+            [$now, $paidStatus]
+        );
+        return (int) $this->db->affected_rows();
+    }
+
     public function delete_production_order($id)
     {
         $this->db->where('id', (int) $id)->delete($this->p . 'kv_production_orders');

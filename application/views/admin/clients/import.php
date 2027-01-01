@@ -11,7 +11,11 @@
                 <h4 class="no-margin bold"><i class="fa-solid fa-file-import text-primary" aria-hidden="true"></i> Impor Data Pelanggan (CSV)</h4>
                 <p class="text-muted mtop5 no-margin">Unggah daftar pelanggan atau reseller secara massal dengan format 4 kolom ringkas sesuai tampilan CRM saat ini.</p>
               </div>
-              <div class="kv-page-head-actions">
+              <div class="kv-page-head-actions kv-import-head-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <style>
+                  .kv-import-head-actions form { display: inline-flex !important; align-items: center; margin: 0 !important; padding: 0 !important; }
+                  .kv-import-head-actions .btn { height: 34px !important; display: inline-flex !important; align-items: center; gap: 6px; margin: 0 !important; padding: 0 14px !important; line-height: 1 !important; }
+                </style>
                 <?php echo $this->import->downloadSampleFormHtml(); ?>
                 <a href="<?php echo admin_url('clients'); ?>" class="btn btn-default btn-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Kembali</span></a>
               </div>

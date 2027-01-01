@@ -3395,13 +3395,7 @@ html.kv-dark code {
    ============================================================================ */
 .kv-inv-sheet {
     position: relative;
-    padding-top: 12px;
-}
-.kv-inv-top-accent {
-    height: 5px;
-    border-radius: 999px;
-    background: #071A3F;
-    margin-bottom: 18px;
+    padding-top: 8px;
 }
 .kv-inv-preview-logo {
     max-height: 65px;
@@ -3584,7 +3578,7 @@ html.kv-dark code {
     padding: 14px !important;
     box-shadow: 0 20px 48px rgba(7, 26, 63, 0.16), 0 4px 12px rgba(7, 26, 63, 0.06) !important;
     animation: kvDpPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-    z-index: 1090 !important;
+    z-index: 100050 !important;
 }
 
 .xdsoft_datetimepicker .xdsoft_datepicker {
@@ -3828,16 +3822,19 @@ html.kv-dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
-/* Responsive Mobile Date Picker (never clips off-screen on 360px-576px phones) */
+/* Responsive Mobile Date Picker (never clips off-screen on 360px-576px phones, including inside Modals) */
 @media (max-width: 576px) {
     .xdsoft_datetimepicker {
+        position: fixed !important;
+        top: 50% !important;
         left: 50% !important;
-        transform: translateX(-50%) !important;
+        transform: translate(-50%, -50%) !important;
         width: calc(100vw - 24px) !important;
         max-width: 344px !important;
         padding: 12px !important;
         border-radius: 18px !important;
         box-sizing: border-box !important;
+        z-index: 100050 !important;
     }
     .xdsoft_datetimepicker .xdsoft_datepicker {
         width: 100% !important;

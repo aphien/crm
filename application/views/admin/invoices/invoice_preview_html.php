@@ -16,7 +16,6 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
    </div>
 <?php } ?>
 <div id="invoice-preview" class="kv-inv-sheet">
-   <div class="kv-inv-top-accent"></div>
    <div class="row">
       <?php
 

@@ -100,7 +100,6 @@
                      </div>
                      <?php } ?>
                      <div class="col-md-12">
-                        <div class="kv-inv-top-accent"></div>
                         <div class="kv-doc-top-banner">
                            <div class="kv-doc-banner-left">
                               <?php

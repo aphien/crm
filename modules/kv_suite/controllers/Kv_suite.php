@@ -611,6 +611,7 @@ class Kv_suite extends AdminController
         if (!has_permission('kv_production', '', 'view')) {
             access_denied('kv_production');
         }
+        $this->kv_suite_model->sync_paid_invoices_to_completed_spk();
         $q = trim((string) ($this->input->get('q') ?? ''));
         $orders = $this->kv_suite_model->get_production_orders(['q' => $q]);
         $stages = kv_production_stages();

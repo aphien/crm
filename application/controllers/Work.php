@@ -77,6 +77,17 @@ class Work extends App_Controller
             ];
         }
 
+        // Auto-sync any SPK linked to a PAID invoice (status = 2) to 'completed'
+        if ($this->db->table_exists($p . 'invoices')) {
+            $this->db->query(
+                "UPDATE `{$p}kv_production_orders` p
+                 INNER JOIN `{$p}invoices` i ON i.id = p.invoice_id
+                 SET p.stage = 'completed', p.updated_at = ?
+                 WHERE i.status = 2 AND p.stage != 'completed'",
+                [date('Y-m-d H:i:s')]
+            );
+        }
+
         // Compute real per-stage totals
         $countRows = $this->db
             ->select('stage, COUNT(*) AS cnt', false)

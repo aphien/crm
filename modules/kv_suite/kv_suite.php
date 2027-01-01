@@ -5,12 +5,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 7.9.4
+Version: 8.0.2
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '7.9.4');
+define('KV_SUITE_ASSETS_VER', '8.0.2');
 
 // Global backend safeguard: normalize Indonesian thousand-dot money strings (e.g. "3.000.000" -> "3000000")
 // on known money POST fields so all forms, AJAX calls, invoices, payments, expenses & payroll save exact amounts.
@@ -60,6 +60,7 @@ hooks()->add_filter('get_dashboard_widgets', 'kv_suite_add_dashboard_widget');
 // Auto-update SPK stage to 'completed' (Selesai) when linked invoice is PAID
 hooks()->add_action('invoice_status_changed', 'kv_suite_auto_complete_spk_on_invoice_paid', 20);
 hooks()->add_action('after_payment_added', 'kv_suite_auto_complete_spk_on_payment_added', 20);
+hooks()->add_action('after_payment_updated', 'kv_suite_auto_complete_spk_on_payment_updated', 20);
 hooks()->add_action('after_invoice_updated', 'kv_suite_auto_complete_spk_on_invoice_updated', 20);
 
 // Ayasa Light & Dark UI + App Icons + PWA Manifest hooks
@@ -816,6 +817,24 @@ function kv_suite_auto_complete_spk_on_payment_added($paymentId)
 
     $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
     $CI->kv_suite_model->complete_production_for_paid_invoice($invId);
+}
+
+/**
+ * Fallback trigger after a payment is updated: if the invoice is now PAID, mark linked SPK as completed.
+ */
+function kv_suite_auto_complete_spk_on_payment_updated($data)
+{
+    $payId = is_array($data) ? (int) ($data['id'] ?? 0) : (int) $data;
+    if ($payId <= 0) {
+        return;
+    }
+    $CI = &get_instance();
+    $row = $CI->db->select('invoiceid')->where('id', $payId)->get(db_prefix() . 'invoicepaymentrecords')->row();
+    if (!$row || empty($row->invoiceid)) {
+        return;
+    }
+    $CI->load->model(KV_SUITE_MODULE_NAME . '/kv_suite_model');
+    $CI->kv_suite_model->complete_production_for_paid_invoice((int) $row->invoiceid);
 }
 
 /**

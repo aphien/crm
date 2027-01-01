@@ -1325,6 +1325,92 @@
                 setTimeout(recalcLayoutAndTables, 260);
             });
         }
+
+        // Allow Bootstrap 3 modals to interact cleanly with .xdsoft_datetimepicker popups on <body>
+        if (window.jQuery && window.jQuery.fn && window.jQuery.fn.modal && window.jQuery.fn.modal.Constructor) {
+            var _origEnforceFocus = window.jQuery.fn.modal.Constructor.prototype.enforceFocus;
+            if (_origEnforceFocus && !_origEnforceFocus._kvPatched) {
+                window.jQuery.fn.modal.Constructor.prototype.enforceFocus = function () {
+                    var modalThis = this;
+                    window.jQuery(document)
+                        .off('focusin.bs.modal')
+                        .on('focusin.bs.modal', function (e) {
+                            if (
+                                document !== e.target &&
+                                modalThis.$element[0] !== e.target &&
+                                !modalThis.$element.has(e.target).length &&
+                                !window.jQuery(e.target).closest('.xdsoft_datetimepicker').length
+                            ) {
+                                modalThis.$element.trigger('focus');
+                            }
+                        });
+                };
+                window.jQuery.fn.modal.Constructor.prototype.enforceFocus._kvPatched = true;
+            }
+        }
+
+        // Unify all native <input type="date"> into the exact same sleek .form-control.datepicker
+        // (xdsoft_datetimepicker + .input-group.date calendar icon) used on the Invoice form.
+        function kvUpgradeDatePickers(scope) {
+            if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.datetimepicker) return;
+            var $ = window.jQuery;
+            var $root = scope ? $(scope) : $(document);
+            $root.find('input[type="date"], input.datepicker').each(function () {
+                var $inp = $(this);
+                var isNativeDate = (String($inp.attr('type') || '').toLowerCase() === 'date');
+                if (!isNativeDate && $inp.data('kvDpModalReady')) return;
+                if (isNativeDate && $inp.data('kvDpUpgraded')) return;
+
+                if (isNativeDate) {
+                    $inp.data('kvDpUpgraded', true);
+                    var curVal = $inp.val() || $inp.attr('value') || '';
+                    try { this.type = 'text'; } catch (e) { $inp.attr('type', 'text'); }
+                    $inp.addClass('form-control datepicker');
+                    $inp.attr('autocomplete', 'off');
+                    if (!$inp.attr('placeholder')) $inp.attr('placeholder', 'YYYY-MM-DD');
+                    if (curVal) $inp.val(curVal);
+
+                    if (!$inp.parent().hasClass('input-group')) {
+                        $inp.wrap('<div class="input-group date"></div>');
+                        var $addon = $('<div class="input-group-addon"><i class="fa-regular fa-calendar calendar-icon" aria-hidden="true"></i></div>');
+                        $inp.after($addon);
+                        $addon.on('click', function (ev) {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            $inp.trigger('focus').datetimepicker('show');
+                        });
+                    }
+
+                    try {
+                        $inp.datetimepicker({
+                            format: 'Y-m-d',
+                            timepicker: false,
+                            scrollInput: false,
+                            scrollMonth: false,
+                            closeOnDateSelect: true,
+                            dayOfWeekStart: 1,
+                            lazyInit: false,
+                            onShow: function () {
+                                var v = $inp.val();
+                                if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                                    this.setOptions({ value: v });
+                                }
+                            }
+                        });
+                    } catch (e) {}
+                }
+                $inp.data('kvDpModalReady', true);
+            });
+        }
+        kvUpgradeDatePickers(document);
+        if (window.jQuery) {
+            window.jQuery(document).on('shown.bs.modal', '.modal', function () {
+                kvUpgradeDatePickers(this);
+            });
+            window.jQuery(document).on('hide.bs.modal', '.modal', function () {
+                window.jQuery('.xdsoft_datetimepicker').hide();
+            });
+        }
     }
 
     if (document.readyState === 'loading') {
