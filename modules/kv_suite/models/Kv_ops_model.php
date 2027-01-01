@@ -100,6 +100,24 @@ class Kv_ops_model extends App_Model
             }
             $this->backfill_empty_skus();
         }
+        if (!$this->db->table_exists($p . 'kv_cashbook_entries')) {
+            $this->db->query("CREATE TABLE `{$p}kv_cashbook_entries` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT,
+                `entry_date` DATE NOT NULL,
+                `account_key` VARCHAR(60) NOT NULL,
+                `account_name` VARCHAR(120) NOT NULL,
+                `entry_type` VARCHAR(25) NOT NULL DEFAULT 'in',
+                `amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                `description` VARCHAR(255) NULL,
+                `transfer_group` VARCHAR(40) NULL,
+                `staff_id` INT(11) NULL,
+                `created_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_kv_cb_date` (`entry_date`),
+                KEY `idx_kv_cb_acc` (`account_key`),
+                KEY `idx_kv_cb_grp` (`transfer_group`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        }
     }
 
     /**
@@ -876,5 +894,501 @@ class Kv_ops_model extends App_Model
             return false;
         }
         return $this->db->where('id', $oid)->delete($p . 'kv_reseller_orders');
+    }
+
+    // =========================================================================
+    // 5. KALENDER JADWAL PRODUKSI & PENGIRIMAN (DEADLINE CALENDAR)
+    // =========================================================================
+
+    public function get_deadline_calendar($year = null, $month = null, $filter = 'all')
+    {
+        $p     = db_prefix();
+        $year  = ($year && (int) $year >= 2020 && (int) $year <= 2035) ? (int) $year : (int) date('Y');
+        $month = ($month && (int) $month >= 1 && (int) $month <= 12) ? (int) $month : (int) date('n');
+        $start = sprintf('%04d-%02d-01', $year, $month);
+        $end   = date('Y-m-t', strtotime($start));
+        $today = date('Y-m-d');
+        $tmrw  = date('Y-m-d', strtotime('+1 day'));
+
+        $eventsByDay = [];
+        $dailyQty    = [];
+        $dailySpkCnt = [];
+        $kpi = [
+            'spk_month'    => 0,
+            'spk_urgent'   => 0,
+            'spk_due_soon' => 0,
+            'ship_month'   => 0,
+        ];
+
+        // 1. SPK Production Deadlines
+        if (($filter === 'all' || $filter === 'spk') && $this->db->table_exists($p . 'kv_production_orders')) {
+            $spks = $this->db->select('p.id, p.spk_number, p.title, p.qty_total, p.stage, p.priority, p.deadline_date, p.invoice_id, c.company AS client_name', false)
+                ->from($p . 'kv_production_orders p')
+                ->join($p . 'clients c', 'c.userid = p.client_id', 'left')
+                ->where('p.deadline_date >=', $start)
+                ->where('p.deadline_date <=', $end)
+                ->order_by('p.deadline_date', 'ASC')
+                ->order_by('FIELD(p.priority, "express","urgent","normal")', '', false)
+                ->get()->result_array();
+
+            $stages = function_exists('kv_production_stages') ? kv_production_stages() : [];
+            foreach ($spks as $s) {
+                $d = substr((string) $s['deadline_date'], 0, 10);
+                $st = (string) ($s['stage'] ?? 'design_queue');
+                $pr = (string) ($s['priority'] ?? 'normal');
+                $isDone = ($st === 'completed');
+
+                $kpi['spk_month']++;
+                if (!$isDone && in_array($pr, ['express', 'urgent'], true)) {
+                    $kpi['spk_urgent']++;
+                }
+                if (!$isDone && $d <= $tmrw && $d >= $today) {
+                    $kpi['spk_due_soon']++;
+                }
+
+                $color = '#2563eb';
+                $bg    = '#eff6ff';
+                if ($isDone) {
+                    $color = '#047857';
+                    $bg    = '#ecfdf5';
+                } elseif ($pr === 'express' || ($d < $today && !$isDone)) {
+                    $color = '#b91c1c';
+                    $bg    = '#fef2f2';
+                } elseif ($pr === 'urgent') {
+                    $color = '#b45309';
+                    $bg    = '#fffbeb';
+                }
+
+                $dailySpkCnt[$d] = ($dailySpkCnt[$d] ?? 0) + 1;
+                $dailyQty[$d]    = ($dailyQty[$d] ?? 0) + (int) ($s['qty_total'] ?? 0);
+
+                $eventsByDay[$d][] = [
+                    'kind'        => 'spk',
+                    'id'          => (int) $s['id'],
+                    'date'        => $d,
+                    'code'        => (string) ($s['spk_number'] ?: ('SPK-' . $s['id'])),
+                    'title'       => (string) ($s['title'] ?: 'Pesanan Produksi'),
+                    'client_name' => (string) ($s['client_name'] ?: '-'),
+                    'qty'         => (int) ($s['qty_total'] ?? 0),
+                    'stage'       => $st,
+                    'stage_label' => (string) ($stages[$st]['label'] ?? $st),
+                    'priority'    => $pr,
+                    'color'       => $color,
+                    'bg'          => $bg,
+                    'url_main'    => admin_url('kv_suite/production'),
+                    'url_print'   => admin_url('kv_suite/print_spk/' . (int) $s['id']),
+                ];
+            }
+        }
+
+        // 2. Shipments Schedule
+        if (($filter === 'all' || $filter === 'shipping') && $this->db->table_exists($p . 'kv_shipments')) {
+            $ships = $this->db->select('s.id, s.courier, s.tracking_number, s.status, s.shipped_at, s.created_at, s.recipient_name, c.company AS client_name', false)
+                ->from($p . 'kv_shipments s')
+                ->join($p . 'clients c', 'c.userid = s.client_id', 'left')
+                ->where("DATE(COALESCE(s.shipped_at, s.created_at)) >=", $start)
+                ->where("DATE(COALESCE(s.shipped_at, s.created_at)) <=", $end)
+                ->order_by('s.id', 'DESC')
+                ->get()->result_array();
+
+            $shipStatuses = function_exists('kv_shipment_statuses') ? kv_shipment_statuses() : [];
+            foreach ($ships as $sh) {
+                $rawD = !empty($sh['shipped_at']) ? $sh['shipped_at'] : $sh['created_at'];
+                $d = substr((string) $rawD, 0, 10);
+                $st = (string) ($sh['status'] ?? 'packing');
+                $kpi['ship_month']++;
+
+                $eventsByDay[$d][] = [
+                    'kind'        => 'shipping',
+                    'id'          => (int) $sh['id'],
+                    'date'        => $d,
+                    'code'        => (string) ($sh['courier'] ?: 'Pengiriman'),
+                    'title'       => (string) ($sh['tracking_number'] ? ('Resi: ' . $sh['tracking_number']) : ('Kirim #' . $sh['id'])),
+                    'client_name' => (string) ($sh['recipient_name'] ?: ($sh['client_name'] ?: '-')),
+                    'qty'         => 0,
+                    'stage'       => $st,
+                    'stage_label' => (string) ($shipStatuses[$st]['label'] ?? ucfirst($st)),
+                    'priority'    => 'normal',
+                    'color'       => '#0f766e',
+                    'bg'          => '#f0fdfa',
+                    'url_main'    => admin_url('kv_suite/shipping'),
+                    'url_print'   => admin_url('kv_suite/print_label/' . (int) $sh['id']),
+                ];
+            }
+        }
+
+        return [
+            'year'          => $year,
+            'month'         => $month,
+            'start'         => $start,
+            'end'           => $end,
+            'days_in_month' => (int) date('t', strtotime($start)),
+            'first_dow'     => (int) date('N', strtotime($start)), // 1 (Mon) .. 7 (Sun)
+            'events_by_day' => $eventsByDay,
+            'daily_qty'     => $dailyQty,
+            'daily_spk_cnt' => $dailySpkCnt,
+            'kpi'           => $kpi,
+        ];
+    }
+
+    // =========================================================================
+    // 6. BUKU KAS & REKONSILIASI SALDO PER REKENING BANK / TUNAI
+    // =========================================================================
+
+    public function get_cashbook_accounts()
+    {
+        $p = db_prefix();
+        $accounts = [];
+
+        if ($this->db->table_exists($p . 'payment_modes')) {
+            $modes = $this->db->where('active', 1)->order_by('id', 'ASC')->get($p . 'payment_modes')->result_array();
+            foreach ($modes as $m) {
+                $id = (string) (int) $m['id'];
+                $name = trim((string) ($m['name'] ?? ''));
+                if ($name === '') continue;
+                $color = '#071A3F';
+                $low = strtolower($name);
+                if (strpos($low, 'bca') !== false) $color = '#005BAA';
+                elseif (strpos($low, 'bri') !== false) $color = '#00529B';
+                elseif (strpos($low, 'mandiri') !== false) $color = '#D97706';
+                elseif (strpos($low, 'bni') !== false) $color = '#EA580C';
+                elseif (strpos($low, 'bsi') !== false) $color = '#00A39D';
+                elseif (strpos($low, 'tunai') !== false || strpos($low, 'cash') !== false) $color = '#059669';
+                $accounts['pm_' . $id] = [
+                    'key'        => 'pm_' . $id,
+                    'mode_id'    => (int) $m['id'],
+                    'name'       => $name,
+                    'color'      => $color,
+                    'opening'    => 0.0,
+                    'in_total'   => 0.0,
+                    'out_total'  => 0.0,
+                    'balance'    => 0.0,
+                ];
+            }
+        }
+
+        // Always provide Kas Tunai fallback if not in payment_modes
+        $hasCash = false;
+        foreach ($accounts as $a) {
+            $low = strtolower($a['name']);
+            if (strpos($low, 'tunai') !== false || strpos($low, 'cash') !== false) {
+                $hasCash = true;
+                break;
+            }
+        }
+        if (!$hasCash) {
+            $accounts['kas_tunai'] = [
+                'key'       => 'kas_tunai',
+                'mode_id'   => 0,
+                'name'      => 'Kas Tunai Workshop',
+                'color'     => '#059669',
+                'opening'   => 0.0,
+                'in_total'  => 0.0,
+                'out_total' => 0.0,
+                'balance'   => 0.0,
+            ];
+        }
+
+        return $accounts;
+    }
+
+    public function get_cashbook_summary($dateFrom = '', $dateTo = '', $accountFilter = '')
+    {
+        $p = db_prefix();
+        if ($dateFrom === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom)) {
+            $dateFrom = date('Y-m-01');
+        }
+        if ($dateTo === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+            $dateTo = date('Y-m-t');
+        }
+
+        $accounts = $this->get_cashbook_accounts();
+        $modeIdToKey = [];
+        foreach ($accounts as $k => $acc) {
+            if ($acc['mode_id'] > 0) {
+                $modeIdToKey[(string) $acc['mode_id']] = $k;
+            }
+        }
+        $defaultCashKey = isset($accounts['kas_tunai']) ? 'kas_tunai' : array_key_first($accounts);
+
+        $resolveKey = function ($modeVal) use ($modeIdToKey, $accounts, $defaultCashKey) {
+            $mv = trim((string) $modeVal);
+            if ($mv !== '' && isset($modeIdToKey[$mv])) {
+                return $modeIdToKey[$mv];
+            }
+            if ($mv !== '' && isset($accounts[$mv])) {
+                return $mv;
+            }
+            return $defaultCashKey;
+        };
+
+        $ledger = [];
+
+        // 1. All-time balances per account + period ledger from Invoice Payments (Kas Masuk)
+        $payRows = $this->db->select('pr.id, pr.invoiceid, pr.amount, pr.paymentmode, pr.date, pr.note, i.prefix, i.number, c.company AS client_name', false)
+            ->from($p . 'invoicepaymentrecords pr')
+            ->join($p . 'invoices i', 'i.id = pr.invoiceid', 'left')
+            ->join($p . 'clients c', 'c.userid = i.clientid', 'left')
+            ->where('pr.date <=', $dateTo)
+            ->order_by('pr.date', 'DESC')
+            ->order_by('pr.id', 'DESC')
+            ->get()->result_array();
+
+        foreach ($payRows as $pr) {
+            $k = $resolveKey($pr['paymentmode']);
+            if (!$k || !isset($accounts[$k])) continue;
+            $amt = (float) $pr['amount'];
+            $d   = substr((string) $pr['date'], 0, 10);
+            if ($d < $dateFrom) {
+                $accounts[$k]['opening'] += $amt;
+            } else {
+                $accounts[$k]['in_total'] += $amt;
+                if ($accountFilter === '' || $accountFilter === $k) {
+                    $invNo = ($pr['prefix'] ?? 'INV-') . str_pad((string) ($pr['number'] ?? $pr['invoiceid']), 5, '0', STR_PAD_LEFT);
+                    $ledger[] = [
+                        'date'         => $d,
+                        'sort_id'      => 1000000 + (int) $pr['id'],
+                        'account_key'  => $k,
+                        'account_name' => $accounts[$k]['name'],
+                        'source'       => 'Pembayaran Faktur',
+                        'source_badge' => 'success',
+                        'description'  => $invNo . ' - ' . ($pr['client_name'] ?: 'Pelanggan') . (!empty($pr['note']) ? ' (' . $pr['note'] . ')' : ''),
+                        'in'           => $amt,
+                        'out'          => 0.0,
+                        'entry_id'     => 0,
+                        'link'         => admin_url('payments/payment/' . (int) $pr['id']),
+                    ];
+                }
+            }
+        }
+
+        // 2. Expenses (Kas Keluar)
+        $expRows = $this->db->select('e.id, e.amount, e.paymentmode, e.date, e.expense_name, e.note, c.name AS cat_name', false)
+            ->from($p . 'expenses e')
+            ->join($p . 'expenses_categories c', 'c.id = e.category', 'left')
+            ->where('e.date <=', $dateTo)
+            ->order_by('e.date', 'DESC')
+            ->order_by('e.id', 'DESC')
+            ->get()->result_array();
+
+        foreach ($expRows as $ex) {
+            $k = $resolveKey($ex['paymentmode']);
+            if (!$k || !isset($accounts[$k])) continue;
+            $amt = (float) $ex['amount'];
+            $d   = substr((string) $ex['date'], 0, 10);
+            if ($d < $dateFrom) {
+                $accounts[$k]['opening'] -= $amt;
+            } else {
+                $accounts[$k]['out_total'] += $amt;
+                if ($accountFilter === '' || $accountFilter === $k) {
+                    $desc = trim((string) ($ex['expense_name'] ?: ($ex['cat_name'] ?: 'Pengeluaran')));
+                    if (!empty($ex['note'])) {
+                        $desc .= ' - ' . $ex['note'];
+                    }
+                    $ledger[] = [
+                        'date'         => $d,
+                        'sort_id'      => 2000000 + (int) $ex['id'],
+                        'account_key'  => $k,
+                        'account_name' => $accounts[$k]['name'],
+                        'source'       => 'Pengeluaran',
+                        'source_badge' => 'danger',
+                        'description'  => $desc,
+                        'in'           => 0.0,
+                        'out'          => $amt,
+                        'entry_id'     => 0,
+                        'link'         => admin_url('expenses/list_expenses/' . (int) $ex['id']),
+                    ];
+                }
+            }
+        }
+
+        // 3. Manual Cashbook Entries (Saldo Awal, Mutasi Manual, Pindah Buku)
+        if ($this->db->table_exists($p . 'kv_cashbook_entries')) {
+            $cbRows = $this->db->where('entry_date <=', $dateTo)
+                ->order_by('entry_date', 'DESC')
+                ->order_by('id', 'DESC')
+                ->get($p . 'kv_cashbook_entries')->result_array();
+
+            foreach ($cbRows as $cb) {
+                $k = $resolveKey($cb['account_key']);
+                if (!$k || !isset($accounts[$k])) continue;
+                $amt  = (float) $cb['amount'];
+                $type = (string) $cb['entry_type'];
+                $d    = substr((string) $cb['entry_date'], 0, 10);
+                $isIn = in_array($type, ['opening', 'in', 'transfer_in'], true);
+
+                if ($type === 'opening' || $d < $dateFrom) {
+                    $accounts[$k]['opening'] += ($isIn ? $amt : -$amt);
+                } else {
+                    if ($isIn) {
+                        $accounts[$k]['in_total'] += $amt;
+                    } else {
+                        $accounts[$k]['out_total'] += $amt;
+                    }
+                }
+
+                if ($d >= $dateFrom && ($accountFilter === '' || $accountFilter === $k)) {
+                    $srcMap = [
+                        'opening'      => ['Saldo Awal', 'info'],
+                        'in'           => ['Kas Masuk Manual', 'success'],
+                        'out'          => ['Kas Keluar Manual', 'warning'],
+                        'transfer_in'  => ['Pindah Buku (Masuk)', 'primary'],
+                        'transfer_out' => ['Pindah Buku (Keluar)', 'default'],
+                    ];
+                    $sm = $srcMap[$type] ?? ['Mutasi Kas', 'default'];
+                    $ledger[] = [
+                        'date'         => $d,
+                        'sort_id'      => 3000000 + (int) $cb['id'],
+                        'account_key'  => $k,
+                        'account_name' => $accounts[$k]['name'],
+                        'source'       => $sm[0],
+                        'source_badge' => $sm[1],
+                        'description'  => (string) ($cb['description'] ?: $sm[0]),
+                        'in'           => $isIn ? $amt : 0.0,
+                        'out'          => $isIn ? 0.0 : $amt,
+                        'entry_id'     => (int) $cb['id'],
+                        'link'         => '',
+                    ];
+                }
+            }
+        }
+
+        // Compute ending balance per account & grand totals
+        $grandBalance = 0.0;
+        $periodIn     = 0.0;
+        $periodOut    = 0.0;
+        foreach ($accounts as &$acc) {
+            $acc['balance'] = $acc['opening'] + $acc['in_total'] - $acc['out_total'];
+            $grandBalance += $acc['balance'];
+            if ($accountFilter === '' || $accountFilter === $acc['key']) {
+                $periodIn  += $acc['in_total'];
+                $periodOut += $acc['out_total'];
+            }
+        }
+        unset($acc);
+
+        usort($ledger, function ($a, $b) {
+            if ($a['date'] === $b['date']) {
+                return $b['sort_id'] <=> $a['sort_id'];
+            }
+            return strcmp($b['date'], $a['date']);
+        });
+
+        return [
+            'date_from'     => $dateFrom,
+            'date_to'       => $dateTo,
+            'account'       => $accountFilter,
+            'accounts'      => $accounts,
+            'ledger'        => array_slice($ledger, 0, 250),
+            'grand_balance' => $grandBalance,
+            'period_in'     => $periodIn,
+            'period_out'    => $periodOut,
+            'period_net'    => $periodIn - $periodOut,
+        ];
+    }
+
+    public function save_cashbook_entry(array $data, $staffId = 0)
+    {
+        $p = db_prefix();
+        $accounts = $this->get_cashbook_accounts();
+        $accKey = trim((string) ($data['account_key'] ?? ''));
+        if (!isset($accounts[$accKey])) {
+            return false;
+        }
+        $rawAmt = trim((string) ($data['amount'] ?? '0'));
+        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawAmt)) {
+            $rawAmt = str_replace('.', '', $rawAmt);
+        }
+        $amt = abs((float) $rawAmt);
+        if ($amt <= 0) {
+            return false;
+        }
+        $type = trim((string) ($data['entry_type'] ?? 'in'));
+        if (!in_array($type, ['opening', 'in', 'out'], true)) {
+            $type = 'in';
+        }
+        $date = trim((string) ($data['entry_date'] ?? date('Y-m-d')));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $date = date('Y-m-d');
+        }
+        $this->db->insert($p . 'kv_cashbook_entries', [
+            'entry_date'     => $date,
+            'account_key'    => $accKey,
+            'account_name'   => $accounts[$accKey]['name'],
+            'entry_type'     => $type,
+            'amount'         => $amt,
+            'description'    => trim((string) ($data['description'] ?? '')),
+            'transfer_group' => null,
+            'staff_id'       => (int) $staffId,
+            'created_at'     => date('Y-m-d H:i:s'),
+        ]);
+        return (int) $this->db->insert_id();
+    }
+
+    public function transfer_cashbook(array $data, $staffId = 0)
+    {
+        $p = db_prefix();
+        $accounts = $this->get_cashbook_accounts();
+        $fromKey = trim((string) ($data['from_account'] ?? ''));
+        $toKey   = trim((string) ($data['to_account'] ?? ''));
+        if (!isset($accounts[$fromKey]) || !isset($accounts[$toKey]) || $fromKey === $toKey) {
+            return false;
+        }
+        $rawAmt = trim((string) ($data['amount'] ?? '0'));
+        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawAmt)) {
+            $rawAmt = str_replace('.', '', $rawAmt);
+        }
+        $amt = abs((float) $rawAmt);
+        if ($amt <= 0) {
+            return false;
+        }
+        $date = trim((string) ($data['entry_date'] ?? date('Y-m-d')));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $date = date('Y-m-d');
+        }
+        $note = trim((string) ($data['description'] ?? ''));
+        $grp  = 'TRF-' . date('YmdHis') . '-' . bin2hex(random_bytes(2));
+        $now  = date('Y-m-d H:i:s');
+
+        $this->db->insert($p . 'kv_cashbook_entries', [
+            'entry_date'     => $date,
+            'account_key'    => $fromKey,
+            'account_name'   => $accounts[$fromKey]['name'],
+            'entry_type'     => 'transfer_out',
+            'amount'         => $amt,
+            'description'    => 'Pindah buku ke ' . $accounts[$toKey]['name'] . ($note !== '' ? ' - ' . $note : ''),
+            'transfer_group' => $grp,
+            'staff_id'       => (int) $staffId,
+            'created_at'     => $now,
+        ]);
+        $this->db->insert($p . 'kv_cashbook_entries', [
+            'entry_date'     => $date,
+            'account_key'    => $toKey,
+            'account_name'   => $accounts[$toKey]['name'],
+            'entry_type'     => 'transfer_in',
+            'amount'         => $amt,
+            'description'    => 'Pindah buku dari ' . $accounts[$fromKey]['name'] . ($note !== '' ? ' - ' . $note : ''),
+            'transfer_group' => $grp,
+            'staff_id'       => (int) $staffId,
+            'created_at'     => $now,
+        ]);
+        return true;
+    }
+
+    public function delete_cashbook_entry($id)
+    {
+        $p = db_prefix();
+        $eid = (int) $id;
+        if ($eid <= 0) {
+            return false;
+        }
+        $row = $this->db->where('id', $eid)->get($p . 'kv_cashbook_entries')->row_array();
+        if (!$row) {
+            return false;
+        }
+        if (!empty($row['transfer_group'])) {
+            return $this->db->where('transfer_group', $row['transfer_group'])->delete($p . 'kv_cashbook_entries');
+        }
+        return $this->db->where('id', $eid)->delete($p . 'kv_cashbook_entries');
     }
 }

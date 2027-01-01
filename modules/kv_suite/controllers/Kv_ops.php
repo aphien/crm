@@ -348,4 +348,97 @@ class Kv_ops extends AdminController
         $data['stages'] = kv_production_stages();
         $this->load->view('kv_suite/spk_scan', $data);
     }
+
+    // =========================================================================
+    // 6. KALENDER JADWAL PRODUKSI & PENGIRIMAN (DEADLINE CALENDAR)
+    // =========================================================================
+
+    public function calendar()
+    {
+        if (!is_admin() && !has_permission('kv_production', '', 'view') && !has_permission('kv_shipping', '', 'view')) {
+            access_denied('kv_production');
+        }
+        $year   = (int) ($this->input->get('year') ?: date('Y'));
+        $month  = (int) ($this->input->get('month') ?: date('n'));
+        $filter = trim((string) ($this->input->get('filter') ?: 'all'));
+        if (!in_array($filter, ['all', 'spk', 'shipping'], true)) {
+            $filter = 'all';
+        }
+
+        $data['title']  = 'Kalender Jadwal Produksi & Pengiriman';
+        $data['filter'] = $filter;
+        $data['cal']    = $this->kv_ops_model->get_deadline_calendar($year, $month, $filter);
+        $this->load->view('kv_suite/deadline_calendar', $data);
+    }
+
+    // =========================================================================
+    // 7. BUKU KAS & REKONSILIASI SALDO PER REKENING BANK / TUNAI
+    // =========================================================================
+
+    public function cashbook()
+    {
+        $this->require_access('kv_cashbook', 'view');
+        $dateFrom = trim((string) ($this->input->get('date_from') ?: date('Y-m-01')));
+        $dateTo   = trim((string) ($this->input->get('date_to') ?: date('Y-m-t')));
+        $account  = trim((string) ($this->input->get('account') ?: ''));
+
+        $data['title'] = 'Buku Kas & Rekonsiliasi Saldo Rekening';
+        $data['cb']    = $this->kv_ops_model->get_cashbook_summary($dateFrom, $dateTo, $account);
+        $this->load->view('kv_suite/cashbook', $data);
+    }
+
+    public function save_cashbook_entry()
+    {
+        $this->require_access('kv_cashbook', 'create');
+        if ($this->input->post()) {
+            $ok = $this->kv_ops_model->save_cashbook_entry($this->input->post(), get_staff_user_id());
+            set_alert($ok ? 'success' : 'warning', $ok ? 'Mutasi buku kas berhasil disimpan.' : 'Pilih rekening dan isi nominal yang valid.');
+        }
+        redirect(admin_url('kv_suite/kv_ops/cashbook'));
+    }
+
+    public function transfer_cashbook()
+    {
+        $this->require_access('kv_cashbook', 'create');
+        if ($this->input->post()) {
+            $ok = $this->kv_ops_model->transfer_cashbook($this->input->post(), get_staff_user_id());
+            set_alert($ok ? 'success' : 'warning', $ok ? 'Pindah buku antar rekening berhasil dicatat.' : 'Rekening asal, tujuan (harus berbeda), dan nominal wajib valid.');
+        }
+        redirect(admin_url('kv_suite/kv_ops/cashbook'));
+    }
+
+    public function delete_cashbook_entry($id)
+    {
+        $this->require_access('kv_cashbook', 'delete');
+        $ok = $this->kv_ops_model->delete_cashbook_entry((int) $id);
+        set_alert($ok ? 'success' : 'warning', $ok ? 'Mutasi kas manual berhasil dihapus.' : 'Gagal menghapus mutasi kas.');
+        redirect(admin_url('kv_suite/kv_ops/cashbook'));
+    }
+
+    public function export_cashbook_csv()
+    {
+        $this->require_access('kv_cashbook', 'view');
+        $dateFrom = trim((string) ($this->input->get('date_from') ?: date('Y-m-01')));
+        $dateTo   = trim((string) ($this->input->get('date_to') ?: date('Y-m-t')));
+        $account  = trim((string) ($this->input->get('account') ?: ''));
+        $cb = $this->kv_ops_model->get_cashbook_summary($dateFrom, $dateTo, $account);
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="buku_kas_' . $cb['date_from'] . '_sd_' . $cb['date_to'] . '.csv"');
+        $out = fopen('php://output', 'w');
+        fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        fputcsv($out, ['Tanggal', 'Rekening', 'Sumber', 'Keterangan', 'Kas Masuk (Rp)', 'Kas Keluar (Rp)']);
+        foreach ($cb['ledger'] as $row) {
+            fputcsv($out, [
+                $row['date'],
+                $row['account_name'],
+                $row['source'],
+                $row['description'],
+                $row['in'] > 0 ? round($row['in'], 0) : 0,
+                $row['out'] > 0 ? round($row['out'], 0) : 0,
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
 }

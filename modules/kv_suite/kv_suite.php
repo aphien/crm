@@ -213,6 +213,15 @@ function kv_suite_init_menu_items()
         ]);
     }
 
+    if (has_permission('kv_production', '', 'view') || has_permission('kv_shipping', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-calendar', [
+            'name'     => 'Kalender Produksi',
+            'href'     => admin_url('kv_suite/kv_ops/calendar'),
+            'position' => 24,
+            'icon'     => 'fa-solid fa-calendar-days',
+        ]);
+    }
+
     if (has_permission('kv_shipping', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-shipping', [
             'name'     => 'Pengiriman & Resi',
@@ -237,6 +246,15 @@ function kv_suite_init_menu_items()
             'href'     => admin_url('kv_suite/payroll'),
             'position' => 34,
             'icon'     => 'fa-solid fa-money-check-dollar',
+        ]);
+    }
+
+    if (has_permission('kv_cashbook', '', 'view')) {
+        $CI->app_menu->add_sidebar_menu_item('kv-cashbook', [
+            'name'     => 'Buku Kas & Saldo',
+            'href'     => admin_url('kv_suite/kv_ops/cashbook'),
+            'position' => 36,
+            'icon'     => 'fa-solid fa-wallet',
         ]);
     }
 
@@ -608,42 +626,50 @@ function kv_suite_sync_staff_permissions($permissions, $data = [])
                 'view' => 'Tampilkan Menu, Grafik & Ekspor CSV Laba Rugi',
             ],
         ],
+        'kv_cashbook' => [
+            'name'         => '15. Buku Kas & Saldo Rekening',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu, Rekonsiliasi Saldo & Ekspor CSV',
+                'create' => 'Catat Saldo Awal, Mutasi Kas & Pindah Buku',
+                'delete' => 'Hapus Mutasi Kas Manual / Pindah Buku',
+            ],
+        ],
         'reports' => [
-            'name'         => '15. Laporan Keuangan',
+            'name'         => '16. Laporan Keuangan',
             'capabilities' => [
                 'view' => 'Tampilkan Menu & Lihat Laporan Keuangan',
             ],
         ],
         'kv_backup' => [
-            'name'         => '16. Cadangan & Ekspor',
+            'name'         => '17. Cadangan & Ekspor',
             'capabilities' => [
                 'view' => 'Tampilkan Menu Cadangan Basis Data, Ekspor CSV & Log Aktivitas',
             ],
         ],
         'kv_logos' => [
-            'name'         => '17. Pengaturan: Logo Ekspedisi & Bank',
+            'name'         => '18. Pengaturan: Logo Ekspedisi & Bank',
             'capabilities' => [
                 'view' => 'Tampilkan Menu Pengaturan Logo Ekspedisi & Bank',
                 'edit' => 'Unggah, Aktif/Nonaktifkan & Hapus Logo Ekspedisi/Bank',
             ],
         ],
         'kv_updater' => [
-            'name'         => '18. Pengaturan: Update Pembaruan (GitHub)',
+            'name'         => '19. Pengaturan: Update Pembaruan (GitHub)',
             'capabilities' => [
                 'view' => 'Tampilkan Menu & Cek Pembaruan GitHub',
                 'edit' => 'Simpan Konfigurasi & Terapkan Update Pembaruan',
             ],
         ],
         'staff' => [
-            'name'         => '19. Pengaturan: Staf & Admin',
+            'name'         => '20. Pengaturan: Staf & Admin',
             'capabilities' => $crudFull,
         ],
         'roles' => [
-            'name'         => '20. Pengaturan: Hak Akses (Role)',
+            'name'         => '21. Pengaturan: Hak Akses (Role)',
             'capabilities' => $crudFull,
         ],
         'settings' => [
-            'name'         => '21. Pengaturan: Pengaturan Umum',
+            'name'         => '22. Pengaturan: Pengaturan Umum',
             'capabilities' => [
                 'view' => 'Tampilkan Menu Pengaturan Umum',
                 'edit' => 'Simpan Perubahan Pengaturan Umum',
