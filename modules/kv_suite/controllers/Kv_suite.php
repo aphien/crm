@@ -1004,6 +1004,12 @@ class Kv_suite extends AdminController
         }
         if ($this->input->method() === 'post') {
             $post = $this->input->post();
+            if (isset($post['estimated_value'])) {
+                $rawEst = trim((string) $post['estimated_value']);
+                if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawEst)) {
+                    $post['estimated_value'] = str_replace('.', '', $rawEst);
+                }
+            }
             $id   = !empty($post['id']) ? (int) $post['id'] : null;
             $this->kv_suite_model->save_followup($post, $id);
             set_alert('success', 'Prospek & jadwal follow-up berhasil disimpan.');
@@ -1053,11 +1059,15 @@ class Kv_suite extends AdminController
                 if (trim((string) ($descs[$i] ?? '')) === '') {
                     continue;
                 }
+                $rawRate = trim((string) ($rates[$i] ?? '0'));
+                if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawRate)) {
+                    $rawRate = str_replace('.', '', $rawRate);
+                }
                 $items[] = [
                     'description'      => $descs[$i],
                     'long_description' => $longs[$i] ?? '',
                     'qty'              => $qtys[$i] ?? 1,
-                    'rate'             => $rates[$i] ?? 0,
+                    'rate'             => (float) $rawRate,
                     'unit'             => $units[$i] ?? 'Pcs',
                 ];
             }
@@ -1091,11 +1101,15 @@ class Kv_suite extends AdminController
                 if (trim((string) ($descs[$i] ?? '')) === '') {
                     continue;
                 }
+                $rawRate = trim((string) ($rates[$i] ?? '0'));
+                if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawRate)) {
+                    $rawRate = str_replace('.', '', $rawRate);
+                }
                 $items[] = [
                     'description'      => $descs[$i],
                     'long_description' => $longs[$i] ?? '',
                     'qty'              => $qtys[$i] ?? 1,
-                    'rate'             => $rates[$i] ?? 0,
+                    'rate'             => (float) $rawRate,
                     'unit'             => $units[$i] ?? 'Pcs',
                 ];
             }

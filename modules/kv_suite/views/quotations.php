@@ -2,16 +2,68 @@
 $preItemId = (int) ($this->input->get('item_id') ?: 0);
 $preQty    = max(1, (int) ($this->input->get('qty') ?: 10));
 $estStatuses = [
-    1 => 'Draft',
+    1 => 'Draf',
     2 => 'Terkirim',
     3 => 'Ditolak',
     4 => 'Disetujui',
     5 => 'Kedaluwarsa',
 ];
+$kvActiveFuCount = 0;
+$kvDueFuCount    = 0;
+$kvPipelineVal   = 0.0;
+foreach ($followups as $kf) {
+    $st = (string) ($kf['stage'] ?? '');
+    if (in_array($st, ['new', 'quoted', 'followup'], true)) {
+        $kvActiveFuCount++;
+        $kvPipelineVal += (float) ($kf['estimated_value'] ?? 0);
+        if (!empty($kf['next_followup_date']) && strtotime($kf['next_followup_date']) <= strtotime(date('Y-m-d'))) {
+            $kvDueFuCount++;
+        }
+    }
+}
+$kvTotalQuotes = count($quotations);
 ?>
 <?php init_head(); ?>
 <div id="wrapper">
     <div class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="kv-rpt-header mbot15">
+                    <div>
+                        <h3 class="kv-rpt-title">
+                            <span class="kv-rpt-title-ic"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span>
+                            Penawaran &amp; Prospek
+                        </h3>
+                        <p class="kv-rpt-sub">Buat penawaran PDF resmi dengan harga grosir otomatis, pantau prospek WhatsApp, dan konversi 1-klik menjadi Invoice.</p>
+                    </div>
+                    <div class="kv-rpt-tabs">
+                        <?php if (has_permission('kv_quotations', '', 'create')): ?>
+                        <button type="button" id="kvAddFuTopBtn" class="kv-rpt-tab is-active" style="cursor:pointer;"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Catat Prospek Baru</button>
+                        <?php endif; ?>
+                        <a href="<?php echo admin_url('kv_suite/catalog'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Katalog &amp; Grosir</a>
+                    </div>
+                </div>
+
+                <div class="kv-rpt-kpi-row mbot15" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-users text-primary" aria-hidden="true"></i> Prospek Aktif</div>
+                        <div class="kv-rpt-kpi-val"><?php echo $kvActiveFuCount; ?></div>
+                    </div>
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-bell text-warning" aria-hidden="true"></i> Jatuh Jadwal Follow-up</div>
+                        <div class="kv-rpt-kpi-val" style="color:<?php echo $kvDueFuCount > 0 ? '#dc2626' : '#059669'; ?>;"><?php echo $kvDueFuCount; ?></div>
+                    </div>
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-file-invoice text-info" aria-hidden="true"></i> Total Penawaran</div>
+                        <div class="kv-rpt-kpi-val"><?php echo $kvTotalQuotes; ?></div>
+                    </div>
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-sack-dollar text-success" aria-hidden="true"></i> Potensi Nilai Pipeline</div>
+                        <div class="kv-rpt-kpi-val text-success"><?php echo kv_rupiah($kvPipelineVal); ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <!-- Quick Quotation Builder -->
             <div class="col-md-5">
@@ -48,13 +100,20 @@ $estStatuses = [
                             </div>
                         </div>
 
-                        <div class="well well-sm">
-                            <div class="clearfix mbot5">
-                                <strong>Item Penawaran</strong>
-                                <button type="button" id="kv_q_add_row" class="btn btn-default btn-xs pull-right"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Baris</button>
+                        <div class="well well-sm" style="border-radius:14px;">
+                            <div class="clearfix mbot10" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <strong><i class="fa-solid fa-list-check text-primary" aria-hidden="true"></i> Item Penawaran</strong>
+                                <button type="button" id="kv_q_add_row" class="btn btn-default btn-xs"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Baris</button>
                             </div>
                             <div id="kv_q_items_wrap">
-                                <div class="kv-q-row mbot10" style="border-bottom:1px dashed var(--ay-border-strong);padding-bottom:8px;">
+                                <div class="kv-q-row mbot10" style="background:var(--ay-card,#fff);border:1px solid var(--ay-border,#e2e8f0);border-radius:12px;padding:10px;">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                                        <span class="label label-default kv-q-row-num">Item #1</span>
+                                        <div style="display:flex;align-items:center;gap:8px;">
+                                            <small class="bold text-success kv-q-row-sub">Rp 0</small>
+                                            <button type="button" class="btn btn-danger btn-xs kv-q-rem-row" title="Hapus Baris Item" aria-label="Hapus Baris Item"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                                        </div>
+                                    </div>
                                     <div class="form-group mbot5">
                                         <select class="form-control input-sm kv-q-catalog-pick">
                                             <option value="">-- Pilih dari Katalog (Otomatis Harga Grosir) --</option>
@@ -80,10 +139,14 @@ $estStatuses = [
                                             <input type="number" name="item_qty[]" class="form-control input-sm kv-q-qty" value="<?php echo $preQty; ?>" min="1" placeholder="Qty" />
                                         </div>
                                         <div class="col-xs-8">
-                                            <input type="number" name="item_rate[]" class="form-control input-sm kv-q-rate" value="0" min="0" placeholder="Harga Satuan (Rp)" />
+                                            <input type="text" inputmode="numeric" data-kv-money="1" name="item_rate[]" class="form-control input-sm kv-q-rate" placeholder="Harga Satuan (Rp)" />
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px dashed var(--ay-border-strong,#cbd5e1);">
+                                <span class="text-muted" style="font-size:12.5px;font-weight:600;">Estimasi Total Penawaran</span>
+                                <strong id="kv_q_live_total" style="font-size:16px;color:var(--ay-success,#059669);">Rp 0</strong>
                             </div>
                         </div>
 
@@ -322,7 +385,7 @@ $estStatuses = [
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="fu_val">Estimasi Nilai Order (Rp)</label>
-                            <input type="number" name="estimated_value" id="fu_val" class="form-control" value="0" min="0" />
+                            <input type="text" inputmode="numeric" data-kv-money="1" name="estimated_value" id="fu_val" class="form-control" placeholder="0" />
                         </div>
                     </div>
                 </div>
@@ -449,6 +512,29 @@ $(function() {
         return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
     }
 
+    function parseIdMoney(v) {
+        var s = String(v == null ? '' : v).trim();
+        if (!s) return 0;
+        if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+        return parseFloat(s.replace(/[^\d.-]/g, '')) || 0;
+    }
+    function fmtDot(n) {
+        var x = Math.round(Number(n) || 0);
+        return x > 0 ? x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+    }
+    function kvRecalcQuickQuote() {
+        var grand = 0;
+        $('#kv_q_items_wrap .kv-q-row').each(function(idx) {
+            $(this).find('.kv-q-row-num').text('Item #' + (idx + 1));
+            var q = parseFloat($(this).find('.kv-q-qty').val()) || 0;
+            var r = parseIdMoney($(this).find('.kv-q-rate').val());
+            var sub = q * r;
+            grand += sub;
+            $(this).find('.kv-q-row-sub').text(fmtRp(sub));
+        });
+        $('#kv_q_live_total').text(fmtRp(grand));
+    }
+
     $('#kv_q_client').on('change', function() {
         var opt = $(this).find(':selected');
         if (opt.data('name')) $('#kv_q_name').val(opt.data('name'));
@@ -461,20 +547,26 @@ $(function() {
         function refreshPrice() {
             var itemId = $sel.val();
             var opt = $sel.find(':selected');
-            if (!itemId) return;
+            if (!itemId) { kvRecalcQuickQuote(); return; }
             $row.find('.kv-q-desc').val(opt.data('desc') || '');
             $row.find('.kv-q-long').val(opt.data('long') || '');
             $row.find('.kv-q-unit').val(opt.data('unit') || 'Pcs');
             $.post(admin_url + 'kv_suite/calculate_price', { item_id: itemId, qty: $qty.val() || 1 }, function(resp) {
                 var r = typeof resp === 'string' ? JSON.parse(resp) : resp;
                 if (r.success && r.data) {
-                    $row.find('.kv-q-rate').val(r.data.unit_price);
+                    $row.find('.kv-q-rate').val(fmtDot(r.data.unit_price));
+                    kvRecalcQuickQuote();
                 }
             });
         }
         $sel.off('change').on('change', refreshPrice);
-        $qty.off('change').on('change', refreshPrice);
+        $qty.off('change input').on('change input', function() {
+            if ($sel.val()) refreshPrice();
+            else kvRecalcQuickQuote();
+        });
+        $row.find('.kv-q-rate').off('input change').on('input change', kvRecalcQuickQuote);
         if ($sel.val()) refreshPrice();
+        else kvRecalcQuickQuote();
     }
 
     kvBindQuoteRow($('#kv_q_items_wrap .kv-q-row').first());
@@ -482,19 +574,32 @@ $(function() {
     $('#kv_q_add_row').on('click', function() {
         var $clone = $('#kv_q_items_wrap .kv-q-row').first().clone();
         $clone.find('select').val('');
-        $clone.find('.kv-q-desc, .kv-q-long').val('');
+        $clone.find('.kv-q-desc, .kv-q-long, .kv-q-rate').val('');
         $clone.find('.kv-q-qty').val(1);
-        $clone.find('.kv-q-rate').val(0);
+        $clone.find('.kv-q-row-sub').text('Rp 0');
         $('#kv_q_items_wrap').append($clone);
         kvBindQuoteRow($clone);
+        kvRecalcQuickQuote();
+    });
+
+    $(document).on('click', '.kv-q-rem-row', function() {
+        var $rows = $('#kv_q_items_wrap .kv-q-row');
+        var $row = $(this).closest('.kv-q-row');
+        if ($rows.length > 1) {
+            $row.remove();
+        } else {
+            $row.find('select').val('');
+            $row.find('.kv-q-desc, .kv-q-long, .kv-q-rate').val('');
+            $row.find('.kv-q-qty').val(1);
+        }
+        kvRecalcQuickQuote();
     });
 
     // Add / Edit Prospek Modal
-    $('#kvAddFuBtn').on('click', function() {
+    $('#kvAddFuBtn, #kvAddFuTopBtn').on('click', function() {
         $('#kvFuModalTitle').html('<i class="fa-solid fa-user-plus"></i> Catat Prospek Baru &amp; Jadwal Follow-up');
         $('#kvFuSaveBtn').html('<i class="fa-solid fa-floppy-disk"></i> Simpan Prospek');
-        $('#fu_id, #fu_name, #fu_phone, #fu_prod, #fu_notes').val('');
-        $('#fu_val').val(0);
+        $('#fu_id, #fu_name, #fu_phone, #fu_prod, #fu_notes, #fu_val').val('');
         $('#fu_date').val('<?php echo date('Y-m-d', strtotime('+2 days')); ?>');
         $('#fu_stage').val('new');
         $('#kvFuModal').modal('show');
@@ -508,7 +613,7 @@ $(function() {
             $('#fu_id').val(f.id || '');
             $('#fu_name').val(f.prospect_name || '');
             $('#fu_phone').val(f.phone || '');
-            $('#fu_val').val(f.estimated_value || 0);
+            $('#fu_val').val(fmtDot(f.estimated_value || 0));
             $('#fu_prod').val(f.product_interest || '');
             $('#fu_date').val(f.next_followup_date || '');
             $('#fu_stage').val(f.stage || 'new');
@@ -521,8 +626,8 @@ $(function() {
     function eqRecalc() {
         var tot = 0;
         $('#eq_items_wrap .eq-item-row').each(function() {
-            var q = Number($(this).find('.eq-qty').val()) || 0;
-            var r = Number($(this).find('.eq-rate').val()) || 0;
+            var q = parseFloat($(this).find('.eq-qty').val()) || 0;
+            var r = parseIdMoney($(this).find('.eq-rate').val());
             tot += q * r;
         });
         $('#eq_live_total').text(fmtRp(tot));
@@ -535,8 +640,8 @@ $(function() {
             '<input type="hidden" name="item_long[]" value="' + esc(it.long_description) + '" /></div>' +
             '<div class="col-xs-4 col-md-2 mbot5"><input type="number" name="item_qty[]" class="form-control input-sm eq-qty" value="' + esc(it.qty) + '" min="1" step="any" placeholder="Qty" /></div>' +
             '<div class="col-xs-3 col-md-1 mbot5"><input type="text" name="item_unit[]" class="form-control input-sm" value="' + esc(it.unit || 'Pcs') + '" placeholder="Unit" /></div>' +
-            '<div class="col-xs-5 col-md-3 mbot5"><input type="number" name="item_rate[]" class="form-control input-sm eq-rate" value="' + esc(it.rate) + '" min="0" step="any" placeholder="Harga Rp" /></div>' +
-            '<div class="col-xs-12 col-md-1 text-right"><button type="button" class="btn btn-danger btn-xs eq-rem-row" title="Hapus baris"><i class="fa-solid fa-xmark"></i></button></div>' +
+            '<div class="col-xs-5 col-md-3 mbot5"><input type="text" inputmode="numeric" data-kv-money="1" name="item_rate[]" class="form-control input-sm eq-rate" value="' + esc(fmtDot(it.rate)) + '" placeholder="Harga Rp" /></div>' +
+            '<div class="col-xs-12 col-md-1 text-right"><button type="button" class="btn btn-danger btn-xs eq-rem-row" title="Hapus Baris Item"><i class="fa-solid fa-trash"></i></button></div>' +
         '</div>';
         $('#eq_items_wrap').append(html);
         eqRecalc();
@@ -544,10 +649,15 @@ $(function() {
 
     $(document).on('input change', '.eq-qty, .eq-rate', eqRecalc);
     $(document).on('click', '.eq-rem-row', function() {
-        if ($('#eq_items_wrap .eq-item-row').length > 1) {
-            $(this).closest('.eq-item-row').remove();
-            eqRecalc();
+        var $rows = $('#eq_items_wrap .eq-item-row');
+        var $row = $(this).closest('.eq-item-row');
+        if ($rows.length > 1) {
+            $row.remove();
+        } else {
+            $row.find('input[name="item_desc[]"], input[name="item_long[]"], .eq-rate').val('');
+            $row.find('.eq-qty').val(1);
         }
+        eqRecalc();
     });
     $('#eq_add_item_btn').on('click', function() { eqAddRow(); });
 
