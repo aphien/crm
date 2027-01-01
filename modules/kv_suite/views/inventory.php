@@ -32,9 +32,6 @@
                                 <a href="<?php echo admin_url('kv_suite/kv_ops/sync_materials_to_invoice'); ?>" class="btn btn-default btn-sm" title="Sinkronkan semua bahan baku ke daftar Item/Produk Invoice">
                                     <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> <span>Sinkron Invoice</span>
                                 </a>
-                                <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-info btn-sm">
-                                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> <span>Pengeluaran</span>
-                                </a>
                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvMaterialModal" onclick="kvResetMaterialForm()">
                                     <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Tambah Bahan</span>
                                 </button>
