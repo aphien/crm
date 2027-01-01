@@ -234,8 +234,16 @@
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-4 form-group"><label>Kode / SKU</label><input type="text" name="sku" id="kv_mat_sku" class="form-control" placeholder="MAT-AKR-8" /></div>
-                    <div class="col-md-8 form-group"><label>Nama Bahan Baku *</label><input type="text" name="name" id="kv_mat_name" class="form-control" required /></div>
+                    <div class="col-md-5 form-group">
+                        <label>Kode / SKU <small class="text-muted">(Otomatis / Manual)</small></label>
+                        <div class="input-group">
+                            <input type="text" name="sku" id="kv_mat_sku" class="form-control" placeholder="Kosongkan = Otomatis" />
+                            <span class="input-group-btn">
+                                <button type="button" class="btn btn-default" id="kv_gen_sku_btn" title="Generate SKU Otomatis"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-7 form-group"><label>Nama Bahan Baku *</label><input type="text" name="name" id="kv_mat_name" class="form-control" required /></div>
                 </div>
                 <div class="row">
                     <div class="col-md-6 form-group">
@@ -422,6 +430,20 @@ function kvOpenStockAdjust(id, name, type, unitCost) {
     $('#kvAdjustModal').modal('show');
 }
 $(function() {
+    $('#kv_gen_sku_btn').on('click', function() {
+        var $btn = $(this);
+        var cat  = $('#kv_mat_cat').val() || '';
+        var name = $('#kv_mat_name').val() || '';
+        var id   = $('#kv_mat_id').val() || '0';
+        $btn.prop('disabled', true);
+        $.getJSON('<?php echo admin_url('kv_suite/kv_ops/next_sku'); ?>', { category: cat, name: name, id: id }, function(res) {
+            if (res && res.ok && res.sku) {
+                $('#kv_mat_sku').val(res.sku).focus();
+            }
+        }).always(function() {
+            $btn.prop('disabled', false);
+        });
+    });
     $('#kv_adj_qty').on('input change', function() {
         if ($('#kv_adj_type').val() === 'in' && kvAdjUnitCost > 0) {
             var q = parseFloat($(this).val() || 0) || 0;

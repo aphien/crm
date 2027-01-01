@@ -128,6 +128,18 @@ class Kv_ops extends AdminController
         redirect(admin_url('kv_suite/kv_ops/inventory'));
     }
 
+    public function next_sku()
+    {
+        $this->require_access('kv_production', 'view');
+        $cat  = trim((string) ($this->input->get('category') ?? ''));
+        $name = trim((string) ($this->input->get('name') ?? ''));
+        $id   = (int) ($this->input->get('id') ?? 0);
+        $sku  = $this->kv_ops_model->generate_unique_sku($cat, $name, $id);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => true, 'sku' => $sku]);
+        exit;
+    }
+
     public function adjust_stock()
     {
         $this->require_access('kv_production', 'edit');

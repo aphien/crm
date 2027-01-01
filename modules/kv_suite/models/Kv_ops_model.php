@@ -98,7 +98,79 @@ class Kv_ops_model extends App_Model
             if (!$this->db->field_exists('material_date', $p . 'kv_materials')) {
                 $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `material_date` DATE NULL AFTER `show_price_in_invoice`;");
             }
+            $this->backfill_empty_skus();
         }
+    }
+
+    /**
+     * Generate a guaranteed-unique SKU like KV-AKR-001 from category/name.
+     */
+    public function generate_unique_sku($category = '', $name = '', $excludeId = 0)
+    {
+        $p = db_prefix();
+        $source = preg_replace('/[^A-Za-z0-9]/', '', strtoupper(trim((string) $category)));
+        if (strlen($source) < 2) {
+            $source = preg_replace('/[^A-Za-z0-9]/', '', strtoupper(trim((string) $name)));
+        }
+        $prefix = 'KV-' . (strlen($source) >= 3 ? substr($source, 0, 3) : str_pad($source ?: 'MAT', 3, 'X'));
+
+        $existing = [];
+        $rows = $this->db->select('id, sku')->like('sku', $prefix . '-', 'after')->get($p . 'kv_materials')->result_array();
+        $maxSeq = 0;
+        foreach ($rows as $r) {
+            if ((int) $r['id'] === (int) $excludeId) {
+                continue;
+            }
+            $s = strtoupper(trim((string) ($r['sku'] ?? '')));
+            if ($s !== '') {
+                $existing[$s] = true;
+                if (preg_match('/^' . preg_quote($prefix, '/') . '-(\d+)$/', $s, $m)) {
+                    $num = (int) $m[1];
+                    if ($num > $maxSeq) {
+                        $maxSeq = $num;
+                    }
+                }
+            }
+        }
+
+        $seq = $maxSeq + 1;
+        do {
+            $candidate = $prefix . '-' . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+            $seq++;
+        } while (isset($existing[$candidate]) || $this->db->where('sku', $candidate)->where('id !=', (int) $excludeId)->count_all_results($p . 'kv_materials') > 0);
+
+        return $candidate;
+    }
+
+    /**
+     * Auto-fill empty SKUs on existing materials and keep linked invoice items in sync.
+     */
+    public function backfill_empty_skus()
+    {
+        $p = db_prefix();
+        if (!$this->db->table_exists($p . 'kv_materials')) {
+            return 0;
+        }
+        $emptyRows = $this->db->where("(sku IS NULL OR TRIM(sku) = '')", null, false)
+            ->order_by('id', 'ASC')
+            ->get($p . 'kv_materials')
+            ->result_array();
+        if (empty($emptyRows)) {
+            return 0;
+        }
+        $updated = 0;
+        foreach ($emptyRows as $row) {
+            $newSku = $this->generate_unique_sku($row['category'] ?? '', $row['name'] ?? '', (int) $row['id']);
+            $this->db->where('id', (int) $row['id'])->update($p . 'kv_materials', [
+                'sku'        => $newSku,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            if (!empty($row['invoice_item_id'])) {
+                $this->sync_material_to_invoice_item((int) $row['id']);
+            }
+            $updated++;
+        }
+        return $updated;
     }
 
     // =========================================================================
@@ -476,10 +548,16 @@ class Kv_ops_model extends App_Model
         if ($matDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $matDate)) {
             $matDate = date('Y-m-d');
         }
+        $nameVal = trim((string) ($data['name'] ?? ''));
+        $catVal  = trim((string) ($data['category'] ?? 'Akrilik')) ?: 'Akrilik';
+        $skuVal  = trim((string) ($data['sku'] ?? ''));
+        if ($skuVal === '' && $nameVal !== '') {
+            $skuVal = $this->generate_unique_sku($catVal, $nameVal, $id);
+        }
         $row = [
-            'sku'                   => trim((string) ($data['sku'] ?? '')),
-            'name'                  => trim((string) ($data['name'] ?? '')),
-            'category'              => trim((string) ($data['category'] ?? 'Akrilik')) ?: 'Akrilik',
+            'sku'                   => $skuVal,
+            'name'                  => $nameVal,
+            'category'              => $catVal,
             'unit'                  => trim((string) ($data['unit'] ?? 'Pcs')) ?: 'Pcs',
             'current_stock'         => (float) ($data['current_stock'] ?? 0),
             'min_stock'             => (float) ($data['min_stock'] ?? 5),
