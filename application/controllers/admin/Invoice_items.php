@@ -204,6 +204,10 @@ class Invoice_items extends AdminController
     {
         if ($this->input->is_ajax_request()) {
             $item                     = $this->invoice_items_model->get($id);
+            if ($item && isset($item->rate)) {
+                $rNum = (float) $item->rate;
+                $item->rate = $rNum == 0.0 ? '' : rtrim(rtrim(number_format($rNum, 2, '.', ''), '0'), '.');
+            }
             $item->long_description   = nl2br($item->long_description);
             $item->custom_fields_html = render_custom_fields('items', $id, [], ['items_pr' => true]);
             $item->custom_fields      = [];

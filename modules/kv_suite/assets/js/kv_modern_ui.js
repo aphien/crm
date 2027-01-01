@@ -789,6 +789,18 @@
         return /(amount|rate|price|qty|quantity|discount|adjustment|total|salary|bonus|deduction|allowance|cost|stock|min_stock|unit_cost|biaya|harga|nominal|dp|tax|persen|comm|limit)/.test(sig);
     }
 
+    function stripTrailingZeroDecimals(val) {
+        if (typeof val !== 'string') return val;
+        var t = val.trim();
+        if (/^-?\d+\.0+$/.test(t)) {
+            return t.replace(/\.0+$/, '');
+        }
+        if (/^-?\d+,0+$/.test(t)) {
+            return t.replace(/,0+$/, '');
+        }
+        return val;
+    }
+
     function normalizeZeroInputsIn(root) {
         var scope = root || document;
         var inputs = scope.querySelectorAll('input');
@@ -801,6 +813,11 @@
                 }
                 el.setAttribute('data-kv-zero-ph', '1');
                 el.value = '';
+            } else if (el.value) {
+                var cleaned = stripTrailingZeroDecimals(el.value);
+                if (cleaned !== el.value) {
+                    el.value = cleaned;
+                }
             }
         }
     }
@@ -813,13 +830,31 @@
             $(document).on('shown.bs.modal', '.modal', function () {
                 normalizeZeroInputsIn(this);
             });
+            $(document).on('ajaxComplete', function () {
+                setTimeout(function () { normalizeZeroInputsIn(document); }, 60);
+            });
+            $(document).on('change blur', 'input', function () {
+                if (!isCandidateZeroInput(this)) return;
+                if (this.value) {
+                    var cleaned = stripTrailingZeroDecimals(this.value);
+                    if (cleaned !== this.value) {
+                        this.value = cleaned;
+                    }
+                }
+            });
             $(document).on('focusin', 'input', function () {
-                if (isCandidateZeroInput(this) && isZeroNumericString(this.value)) {
+                if (!isCandidateZeroInput(this)) return;
+                if (isZeroNumericString(this.value)) {
                     if (!this.getAttribute('placeholder')) {
                         this.setAttribute('placeholder', '0');
                     }
                     this.setAttribute('data-kv-zero-ph', '1');
                     this.value = '';
+                } else if (this.value) {
+                    var cleaned = stripTrailingZeroDecimals(this.value);
+                    if (cleaned !== this.value) {
+                        this.value = cleaned;
+                    }
                 }
             });
             // Restore '0' right before submit only if input is still empty and was originally 0

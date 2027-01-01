@@ -570,7 +570,9 @@
                     $table_row .= '<input type="text" placeholder="'.$unit_placeholder.'" name="'.$items_indicator.'['.$i.'][unit]" class="form-control input-transparent text-right" value="'.$item['unit'].'">';
 
                     $table_row .= '</td>';
-                    $table_row .= '<td class="rate"><input type="number" data-toggle="tooltip" title="' . _l('numbers_not_formatted_while_editing') . '" onblur="calculate_total();" onchange="calculate_total();" name="' . $items_indicator . '[' . $i . '][rate]" value="' . $item['rate'] . '" class="form-control"></td>';
+                    $cleanItemRate = (float) ($item['rate'] ?? 0);
+                    $cleanItemRateStr = $cleanItemRate == 0.0 ? '' : rtrim(rtrim(number_format($cleanItemRate, 2, '.', ''), '0'), '.');
+                    $table_row .= '<td class="rate"><input type="number" data-toggle="tooltip" title="' . _l('numbers_not_formatted_while_editing') . '" onblur="calculate_total();" onchange="calculate_total();" name="' . $items_indicator . '[' . $i . '][rate]" value="' . $cleanItemRateStr . '" placeholder="0" class="form-control"></td>';
                     $table_row .= '<td class="taxrate">' . $this->misc_model->get_taxes_dropdown_template('' . $items_indicator . '[' . $i . '][taxname][]', $invoice_item_taxes, 'invoice', $item['id'], true, $manual) . '</td>';
                     $table_row .= '<td class="amount" align="right">' . $amount . '</td>';
                     $table_row .= '<td><a href="#" class="btn btn-danger pull-left" onclick="delete_item(this,' . $item['id'] . '); return false;"><i class="fa fa-times"></i></a></td>';
@@ -614,9 +616,9 @@
                         <div class="col-md-5">
                             <div class="input-group" id="discount-total">
 
-                                <input type="number" value="<?php echo (isset($invoice) ? $invoice->discount_percent : 0); ?>" class="form-control pull-left input-discount-percent<?php if(isset($invoice) && !is_sale_discount($invoice,'percent') && is_sale_discount_applied($invoice)){echo ' hide';} ?>" min="0" max="100" name="discount_percent">
+                                <input type="number" value="<?php echo (isset($invoice) && (float) $invoice->discount_percent != 0 ? rtrim(rtrim(number_format((float) $invoice->discount_percent, 2, '.', ''), '0'), '.') : ''); ?>" placeholder="0" class="form-control pull-left input-discount-percent<?php if(isset($invoice) && !is_sale_discount($invoice,'percent') && is_sale_discount_applied($invoice)){echo ' hide';} ?>" min="0" max="100" name="discount_percent">
 
-                                <input type="number" data-toggle="tooltip" data-title="<?php echo _l('numbers_not_formatted_while_editing'); ?>" value="<?php echo (isset($invoice) ? $invoice->discount_total : 0); ?>" class="form-control pull-left input-discount-fixed<?php if(!isset($invoice) || (isset($invoice) && !is_sale_discount($invoice,'fixed'))){echo ' hide';} ?>" min="0" name="discount_total">
+                                <input type="number" data-toggle="tooltip" data-title="<?php echo _l('numbers_not_formatted_while_editing'); ?>" value="<?php echo (isset($invoice) && (float) $invoice->discount_total != 0 ? rtrim(rtrim(number_format((float) $invoice->discount_total, 2, '.', ''), '0'), '.') : ''); ?>" placeholder="0" class="form-control pull-left input-discount-fixed<?php if(!isset($invoice) || (isset($invoice) && !is_sale_discount($invoice,'fixed'))){echo ' hide';} ?>" min="0" name="discount_total">
 
                                 <div class="input-group-addon">
                                   <div class="dropdown">
@@ -655,7 +657,7 @@
                            <span class="bold"><?php echo _l('invoice_adjustment'); ?></span>
                         </div>
                         <div class="col-md-5">
-                           <input type="number" data-toggle="tooltip" data-title="<?php echo _l('numbers_not_formatted_while_editing'); ?>" value="<?php if(isset($invoice)){echo $invoice->adjustment; } else { echo 0; } ?>" class="form-control pull-left" name="adjustment">
+                           <input type="number" data-toggle="tooltip" data-title="<?php echo _l('numbers_not_formatted_while_editing'); ?>" value="<?php echo (isset($invoice) && (float) $invoice->adjustment != 0 ? rtrim(rtrim(number_format((float) $invoice->adjustment, 2, '.', ''), '0'), '.') : ''); ?>" placeholder="0" class="form-control pull-left" name="adjustment">
                         </div>
                      </div>
                   </td>
