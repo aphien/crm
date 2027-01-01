@@ -22,92 +22,67 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 } elseif ($mainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $mainLogo)) {
     $logoFile = FCPATH . 'uploads/company/' . $mainLogo;
 }
-$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="50" /><br />' : (pdf_logo_url() . '<br />');
+$logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="66" />' : pdf_logo_url();
 
-$statusBg = '#EFF6FF';
-$statusColor = '#1D4ED8';
+$statusColor = '#2563EB';
 if ((int) $status === 4) { // Accepted
-    $statusBg = '#ECFDF5';
-    $statusColor = '#047857';
+    $statusColor = '#059669';
 } elseif ((int) $status === 3 || (int) $status === 5) { // Declined / Expired
-    $statusBg = '#FEF2F2';
-    $statusColor = '#B91C1C';
+    $statusColor = '#DC2626';
 } elseif ((int) $status === 1) { // Draft
-    $statusBg = '#F1F5F9';
-    $statusColor = '#475569';
+    $statusColor = '#64748B';
 }
 
-$statusText = format_estimate_status($status, '', false);
-$companyName = get_option('invoice_company_name') ?: get_option('companyname') ?: 'Karya Veteran';
+$statusText = mb_strtoupper(trim(strip_tags((string) format_estimate_status($status, '', false))), 'UTF-8');
+
+$organization_info = '<div style="color:#1E293B;font-size:9pt;line-height:1.45;">' . format_organization_info() . '</div>';
+
+$estimateToRight = '<div style="font-size:9pt;color:#0F172A;line-height:1.45;">';
+$estimateToRight .= '<strong>' . _l('estimate_to') . ':</strong><br />';
+$estimateToRight .= format_customer_info($estimate, 'estimate', 'billing');
+if ($estimate->include_shipping == 1 && $estimate->show_shipping_on_estimate == 1) {
+    $estimateToRight .= '<br /><strong>' . _l('ship_to') . ':</strong><br />' . format_customer_info($estimate, 'estimate', 'shipping');
+}
+$estimateToRight .= '<br /><br />';
+$estimateToRight .= '<span style="color:#0F172A;">' . _l('estimate_data_date') . ': ' . _d($estimate->date) . '</span>';
+if (!empty($estimate->expirydate)) {
+    $estimateToRight .= '<br /><span style="color:#475569;">' . _l('estimate_data_expiry_date') . ': ' . _d($estimate->expirydate) . '</span>';
+}
+if (!empty($estimate->reference_no)) {
+    $estimateToRight .= '<br /><span style="color:#475569;">' . _l('reference_no') . ': ' . html_escape($estimate->reference_no) . '</span>';
+}
+if ($estimate->sale_agent != 0 && get_option('show_sale_agent_on_estimates') == 1) {
+    $estimateToRight .= '<br /><span style="color:#475569;">' . _l('sale_agent_string') . ': ' . get_staff_full_name($estimate->sale_agent) . '</span>';
+}
+foreach ($pdf_custom_fields as $field) {
+    $value = get_custom_field_value($estimate->id, $field['id'], 'estimate');
+    if ($value == '') {
+        continue;
+    }
+    $estimateToRight .= '<br /><span style="color:#475569;">' . $field['name'] . ': ' . $value . '</span>';
+}
+$estimateToRight .= '</div>';
 
 $headerHtml = '
 <table width="100%" cellspacing="0" cellpadding="2" border="0">
     <tr>
-        <td width="56%" valign="top">
-            ' . $logoHtml . '
-            <div style="color:#475569;font-size:8.5pt;line-height:1.4;">' . format_organization_info() . '</div>
-        </td>
+        <td width="56%" valign="top">' . $logoHtml . '</td>
         <td width="44%" valign="top" align="right">
-            <span style="font-size:19pt;font-weight:bold;color:#071A3F;">' . mb_strtoupper(_l('estimate_pdf_heading'), 'UTF-8') . '</span><br />
-            <span style="font-size:10.5pt;font-weight:bold;color:#2563EB;"># ' . html_escape($estimate_number) . '</span><br /><br />';
-if (get_option('show_status_on_pdf_ei') == 1) {
-    $headerHtml .= '<span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9.5pt;text-transform:uppercase;">' . html_escape($statusText) . '</span>';
-}
-$headerHtml .= '
+            <span style="font-size:22pt;font-weight:bold;color:#0F172A;line-height:1.15;">' . mb_strtoupper(_l('estimate_pdf_heading'), 'UTF-8') . '</span><br />
+            <span style="font-size:10.5pt;font-weight:bold;color:#475569;line-height:1.35;"># ' . html_escape($estimate_number) . '</span><br />
+            <span style="font-size:11.5pt;font-weight:bold;color:' . $statusColor . ';line-height:1.4;">' . html_escape($statusText) . '</span>
         </td>
+    </tr>
+    <tr>
+        <td colspan="2" height="16"></td>
+    </tr>
+    <tr>
+        <td width="54%" valign="top">' . $organization_info . '</td>
+        <td width="46%" valign="top" align="right">' . $estimateToRight . '</td>
     </tr>
 </table>';
 
 $pdf->writeHTML($headerHtml, true, false, false, false, '');
-
-$ySep = $pdf->GetY() + 1;
-$pdf->SetDrawColor(203, 213, 225);
-$pdf->Line($lm, $ySep, $rightX, $ySep);
-$pdf->SetY($ySep + 4);
-
-// Customer & Estimate Meta 2-Column Card (adaptive & balanced for A4 & F4)
-$toHtml = '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">' . mb_strtoupper(_l('estimate_to'), 'UTF-8') . '</div>';
-$toHtml .= '<div style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($estimate, 'estimate', 'billing') . '</div>';
-if ($estimate->include_shipping == 1 && $estimate->show_shipping_on_estimate == 1) {
-    $toHtml .= '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-top:1px solid #E2E8F0;padding-top:4px;margin-top:6px;">' . mb_strtoupper(_l('ship_to'), 'UTF-8') . '</div>';
-    $toHtml .= '<div style="font-size:8.5pt;color:#0F172A;line-height:1.45;">' . format_customer_info($estimate, 'estimate', 'shipping') . '</div>';
-}
-
-$metaHtml = '<div style="font-size:7.5pt;font-weight:bold;color:#64748B;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">DETAIL PENAWARAN</div>';
-$metaHtml .= '<div style="font-size:8.5pt;line-height:1.55;">';
-$metaHtml .= '<span style="color:#64748B;">' . _l('estimate_data_date') . ':</span> <strong style="color:#0F172A;">' . _d($estimate->date) . '</strong><br />';
-if (!empty($estimate->expirydate)) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('estimate_data_expiry_date') . ':</span> <strong style="color:#D97706;">' . _d($estimate->expirydate) . '</strong><br />';
-}
-if (!empty($estimate->reference_no)) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('reference_no') . ':</span> <strong style="color:#0F172A;">' . html_escape($estimate->reference_no) . '</strong><br />';
-}
-if ($estimate->sale_agent != 0 && get_option('show_sale_agent_on_estimates') == 1) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('sale_agent_string') . ':</span> <span style="color:#0F172A;">' . get_staff_full_name($estimate->sale_agent) . '</span><br />';
-}
-if ($estimate->project_id != 0 && get_option('show_project_on_estimate') == 1) {
-    $metaHtml .= '<span style="color:#64748B;">' . _l('project') . ':</span> <span style="color:#0F172A;">' . get_project_name_by_id($estimate->project_id) . '</span><br />';
-}
-foreach ($pdf_custom_fields as $field) {
-    $value = get_custom_field_value($estimate->id, $field['id'], 'estimate');
-    if ($value == '')
-        continue;
-    $metaHtml .= '<span style="color:#64748B;">' . $field['name'] . ':</span> <span style="color:#0F172A;">' . $value . '</span><br />';
-}
-$metaHtml .= '</div>';
-
-$leftCard = $swap == '1' ? $metaHtml : $toHtml;
-$rightCard = $swap == '1' ? $toHtml : $metaHtml;
-
-$cardsHtml = '
-<table width="100%" cellspacing="0" cellpadding="8" border="0" style="table-layout:fixed;">
-    <tr>
-        <td width="50%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;word-wrap:break-word;">' . $leftCard . '</td>
-        <td width="2%">&nbsp;</td>
-        <td width="48%" valign="top" bgcolor="#F8FAFC" style="border:1px solid #CBD5E1;word-wrap:break-word;">' . $rightCard . '</td>
-    </tr>
-</table>';
-$pdf->writeHTML($cardsHtml, true, false, false, false, '');
 
 // Items Table
 $pdf->Ln(hooks()->apply_filters('pdf_info_and_table_separator', 4));

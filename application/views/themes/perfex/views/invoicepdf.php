@@ -20,25 +20,21 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 }
 $logoHtml = $logoFile !== '' ? '<img src="' . $logoFile . '" height="66" />' : pdf_logo_url();
 
-$statusBg = '#FEF2F2';
-$statusColor = '#B91C1C';
+$statusColor = '#DC2626';
 if ((int) $status === Invoices_model::STATUS_PAID) {
-    $statusBg = '#ECFDF5';
-    $statusColor = '#047857';
+    $statusColor = '#059669';
 } elseif ((int) $status === Invoices_model::STATUS_PARTIALLY) {
-    $statusBg = '#FFFBEB';
-    $statusColor = '#B45309';
+    $statusColor = '#EA580C';
 } elseif ((int) $status === Invoices_model::STATUS_DRAFT || (int) $status === Invoices_model::STATUS_CANCELLED) {
-    $statusBg = '#F1F5F9';
-    $statusColor = '#475569';
+    $statusColor = '#64748B';
 }
 
-$statusText = format_invoice_status($status, '', false);
+$statusText = mb_strtoupper(trim(strip_tags((string) format_invoice_status($status, '', false))), 'UTF-8');
 
-$organization_info = '<div style="color:#334155;font-size:8.8pt;line-height:1.45;">' . format_organization_info() . '</div>';
+$organization_info = '<div style="color:#1E293B;font-size:9pt;line-height:1.45;">' . format_organization_info() . '</div>';
 $organization_info = hooks()->apply_filters('invoicepdf_organization_info', $organization_info, $invoice);
 
-$billToRight = '<div style="font-size:8.8pt;color:#0F172A;line-height:1.45;">';
+$billToRight = '<div style="font-size:9pt;color:#0F172A;line-height:1.45;">';
 $billToRight .= '<strong>' . _l('invoice_bill_to') . ':</strong><br />';
 $billToRight .= format_customer_info($invoice, 'invoice', 'billing');
 if ($invoice->include_shipping == 1 && $invoice->show_shipping_on_invoice == 1) {
@@ -67,14 +63,11 @@ foreach ($pdf_custom_fields as $field) {
 $billToRight = hooks()->apply_filters('invoice_pdf_header_after_custom_fields', $billToRight, $invoice);
 $billToRight = hooks()->apply_filters('invoice_pdf_info', $billToRight, $invoice);
 
-if (get_option('show_status_on_pdf_ei') == 1) {
-    $billToRight .= '<br /><span style="background-color:' . $statusBg . ';color:' . $statusColor . ';font-weight:bold;font-size:9pt;text-transform:uppercase;">&nbsp; ' . html_escape($statusText) . ' &nbsp;</span>';
-}
 if (
     $status != Invoices_model::STATUS_PAID && $status != Invoices_model::STATUS_CANCELLED && get_option('show_pay_link_to_invoice_pdf') == 1
     && found_invoice_mode($payment_modes, $invoice->id, false)
 ) {
-    $billToRight .= ' &nbsp;<a style="color:#059669;text-decoration:none;font-weight:bold;font-size:8.5pt;text-transform:uppercase;" href="' . site_url('invoice/' . $invoice->id . '/' . $invoice->hash) . '">' . _l('view_invoice_pdf_link_pay') . '</a>';
+    $billToRight .= '<br /><a style="color:#059669;text-decoration:none;font-weight:bold;font-size:8.5pt;" href="' . site_url('invoice/' . $invoice->id . '/' . $invoice->hash) . '">' . mb_strtoupper(_l('view_invoice_pdf_link_pay'), 'UTF-8') . '</a>';
 }
 $billToRight .= '</div>';
 
@@ -83,12 +76,13 @@ $headerHtml = '
     <tr>
         <td width="56%" valign="top">' . $logoHtml . '</td>
         <td width="44%" valign="top" align="right">
-            <span style="font-size:21pt;font-weight:bold;color:#0F172A;">' . _l('invoice_pdf_heading') . '</span><br />
-            <span style="font-size:10.5pt;font-weight:bold;color:#334155;"># ' . html_escape($invoice_number) . '</span>
+            <span style="font-size:22pt;font-weight:bold;color:#0F172A;line-height:1.15;">' . mb_strtoupper(_l('invoice_pdf_heading'), 'UTF-8') . '</span><br />
+            <span style="font-size:10.5pt;font-weight:bold;color:#475569;line-height:1.35;"># ' . html_escape($invoice_number) . '</span><br />
+            <span style="font-size:11.5pt;font-weight:bold;color:' . $statusColor . ';line-height:1.4;">' . html_escape($statusText) . '</span>
         </td>
     </tr>
     <tr>
-        <td colspan="2" height="14"></td>
+        <td colspan="2" height="16"></td>
     </tr>
     <tr>
         <td width="54%" valign="top">' . $organization_info . '</td>
