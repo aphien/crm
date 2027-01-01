@@ -4942,7 +4942,57 @@ table.dataTable tbody tr:hover,
     }
 }
 
-/* v7.8.0: Clean Minimal Invoice Header Typography (matching requested layout) */
+/* v7.8.1: 2-Row Executive Document Header (Logo left + FAKTUR/#INV right, Org left + Kepada Yth/Date right) */
+.kv-doc-top-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kv-doc-banner-left {
+    flex: 0 1 auto;
+}
+
+.kv-doc-banner-left .kv-inv-preview-logo {
+    margin-bottom: 0 !important;
+}
+
+.kv-doc-banner-right {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.kv-doc-type-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--ay-ink);
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.kv-doc-num-sub {
+    margin-top: 3px;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: var(--ay-ink-soft);
+}
+
+.kv-doc-num-sub a {
+    color: var(--ay-ink-soft) !important;
+    text-decoration: none !important;
+}
+
+.kv-doc-num-sub a:hover {
+    color: var(--ay-blue-text) !important;
+}
+
+.kv-doc-info-col {
+    margin-bottom: 18px;
+}
+
 .kv-inv-clean-addr {
     margin-bottom: 0 !important;
     line-height: 1.55 !important;

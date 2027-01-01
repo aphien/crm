@@ -101,56 +101,60 @@
                      <?php } ?>
                      <div class="col-md-12">
                         <div class="kv-inv-top-accent"></div>
-                     </div>
-                     <div class="col-md-6 col-sm-6">
-                        <?php
-                        $kvEstDarkLogo = trim((string) get_option('company_logo_dark'));
-                        $kvEstMainLogo = trim((string) get_option('company_logo'));
-                        $kvEstLogoUrl  = ($kvEstDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstDarkLogo))
-                            ? base_url('uploads/company/' . $kvEstDarkLogo)
-                            : (($kvEstMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstMainLogo)) ? base_url('uploads/company/' . $kvEstMainLogo) : '');
-                        if ($kvEstLogoUrl !== '') {
-                            echo '<img src="' . html_escape($kvEstLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
-                        }
-                        ?>
-                        <h4 class="bold kv-inv-num-title">
-                           <?php
-                              $tags = get_tags_in($estimate->id,'estimate');
-                              if(count($tags) > 0){
-                                echo '<i class="fa fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i>';
+                        <div class="kv-doc-top-banner">
+                           <div class="kv-doc-banner-left">
+                              <?php
+                              $kvEstDarkLogo = trim((string) get_option('company_logo_dark'));
+                              $kvEstMainLogo = trim((string) get_option('company_logo'));
+                              $kvEstLogoUrl  = ($kvEstDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstDarkLogo))
+                                  ? base_url('uploads/company/' . $kvEstDarkLogo)
+                                  : (($kvEstMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvEstMainLogo)) ? base_url('uploads/company/' . $kvEstMainLogo) : '');
+                              if ($kvEstLogoUrl !== '') {
+                                  echo '<img src="' . html_escape($kvEstLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
                               }
                               ?>
-                           <a href="<?php echo admin_url('estimates/estimate/'.$estimate->id); ?>">
-                           <span id="estimate-number">
-                           <?php echo format_estimate_number($estimate->id); ?>
-                           </span>
-                           </a>
-                        </h4>
-                        <address class="kv-inv-org-addr">
+                           </div>
+                           <div class="kv-doc-banner-right">
+                              <div class="kv-doc-type-title">PENAWARAN</div>
+                              <div class="kv-doc-num-sub kv-inv-num-title">
+                                 <?php
+                                    $tags = get_tags_in($estimate->id,'estimate');
+                                    if(count($tags) > 0){
+                                      echo '<i class="fa-solid fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i> ';
+                                    }
+                                    ?>
+                                 <a href="<?php echo admin_url('estimates/estimate/'.$estimate->id); ?>">
+                                    # <strong id="estimate-number" class="kv-inv-num-bold"><?php echo format_estimate_number($estimate->id); ?></strong>
+                                 </a>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                     <div class="col-md-6 col-sm-6 kv-inv-hdr-left kv-doc-info-col">
+                        <address class="kv-inv-org-addr kv-inv-clean-addr">
                            <?php echo format_organization_info(); ?>
                         </address>
                      </div>
-                     <div class="col-sm-6 text-right">
-                        <span class="bold"><?php echo _l('estimate_to'); ?>:</span>
-                        <address>
-                           <?php echo format_customer_info($estimate, 'estimate', 'billing', true); ?>
-                        </address>
-                        <?php if($estimate->include_shipping == 1 && $estimate->show_shipping_on_estimate == 1){ ?>
-                        <span class="bold"><?php echo _l('ship_to'); ?>:</span>
-                        <address>
-                           <?php echo format_customer_info($estimate, 'estimate', 'shipping'); ?>
-                        </address>
-                        <?php } ?>
-                        <p class="no-mbot">
-                           <span class="bold">
-                           <?php echo _l('estimate_data_date'); ?>:
-                           </span>
-                           <?php echo $estimate->date; ?>
-                        </p>
+                     <div class="col-md-6 col-sm-6 text-right kv-inv-hdr-right kv-doc-info-col">
+                        <div class="kv-inv-billto-block">
+                           <div class="kv-inv-billto-label"><?php echo _l('estimate_to'); ?>:</div>
+                           <address class="kv-inv-client-addr kv-inv-clean-addr">
+                              <?php echo format_customer_info($estimate, 'estimate', 'billing', true); ?>
+                           </address>
+                           <?php if($estimate->include_shipping == 1 && $estimate->show_shipping_on_estimate == 1){ ?>
+                           <div class="kv-inv-billto-label mtop10"><?php echo _l('ship_to'); ?>:</div>
+                           <address class="kv-inv-client-addr kv-inv-clean-addr">
+                              <?php echo format_customer_info($estimate, 'estimate', 'shipping'); ?>
+                           </address>
+                           <?php } ?>
+                        </div>
+                        <div class="kv-inv-date-line">
+                           <span><?php echo _l('estimate_data_date'); ?>:</span> <?php echo _d($estimate->date); ?>
+                        </div>
                         <?php if(!empty($estimate->expirydate)){ ?>
                         <p class="no-mbot">
                            <span class="bold"><?php echo _l('estimate_data_expiry_date'); ?>:</span>
-                           <?php echo $estimate->expirydate; ?>
+                           <?php echo _d($estimate->expirydate); ?>
                         </p>
                         <?php } ?>
                         <?php if(!empty($estimate->reference_no)){ ?>

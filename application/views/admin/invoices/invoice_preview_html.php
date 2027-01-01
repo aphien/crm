@@ -90,36 +90,43 @@ if(isset($invoice->scheduled_email) && $invoice->scheduled_email) { ?>
          )); ?></h4>
       </div>
    <?php } ?>
-   <div class="col-md-6 col-sm-6 kv-inv-hdr-left">
-      <?php
-      $kvInvDarkLogo = trim((string) get_option('company_logo_dark'));
-      $kvInvMainLogo = trim((string) get_option('company_logo'));
-      $kvInvLogoUrl  = ($kvInvDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvDarkLogo))
-          ? base_url('uploads/company/' . $kvInvDarkLogo)
-          : (($kvInvMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvMainLogo)) ? base_url('uploads/company/' . $kvInvMainLogo) : '');
-      if ($kvInvLogoUrl !== '') {
-          echo '<img src="' . html_escape($kvInvLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
-      }
-      ?>
-      <h4 class="bold kv-inv-num-title">
-         <?php
-         $tags = get_tags_in($invoice->id,'invoice');
-         if(count($tags) > 0){
-           echo '<i class="fa-solid fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i> ';
-        }
-        ?>
-        <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>">
-         <strong id="invoice-number" class="kv-inv-num-bold">
-            <?php echo format_invoice_number($invoice->id); ?>
-         </strong>
-      </a>
-   </h4>
-   <address class="kv-inv-org-addr kv-inv-clean-addr">
-      <?php echo format_organization_info(); ?>
-   </address>
-</div>
+   <div class="col-md-12">
+      <div class="kv-doc-top-banner">
+         <div class="kv-doc-banner-left">
+            <?php
+            $kvInvDarkLogo = trim((string) get_option('company_logo_dark'));
+            $kvInvMainLogo = trim((string) get_option('company_logo'));
+            $kvInvLogoUrl  = ($kvInvDarkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvDarkLogo))
+                ? base_url('uploads/company/' . $kvInvDarkLogo)
+                : (($kvInvMainLogo !== '' && is_file(FCPATH . 'uploads/company/' . $kvInvMainLogo)) ? base_url('uploads/company/' . $kvInvMainLogo) : '');
+            if ($kvInvLogoUrl !== '') {
+                echo '<img src="' . html_escape($kvInvLogoUrl) . '" alt="Logo" class="kv-inv-preview-logo" />';
+            }
+            ?>
+         </div>
+         <div class="kv-doc-banner-right">
+            <div class="kv-doc-type-title">FAKTUR</div>
+            <div class="kv-doc-num-sub kv-inv-num-title">
+               <?php
+               $tags = get_tags_in($invoice->id,'invoice');
+               if(count($tags) > 0){
+                 echo '<i class="fa-solid fa-tag" aria-hidden="true" data-toggle="tooltip" data-title="'.html_escape(implode(', ',$tags)).'"></i> ';
+               }
+               ?>
+               <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id); ?>">
+                  # <strong id="invoice-number" class="kv-inv-num-bold"><?php echo format_invoice_number($invoice->id); ?></strong>
+               </a>
+            </div>
+         </div>
+      </div>
+   </div>
+   <div class="col-md-6 col-sm-6 kv-inv-hdr-left kv-doc-info-col">
+      <address class="kv-inv-org-addr kv-inv-clean-addr">
+         <?php echo format_organization_info(); ?>
+      </address>
+   </div>
 <?php hooks()->do_action('after_left_panel_invoice_preview_template', $invoice); ?>
-<div class="col-md-6 col-sm-6 text-right kv-inv-hdr-right">
+<div class="col-md-6 col-sm-6 text-right kv-inv-hdr-right kv-doc-info-col">
    <div class="kv-inv-billto-block">
       <div class="kv-inv-billto-label"><?php echo _l('invoice_bill_to'); ?>:</div>
       <address class="kv-inv-client-addr kv-inv-clean-addr">
