@@ -10,6 +10,7 @@
 !/backups/index.html
 /uploads/*
 !/uploads/index.html
+!/uploads/.htaccess
 /temp/*
 !/temp/index.html
 /application/logs/*

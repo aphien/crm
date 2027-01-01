@@ -727,6 +727,10 @@ class Kv_suite extends AdminController
         if (empty($_FILES['design_file']['name']) || ($_FILES['design_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return null;
         }
+        $tmp = (string) ($_FILES['design_file']['tmp_name'] ?? '');
+        if ($tmp === '' || !is_uploaded_file($tmp)) {
+            return null;
+        }
         if ((int) ($_FILES['design_file']['size'] ?? 0) > 15 * 1024 * 1024) {
             return null;
         }
@@ -743,8 +747,11 @@ class Kv_suite extends AdminController
         if (!in_array($ext, $allowed, true)) {
             return null;
         }
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true) && @getimagesize($tmp) === false) {
+            return null;
+        }
         $safeName = 'design_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        if (@move_uploaded_file($_FILES['design_file']['tmp_name'], $uploadDir . $safeName)) {
+        if (@move_uploaded_file($tmp, $uploadDir . $safeName)) {
             return $safeName;
         }
         return null;
@@ -858,21 +865,22 @@ class Kv_suite extends AdminController
                 set_alert('warning', 'Nama produk wajib diisi.');
             } else {
                 if (!empty($_FILES['product_image']['name']) && is_uploaded_file($_FILES['product_image']['tmp_name'])) {
+                    $tmpImg = (string) $_FILES['product_image']['tmp_name'];
                     $ext = strtolower(pathinfo($_FILES['product_image']['name'], PATHINFO_EXTENSION));
-                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && (int) $_FILES['product_image']['size'] <= 5 * 1024 * 1024) {
+                    if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && (int) $_FILES['product_image']['size'] <= 5 * 1024 * 1024 && @getimagesize($tmpImg) !== false) {
                         $dir = FCPATH . 'uploads/kv_suite/products/';
                         if (!is_dir($dir)) {
                             @mkdir($dir, 0755, true);
                         }
                         if (!is_file($dir . '.htaccess')) {
-                            @file_put_contents($dir . '.htaccess', "<FilesMatch \"\\.(php|phtml|php5|phar)$\">\n    Require all denied\n</FilesMatch>\n");
+                            @file_put_contents($dir . '.htaccess', "Options -Indexes\n<FilesMatch \"\\.(php|php[0-9]|phtml|phar|svg|html|htm)$\">\n    Require all denied\n</FilesMatch>\n");
                         }
-                        $fname = 'prod_' . time() . '_' . mt_rand(100, 999) . '.' . $ext;
-                        if (move_uploaded_file($_FILES['product_image']['tmp_name'], $dir . $fname)) {
+                        $fname = 'prod_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                        if (move_uploaded_file($tmpImg, $dir . $fname)) {
                             $post['image'] = $fname;
                         }
                     } else {
-                        set_alert('warning', 'Gambar produk harus berformat JPG, PNG, atau WEBP (maksimal 5 MB).');
+                        set_alert('warning', 'Gambar produk harus berupa file gambar valid berformat JPG, PNG, atau WEBP (maksimal 5 MB).');
                         redirect(admin_url('kv_suite/catalog'));
                         return;
                     }
@@ -1527,12 +1535,16 @@ class Kv_suite extends AdminController
         if (empty($_FILES['logo_file']['name']) || ($_FILES['logo_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return null;
         }
+        $tmpLogo = (string) ($_FILES['logo_file']['tmp_name'] ?? '');
+        if ($tmpLogo === '' || !is_uploaded_file($tmpLogo)) {
+            return null;
+        }
         if ((int) ($_FILES['logo_file']['size'] ?? 0) > 2 * 1024 * 1024) {
             return null;
         }
         $ext = strtolower(pathinfo($_FILES['logo_file']['name'], PATHINFO_EXTENSION));
         $allowed = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
-        if (!in_array($ext, $allowed, true)) {
+        if (!in_array($ext, $allowed, true) || @getimagesize($tmpLogo) === false) {
             return null;
         }
         $dir = FCPATH . 'uploads/kv_suite/logos/' . $subFolder . '/';
@@ -1545,7 +1557,7 @@ class Kv_suite extends AdminController
         }
         $safePrefix = preg_replace('/[^a-z0-9_-]/i', '_', (string) $prefix);
         $fileName = $safePrefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
-        if (@move_uploaded_file($_FILES['logo_file']['tmp_name'], $dir . $fileName)) {
+        if (@move_uploaded_file($tmpLogo, $dir . $fileName)) {
             return $fileName;
         }
         return null;

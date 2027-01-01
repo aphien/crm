@@ -682,65 +682,7 @@ class Kv_ops_model extends App_Model
     }
 
     // =========================================================================
-    // 4. PERFORMANCE & BONUS (STAFF & RESELLER)
-    // =========================================================================
-
-    public function get_performance_report($period_month = null, $commission_pct = 5.0, $spk_bonus = 15000.0)
-    {
-        $this->db->query("SET sql_mode = ''");
-        $p = db_prefix();
-        $ym = ($period_month && preg_match('/^\d{4}-\d{2}$/', $period_month)) ? $period_month : date('Y-m');
-        $commission_pct = max(0.0, min(50.0, (float) $commission_pct));
-        $spk_bonus      = max(0.0, (float) $spk_bonus);
-
-        // Staff SPK performance
-        $staffPerf = [];
-        if ($this->db->table_exists($p . 'kv_production_orders')) {
-            $rows = $this->db->query("SELECT s.staffid, CONCAT(s.firstname, ' ', s.lastname) AS staff_name, s.email,
-                    COUNT(p.id) AS total_spk,
-                    SUM(CASE WHEN p.stage IN ('ready_ship','completed') THEN 1 ELSE 0 END) AS done_spk,
-                    SUM(CASE WHEN p.stage NOT IN ('ready_ship','completed') THEN 1 ELSE 0 END) AS active_spk,
-                    COALESCE(SUM(p.qty_total), 0) AS total_qty
-                FROM `{$p}staff` s
-                LEFT JOIN `{$p}kv_production_orders` p ON p.assigned_staff_id = s.staffid AND DATE_FORMAT(p.created_at, '%Y-%m') = ?
-                WHERE s.active = 1
-                GROUP BY s.staffid
-                ORDER BY done_spk DESC, total_spk DESC", [$ym])->result_array();
-            foreach ($rows as $r) {
-                $done = (int) $r['done_spk'];
-                $r['suggested_bonus'] = $done * $spk_bonus;
-                $staffPerf[] = $r;
-            }
-        }
-
-        // Reseller sales & commission leaderboard
-        $resellerPerf = $this->db->query("SELECT c.userid, c.company, c.phonenumber,
-                COUNT(DISTINCT i.id) AS invoice_count,
-                COALESCE(SUM(pr.amount), 0) AS paid_revenue
-            FROM `{$p}clients` c
-            JOIN `{$p}customer_groups` cg ON cg.customer_id = c.userid
-            JOIN `{$p}customers_groups` g ON g.id = cg.groupid AND LOWER(g.name) = 'reseller'
-            LEFT JOIN `{$p}invoices` i ON i.clientid = c.userid AND i.status != 5
-            LEFT JOIN `{$p}invoicepaymentrecords` pr ON pr.invoiceid = i.id AND DATE_FORMAT(pr.date, '%Y-%m') = ?
-            GROUP BY c.userid
-            ORDER BY paid_revenue DESC, invoice_count DESC", [$ym])->result_array();
-
-        foreach ($resellerPerf as &$rp) {
-            $rp['commission_amount'] = round(((float) $rp['paid_revenue'] * $commission_pct) / 100, 0);
-        }
-        unset($rp);
-
-        return [
-            'period_month'   => $ym,
-            'commission_pct' => $commission_pct,
-            'spk_bonus'      => $spk_bonus,
-            'staff_perf'     => $staffPerf,
-            'reseller_perf'  => $resellerPerf,
-        ];
-    }
-
-    // =========================================================================
-    // 5. RESELLER PORTAL & ONLINE DESIGN APPROVAL (ACC DESAIN)
+    // 4. RESELLER PORTAL & ONLINE DESIGN APPROVAL (ACC DESAIN)
     // =========================================================================
 
     public function get_client_spks_for_portal($client_id)

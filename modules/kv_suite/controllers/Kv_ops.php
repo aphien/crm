@@ -282,17 +282,7 @@ class Kv_ops extends AdminController
     }
 
     // =========================================================================
-    // 3. PERFORMANCE & BONUS (STAFF & RESELLER)
-    // =========================================================================
-
-    public function performance()
-    {
-        set_alert('info', 'Fitur Kinerja & Bonus telah dinonaktifkan.');
-        redirect(admin_url('kv_suite'));
-    }
-
-    // =========================================================================
-    // 4. RESELLER QUICK ORDERS
+    // 3. RESELLER QUICK ORDERS
     // =========================================================================
 
     public function reseller_orders()
