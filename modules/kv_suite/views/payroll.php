@@ -11,15 +11,15 @@
                                 <h4 class="no-margin bold"><i class="fa-solid fa-money-check-dollar text-primary" aria-hidden="true"></i> Manajemen Gaji Karyawan, Slip Gaji &amp; Kasbon</h4>
                                 <p class="text-muted mtop5 no-margin">Kelola gaji pokok, tunjangan, lembur, bonus produksi, kasbon, cetak slip gaji, kirim ringkasan via WhatsApp, dan sinkronkan otomatis ke Biaya &amp; HPP.</p>
                             </div>
-                            <div class="kv-page-head-actions">
-                                <form method="get" action="<?php echo admin_url('kv_suite/payroll'); ?>" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <div class="kv-page-head-actions kv-pay-actions">
+                                <form method="get" action="<?php echo admin_url('kv_suite/payroll'); ?>" class="kv-pay-period-form">
                                     <input type="hidden" name="tab" value="<?php echo html_escape($active_tab); ?>" />
-                                    <select name="cycle" class="form-control kv-filter-select" style="min-width:135px;" onchange="this.form.submit()" aria-label="Pilih siklus gaji">
+                                    <select name="cycle" class="form-control kv-filter-select" onchange="this.form.submit()" aria-label="Pilih siklus gaji">
                                         <option value="" <?php echo ($pay_cycle === '') ? 'selected' : ''; ?>>Semua Siklus</option>
                                         <option value="monthly" <?php echo ($pay_cycle === 'monthly') ? 'selected' : ''; ?>>Gaji Bulanan</option>
                                         <option value="weekly" <?php echo ($pay_cycle === 'weekly') ? 'selected' : ''; ?>>Gaji Mingguan</option>
                                     </select>
-                                    <select name="period" class="form-control kv-filter-select" style="min-width:150px;" onchange="this.form.submit()" aria-label="Pilih periode gaji">
+                                    <select name="period" class="form-control kv-filter-select" onchange="this.form.submit()" aria-label="Pilih periode gaji">
                                         <option value="all" <?php echo ($period_ym === 'all') ? 'selected' : ''; ?>>Semua Periode</option>
                                         <?php foreach ($period_options as $ymKey => $ymLabel): ?>
                                             <option value="<?php echo html_escape($ymKey); ?>" <?php echo ($period_ym === $ymKey) ? 'selected' : ''; ?>><?php echo html_escape($ymLabel . ' (' . $ymKey . ')'); ?></option>
@@ -28,14 +28,14 @@
                                 </form>
                                 <?php if (has_permission('kv_payroll', '', 'create')): ?>
                                     <button type="button" id="kvOpenGenModalBtn" class="btn btn-info btn-sm" data-toggle="modal" data-target="#kvPayGenModal">
-                                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Generate Massal
+                                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> <span>Generate Massal</span>
                                     </button>
                                     <button type="button" id="kvAddSlipBtn" class="btn btn-primary btn-sm">
-                                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Buat Slip Gaji
+                                        <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Buat Slip Gaji</span>
                                     </button>
                                 <?php endif; ?>
                                 <a href="<?php echo admin_url('kv_suite/export_payroll_csv?period=' . urlencode($period_ym) . '&cycle=' . urlencode($pay_cycle)); ?>" class="btn btn-default btn-sm kv-hide-mobile">
-                                    <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export CSV
+                                    <i class="fa-solid fa-file-csv" aria-hidden="true"></i> <span>Export CSV</span>
                                 </a>
                             </div>
                         </div>
@@ -79,7 +79,7 @@
                         </div>
 
                         <!-- Navigation Tabs -->
-                        <ul class="nav nav-tabs mbot15" role="tablist">
+                        <ul class="nav nav-tabs kv-pay-tabs mbot15" role="tablist">
                             <li role="presentation" class="<?php echo $active_tab === 'slips' ? 'active' : ''; ?>">
                                 <a href="#tab-pay-slips" aria-controls="tab-pay-slips" role="tab" data-toggle="tab">
                                     <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Slip Gaji Periode (<?php echo count($slips); ?>)

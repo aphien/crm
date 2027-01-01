@@ -32,26 +32,26 @@
             <div class="col-md-12">
                 <div class="panel_s">
                     <div class="panel-body">
-                        <div class="kv-page-head">
+                        <div class="kv-page-head kv-prod-head">
                             <div class="kv-page-head-info">
-                                <h4 class="no-margin bold"><i class="fa fa-cogs text-primary"></i> Board Tracking Produksi &amp; SPK (Surat Perintah Kerja)</h4>
-                                <p class="text-muted mtop5 no-margin">Seret &amp; lepas (drag &amp; drop) kartu SPK antar kolom tahap, pantau deadline, cetak SPK tanpa harga, atau bagikan halaman Live Produksi publik.</p>
+                                <h4 class="no-margin bold"><i class="fa-solid fa-gears text-primary" aria-hidden="true"></i> Board Tracking Produksi &amp; SPK (Surat Perintah Kerja)</h4>
+                                <p class="text-muted mtop5 no-margin">Seret &amp; lepas kartu SPK antar kolom tahap, pantau deadline, cetak SPK tanpa harga, atau bagikan halaman Live Produksi publik.</p>
                             </div>
-                            <div class="kv-page-head-actions">
+                            <div class="kv-page-head-actions kv-prod-actions">
                                 <?php if (is_admin() || has_permission('kv_production', '', 'edit')): ?>
-                                    <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#kvEditStagesModal"><i class="fa-solid fa-pen-to-square"></i> Edit Judul Kanban</button>
+                                    <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#kvEditStagesModal"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Judul Kanban</span></button>
                                 <?php endif; ?>
-                                <a href="<?php echo site_url('work'); ?>" target="_blank" class="btn btn-default btn-sm"><i class="fa-solid fa-display"></i> Live Produksi (/work)</a>
-                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvSpkFromInvModal"><i class="fa fa-file-text"></i> Buat SPK dari Invoice</button>
-                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#kvSpkManualModal"><i class="fa fa-plus"></i> SPK Manual</button>
+                                <a href="<?php echo site_url('work'); ?>" target="_blank" class="btn btn-default btn-sm"><i class="fa-solid fa-display" aria-hidden="true"></i> <span>Live Produksi</span></a>
+                                <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvSpkFromInvModal"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> <span>SPK Invoice</span></button>
+                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#kvSpkManualModal"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>SPK Manual</span></button>
                             </div>
                         </div>
 
                         <div class="kv-filter-toolbar mtop15 mbot10">
                             <div class="kv-live-search-bar">
-                                <i class="fa fa-search kv-ls-ic" aria-hidden="true"></i>
+                                <i class="fa-solid fa-magnifying-glass kv-ls-ic" aria-hidden="true"></i>
                                 <input type="search" id="kvProdLiveSearch" class="form-control" placeholder="Cari nomor SPK, judul pesanan, atau nama klien..." value="<?php echo html_escape($q); ?>" autocomplete="off" />
-                                <button type="button" id="kvProdSearchClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                <button type="button" id="kvProdSearchClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
                             <span id="kvProdSearchMeta" class="kv-search-meta">Live AJAX Search aktif</span>
                         </div>
@@ -173,22 +173,22 @@
                                         </div>
                                         <div class="kv-row-actions">
                                             <button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="<?php echo html_escape(json_encode($editSpkPayload)); ?>" title="Edit SPK &amp; Desain">
-                                                <i class="fa-solid fa-pen"></i> Edit
+                                                <i class="fa-solid fa-pen" aria-hidden="true"></i> <span>Edit</span>
                                             </button>
-                                            <a href="<?php echo admin_url('kv_suite/print_spk/' . $c['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa fa-print"></i> SPK</a>
+                                            <a href="<?php echo admin_url('kv_suite/print_spk/' . $c['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa-solid fa-print" aria-hidden="true"></i> <span>SPK</span></a>
                                             <?php if (!empty($c['client_phone'])): ?>
                                                 <button type="button" class="btn btn-success btn-xs kv-prod-wa-btn"
                                                     data-phone="<?php echo html_escape($c['client_phone']); ?>"
                                                     data-client-id="<?php echo (int) $c['client_id']; ?>"
                                                     data-invoice-id="<?php echo (int) $c['invoice_id']; ?>"
                                                     data-message="<?php echo html_escape($waMsg); ?>">
-                                                    <i class="fa fa-whatsapp"></i> WA
+                                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>WA</span>
                                                 </button>
                                             <?php endif; ?>
                                             <?php if (!empty($c['invoice_id'])): ?>
-                                                <a href="<?php echo admin_url('invoices/list_invoices/' . $c['invoice_id']); ?>" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur"><i class="fa fa-file-text-o"></i></a>
+                                                <a href="<?php echo admin_url('invoices/list_invoices/' . $c['invoice_id']); ?>" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur" aria-label="Buka Faktur"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></a>
                                             <?php endif; ?>
-                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm('Hapus SPK ini?');" title="Hapus SPK"><i class="fa fa-trash"></i></a>
+                                            <a href="<?php echo admin_url('kv_suite/delete_spk/' . $c['id']); ?>" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm('Hapus SPK ini?');" title="Hapus SPK" aria-label="Hapus SPK"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                     <?php endforeach; endif; ?>
@@ -560,11 +560,11 @@ $(function() {
             '<hr style="margin:8px 0;" />' +
             '<div class="form-group mbot5"><select class="form-control input-sm kv-stage-select" data-id="' + c.id + '">' + opts + '</select></div>' +
             '<div class="kv-row-actions">' +
-                '<button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="' + esc(editPayload) + '" title="Edit SPK &amp; Desain"><i class="fa-solid fa-pen"></i> Edit</button>' +
-                '<a href="' + esc(c.print_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa fa-print"></i> SPK</a>' +
-                (c.client_phone ? '<button type="button" class="btn btn-success btn-xs kv-prod-wa-btn" data-phone="' + esc(c.client_phone) + '" data-client-id="' + c.client_id + '" data-invoice-id="' + c.invoice_id + '" data-message="' + esc(c.wa_message) + '"><i class="fa fa-whatsapp"></i> WA</button>' : '') +
-                (c.invoice_url ? '<a href="' + esc(c.invoice_url) + '" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur"><i class="fa fa-file-text-o"></i></a>' : '') +
-                '<a href="' + esc(c.delete_url) + '" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm(\'Hapus SPK ini?\');" title="Hapus SPK"><i class="fa fa-trash"></i></a>' +
+                '<button type="button" class="btn btn-warning btn-xs kv-edit-spk-btn" data-spk="' + esc(editPayload) + '" title="Edit SPK &amp; Desain"><i class="fa-solid fa-pen" aria-hidden="true"></i> <span>Edit</span></button>' +
+                '<a href="' + esc(c.print_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak SPK"><i class="fa-solid fa-print" aria-hidden="true"></i> <span>SPK</span></a>' +
+                (c.client_phone ? '<button type="button" class="btn btn-success btn-xs kv-prod-wa-btn" data-phone="' + esc(c.client_phone) + '" data-client-id="' + c.client_id + '" data-invoice-id="' + c.invoice_id + '" data-message="' + esc(c.wa_message) + '"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>WA</span></button>' : '') +
+                (c.invoice_url ? '<a href="' + esc(c.invoice_url) + '" class="btn btn-info btn-xs kv-btn-icon-only" title="Buka Faktur" aria-label="Buka Faktur"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></a>' : '') +
+                '<a href="' + esc(c.delete_url) + '" class="btn btn-danger btn-xs kv-btn-icon-only _delete" onclick="return confirm(\'Hapus SPK ini?\');" title="Hapus SPK" aria-label="Hapus SPK"><i class="fa-solid fa-trash" aria-hidden="true"></i></a>' +
             '</div>' +
         '</div>';
     }

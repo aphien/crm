@@ -4871,3 +4871,73 @@ table.dataTable tbody tr:hover,
         box-shadow: 0 24px 60px rgba(7, 26, 63, 0.22) !important;
     }
 }
+
+/* v7.1.0: Desktop & Global Button Icon Alignment + Payroll Period Form & Pill Tabs */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn > i,
+.btn > svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    margin: 0 !important;
+    flex-shrink: 0;
+}
+
+.kv-pay-period-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.kv-pay-period-form select.kv-filter-select {
+    min-width: 145px;
+    height: 36px;
+    border-radius: 10px !important;
+}
+
+@media (min-width: 992px) {
+    .kv-pay-tabs {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 4px;
+        padding: 4px !important;
+        border: 1px solid var(--ay-border) !important;
+        border-radius: 14px !important;
+        background: var(--ay-surface) !important;
+    }
+
+    .kv-pay-tabs > li {
+        margin: 0 !important;
+        float: none !important;
+    }
+
+    .kv-pay-tabs > li > a {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: var(--ay-ink-soft) !important;
+        background: transparent !important;
+        margin: 0 !important;
+    }
+
+    .kv-pay-tabs > li.active > a,
+    .kv-pay-tabs > li.active > a:hover,
+    .kv-pay-tabs > li.active > a:focus {
+        background: var(--ay-card) !important;
+        color: var(--ay-blue-text) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+    }
+}

@@ -475,13 +475,15 @@
 
     .btn {
         min-height: 40px;
-        padding: 8px 13px;
+        padding: 8px 12px;
         font-size: 13px !important;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
         line-height: 1.2;
+        white-space: nowrap;
+        text-align: center;
     }
 
     .btn-block {
@@ -489,20 +491,28 @@
         width: 100% !important;
     }
 
-    .btn i.fa {
+    .btn i,
+    .btn svg,
+    button i,
+    a.btn i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         line-height: 1 !important;
         margin: 0 !important;
-        font-size: 14px;
+        font-size: 13.5px;
+        flex-shrink: 0;
+        vertical-align: middle;
     }
 
     .btn-sm {
         min-height: 38px;
-        padding: 6px 11px;
+        padding: 7px 11px;
     }
 
     .btn-xs {
         min-height: 34px;
-        padding: 5px 10px;
+        padding: 5px 9px;
         font-size: 12px !important;
     }
 
@@ -1293,5 +1303,138 @@
         flex-direction: column !important;
         align-items: flex-start !important;
         gap: 8px !important;
+    }
+
+    /* ------------------------------------------------------------------------
+       v7.1.0: Tidy Mobile Button Grids, Icon Alignment, Production & Payroll UI
+       ------------------------------------------------------------------------ */
+    .kv-page-head-actions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .kv-page-head-actions > .btn,
+    .kv-page-head-actions > a.btn,
+    .kv-page-head-actions > button.btn {
+        width: 100% !important;
+        min-height: 40px !important;
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+        border-radius: 12px !important;
+        margin: 0 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Payroll Period Filter Form spans full width cleanly as 2 equal selects above buttons */
+    .kv-pay-period-form {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .kv-pay-period-form select.kv-filter-select {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        font-size: 13px !important;
+        border-radius: 12px !important;
+    }
+
+    /* Swipeable Clean Pill Tabs on Payroll & Subpages */
+    .kv-pay-tabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding: 4px !important;
+        border: 1px solid var(--ay-border) !important;
+        border-radius: 14px !important;
+        background: var(--ay-surface) !important;
+        scrollbar-width: none;
+    }
+
+    .kv-pay-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .kv-pay-tabs > li {
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        float: none !important;
+    }
+
+    .kv-pay-tabs > li > a {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 8px 12px !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        color: var(--ay-ink-soft) !important;
+        background: transparent !important;
+        margin: 0 !important;
+    }
+
+    .kv-pay-tabs > li.active > a {
+        background: var(--ay-card) !important;
+        color: var(--ay-blue-text) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    /* Uniform Table Row Action Buttons on Mobile (Payroll, Shipping, Catalog, etc.) */
+    .kv-row-actions {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+    }
+
+    .kv-row-actions .btn {
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 0 9px !important;
+        font-size: 11.5px !important;
+        border-radius: 9px !important;
+        margin: 0 !important;
+    }
+
+    .kv-row-actions .btn i {
+        font-size: 12px !important;
+    }
+
+    /* Invoice Preview Unified Top on Mobile */
+    .kv-inv-unified-top .kv-inv-seg-tabs {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .kv-inv-unified-top .kv-inv-action-btns {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .kv-inv-unified-top .kv-inv-action-btns > .btn,
+    .kv-inv-unified-top .kv-inv-action-btns > .btn-group,
+    .kv-inv-unified-top .kv-inv-action-btns > .btn-group > .btn {
+        width: 100% !important;
+        min-height: 38px !important;
+        height: 38px !important;
+    }
+
+    .kv-inv-unified-top .kv-inv-action-btns > .kv-act-pay-btn {
+        grid-column: 1 / -1 !important;
     }
 }
