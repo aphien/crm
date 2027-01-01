@@ -3749,21 +3749,46 @@ html.kv-dark code {
 /* Native date inputs & Perfex datepicker input groups */
 input[type="date"].form-control,
 input[type="month"].form-control,
+input[type="datetime-local"].form-control,
 .input-group.date input.form-control {
+    min-height: 40px !important;
     border-radius: 12px !important;
     border: 1.5px solid var(--ay-border-strong) !important;
     background: var(--ay-surface) !important;
     color: var(--ay-ink) !important;
     font-weight: 600 !important;
+    padding: 7px 12px !important;
+    box-sizing: border-box !important;
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
 }
 
+.input-group.date {
+    display: flex !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+    transition: box-shadow 0.16s ease !important;
+}
+
+.input-group.date:focus-within {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+}
+
 .input-group.date input.form-control {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
     border-top-right-radius: 0 !important;
     border-bottom-right-radius: 0 !important;
+    box-shadow: none !important;
 }
 
 .input-group.date .input-group-addon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    flex: 0 0 40px !important;
+    padding: 0 !important;
     border-top-right-radius: 12px !important;
     border-bottom-right-radius: 12px !important;
     border: 1.5px solid var(--ay-border-strong) !important;
@@ -3771,7 +3796,12 @@ input[type="month"].form-control,
     background: var(--ay-card-2) !important;
     color: #2563EB !important;
     cursor: pointer;
-    transition: background-color 0.14s ease, color 0.14s ease;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.input-group.date:focus-within input.form-control,
+.input-group.date:focus-within .input-group-addon {
+    border-color: #2563EB !important;
 }
 
 .input-group.date .input-group-addon:hover {
@@ -3780,16 +3810,69 @@ input[type="month"].form-control,
 
 input[type="date"].form-control:focus,
 input[type="month"].form-control:focus,
-.input-group.date input.form-control:focus {
+input[type="datetime-local"].form-control:focus {
     background: var(--ay-card) !important;
     border-color: #2563EB !important;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
 }
 
+html.kv-dark .xdsoft_datetimepicker .xdsoft_monthpicker > button,
+html.kv-dark .xdsoft_datetimepicker .xdsoft_today_button {
+    filter: invert(0.88) hue-rotate(180deg);
+}
+
 html.kv-dark input[type="date"]::-webkit-calendar-picker-indicator,
-html.kv-dark input[type="month"]::-webkit-calendar-picker-indicator {
+html.kv-dark input[type="month"]::-webkit-calendar-picker-indicator,
+html.kv-dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     filter: invert(0.85);
     cursor: pointer;
+}
+
+/* Responsive Mobile Date Picker (never clips off-screen on 360px-576px phones) */
+@media (max-width: 576px) {
+    .xdsoft_datetimepicker {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: calc(100vw - 24px) !important;
+        max-width: 344px !important;
+        padding: 12px !important;
+        border-radius: 18px !important;
+        box-sizing: border-box !important;
+    }
+    .xdsoft_datetimepicker .xdsoft_datepicker {
+        width: 100% !important;
+        float: none !important;
+    }
+    .xdsoft_datetimepicker .xdsoft_calendar table {
+        width: 100% !important;
+        table-layout: fixed !important;
+    }
+    .xdsoft_datetimepicker .xdsoft_calendar td {
+        height: 40px !important;
+        width: auto !important;
+        font-size: 13.5px !important;
+    }
+    .xdsoft_datetimepicker .xdsoft_timepicker {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-top: 10px !important;
+        padding-left: 0 !important;
+        padding-top: 10px !important;
+        border-left: none !important;
+        border-top: 1px solid var(--ay-border) !important;
+        float: none !important;
+    }
+    input[type="date"].form-control,
+    input[type="month"].form-control,
+    input[type="datetime-local"].form-control,
+    .input-group.date input.form-control {
+        font-size: 15px !important;
+        min-height: 42px !important;
+    }
+    .input-group.date .input-group-addon {
+        width: 42px !important;
+        flex: 0 0 42px !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

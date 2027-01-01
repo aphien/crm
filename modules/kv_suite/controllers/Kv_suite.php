@@ -860,6 +860,12 @@ class Kv_suite extends AdminController
         }
         if ($this->input->method() === 'post') {
             $post = $this->input->post();
+            if (isset($post['rate'])) {
+                $rawRate = trim((string) $post['rate']);
+                if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawRate)) {
+                    $post['rate'] = str_replace('.', '', $rawRate);
+                }
+            }
             $id   = !empty($post['id']) ? (int) $post['id'] : null;
             if (trim((string) ($post['description'] ?? '')) === '') {
                 set_alert('warning', 'Nama produk wajib diisi.');
@@ -926,7 +932,11 @@ class Kv_suite extends AdminController
             $itemId    = (int) $this->input->post('item_id');
             $minQty    = (int) $this->input->post('min_qty');
             $maxQty    = $this->input->post('max_qty');
-            $unitPrice = (float) $this->input->post('unit_price');
+            $rawUnitPrice = trim((string) $this->input->post('unit_price'));
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawUnitPrice)) {
+                $rawUnitPrice = str_replace('.', '', $rawUnitPrice);
+            }
+            $unitPrice = (float) $rawUnitPrice;
             $label     = (string) $this->input->post('label');
             if ($itemId > 0 && $unitPrice > 0) {
                 $this->kv_suite_model->add_price_tier($itemId, $minQty, $maxQty, $unitPrice, $label, $tierId);

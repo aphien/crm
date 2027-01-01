@@ -1,7 +1,51 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 <?php init_head(); ?>
+<?php
+$kvTotalProds = count($products);
+$kvProdsWithTier = 0;
+$kvTotalTiers = 0;
+foreach ($products as $kp) {
+    $tc = !empty($kp['tiers']) ? count($kp['tiers']) : 0;
+    if ($tc > 0) {
+        $kvProdsWithTier++;
+        $kvTotalTiers += $tc;
+    }
+}
+$kvPublicCatUrl = site_url('katalog');
+?>
 <div id="wrapper">
     <div class="content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="kv-rpt-header mbot15">
+                    <div>
+                        <h3 class="kv-rpt-title">
+                            <span class="kv-rpt-title-ic"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+                            Katalog Produk &amp; Harga Grosir
+                        </h3>
+                        <p class="kv-rpt-sub">Kelola daftar produk, foto katalog, aturan harga bertingkat (tier grosir), dan simulasi penawaran cepat.</p>
+                    </div>
+                    <div class="kv-rpt-tabs">
+                        <a href="<?php echo html_escape($kvPublicCatUrl); ?>" target="_blank" rel="noopener" class="kv-rpt-tab"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Buka Katalog Publik</a>
+                        <button type="button" id="kvCopyCatUrlBtn" class="kv-rpt-tab" data-url="<?php echo html_escape($kvPublicCatUrl); ?>" style="cursor:pointer;"><i class="fa-solid fa-link" aria-hidden="true"></i> Salin Link Katalog</button>
+                    </div>
+                </div>
+                <div class="kv-rpt-kpi-row mbot15" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-box-open text-primary" aria-hidden="true"></i> Total Produk Katalog</div>
+                        <div class="kv-rpt-kpi-val"><?php echo $kvTotalProds; ?></div>
+                    </div>
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-layer-group text-success" aria-hidden="true"></i> Produk Harga Grosir</div>
+                        <div class="kv-rpt-kpi-val text-success"><?php echo $kvProdsWithTier; ?></div>
+                    </div>
+                    <div class="kv-rpt-kpi">
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-tags text-info" aria-hidden="true"></i> Total Aturan Tier</div>
+                        <div class="kv-rpt-kpi-val"><?php echo $kvTotalTiers; ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <!-- Kalkulator Harga Grosir Cepat & Tambah Produk -->
             <div class="col-md-5">
@@ -69,6 +113,9 @@
                             <div class="form-group">
                                 <label for="kv_new_prod_img">Gambar Produk (JPG / PNG / WEBP)</label>
                                 <input type="file" id="kv_new_prod_img" name="product_image" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                                <div id="kv_new_prod_preview" style="display:none;margin-top:8px;">
+                                    <img src="" alt="Pratinjau" style="width:68px;height:68px;object-fit:cover;border-radius:10px;border:1px solid var(--ay-border);" />
+                                </div>
                                 <small class="text-muted">Tampil otomatis di Katalog Admin &amp; Katalog Publik (/katalog).</small>
                             </div>
                             <div class="form-group">
@@ -79,7 +126,7 @@
                                 <div class="col-xs-7">
                                     <div class="form-group">
                                         <label for="kv_new_prod_rate">Harga Dasar Satuan (Rp) *</label>
-                                        <input type="number" id="kv_new_prod_rate" name="rate" class="form-control" value="150000" min="0" required />
+                                        <input type="text" inputmode="numeric" data-kv-money="1" id="kv_new_prod_rate" name="rate" class="form-control" placeholder="150.000" required />
                                     </div>
                                 </div>
                                 <div class="col-xs-5">
@@ -221,7 +268,7 @@
                                     <input type="text" name="label" class="form-control input-sm" placeholder="Label (mis. Grosir 50+)" style="flex:1 1 130px;min-width:110px;" />
                                     <input type="number" name="min_qty" class="form-control input-sm" placeholder="Min" min="1" style="width:74px;" required />
                                     <input type="number" name="max_qty" class="form-control input-sm" placeholder="Max" min="1" style="width:74px;" />
-                                    <input type="number" name="unit_price" class="form-control input-sm" placeholder="Harga Rp" min="1" style="width:115px;" required />
+                                    <input type="text" inputmode="numeric" data-kv-money="1" name="unit_price" class="form-control input-sm" placeholder="Harga Rp" style="width:125px;" required />
                                     <button type="submit" class="btn btn-default btn-sm"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Tier</button>
                                 <?php echo form_close(); ?>
                                 <?php endif; ?>
@@ -262,7 +309,7 @@
                     <div class="col-xs-7">
                         <div class="form-group">
                             <label for="ep_rate">Harga Dasar Satuan (Rp) *</label>
-                            <input type="number" name="rate" id="ep_rate" class="form-control" min="0" required />
+                            <input type="text" inputmode="numeric" data-kv-money="1" name="rate" id="ep_rate" class="form-control" placeholder="0" required />
                         </div>
                     </div>
                     <div class="col-xs-5">
@@ -315,7 +362,7 @@
                 </div>
                 <div class="form-group no-mbot">
                     <label for="et_price">Harga Satuan (Rp) *</label>
-                    <input type="number" name="unit_price" id="et_price" class="form-control" min="1" required />
+                    <input type="text" inputmode="numeric" data-kv-money="1" name="unit_price" id="et_price" class="form-control" placeholder="0" required />
                 </div>
             </div>
             <div class="modal-footer">
@@ -362,6 +409,34 @@ $(function() {
     $('#kv_calc_item, #kv_calc_qty').on('change', kvRunCalc);
     kvRunCalc();
 
+    // Copy public catalog URL
+    $('#kvCopyCatUrlBtn').on('click', function() {
+        var url = $(this).attr('data-url') || '';
+        if (!url) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function() {
+                if (typeof alert_float === 'function') alert_float('success', 'Link Katalog Publik berhasil disalin!');
+            });
+        } else {
+            var $tmp = $('<input>').val(url).appendTo('body').select();
+            document.execCommand('copy');
+            $tmp.remove();
+            if (typeof alert_float === 'function') alert_float('success', 'Link Katalog Publik berhasil disalin!');
+        }
+    });
+
+    // Live preview for new product image upload
+    $('#kv_new_prod_img').on('change', function() {
+        var f = this.files && this.files[0];
+        if (!f) { $('#kv_new_prod_preview').hide(); return; }
+        var r = new FileReader();
+        r.onload = function(ev) {
+            $('#kv_new_prod_preview img').attr('src', ev.target.result);
+            $('#kv_new_prod_preview').show();
+        };
+        r.readAsDataURL(f);
+    });
+
     // Edit Produk Modal
     $(document).on('click', '.kv-cat-edit-btn', function() {
         try {
@@ -369,7 +444,8 @@ $(function() {
             $('#ep_id').val(p.id || '');
             $('#ep_desc').val(p.description || '');
             $('#ep_long').val(p.long_description || '');
-            $('#ep_rate').val(p.rate || 0);
+            var rv = Math.round(parseFloat(p.rate || 0) || 0);
+            $('#ep_rate').val(rv > 0 ? rv.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '');
             $('#ep_unit').val(p.unit || 'Pcs');
             $('#kvEditProdModal').modal('show');
         } catch (e) {}
@@ -385,7 +461,8 @@ $(function() {
             $('#et_label').val(t.label || '');
             $('#et_min').val(t.min_qty || 1);
             $('#et_max').val(t.max_qty === '' || t.max_qty === null ? '' : t.max_qty);
-            $('#et_price').val(t.unit_price || 0);
+            var tp = Math.round(parseFloat(t.unit_price || 0) || 0);
+            $('#et_price').val(tp > 0 ? tp.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '');
             $('#kvEditTierModal').modal('show');
         } catch (e) {}
     });
