@@ -89,6 +89,9 @@ class Kv_ops extends AdminController
             ->get(db_prefix() . 'expenses')
             ->row();
 
+        $this->load->model('expenses_model');
+        $vendors = method_exists($this->expenses_model, 'get_vendors') ? $this->expenses_model->get_vendors('') : [];
+
         $data['title']               = 'Pengeluaran & Stok Bahan Baku';
         $data['category']            = $cat;
         $data['q']                   = $q;
@@ -96,7 +99,8 @@ class Kv_ops extends AdminController
         $data['low_stock']           = $this->kv_ops_model->get_low_stock_materials(12);
         $data['logs']                = $this->kv_ops_model->get_recent_material_logs(15);
         $data['month_expense_total'] = $expRow ? (float) $expRow->total_exp : 0.0;
-        $data['categories']          = ['Akrilik', 'Box & Kemasan', 'Kayu & Base', 'Plat Kuningan / Logam', 'Tinta & Consumable UV', 'Lainnya'];
+        $data['categories']          = $this->kv_ops_model->get_material_categories();
+        $data['vendors']             = $vendors;
         $this->load->view('kv_suite/inventory', $data);
     }
 
@@ -179,6 +183,41 @@ class Kv_ops extends AdminController
         $this->require_access('kv_production', 'delete');
         $this->kv_ops_model->delete_material((int) $id);
         set_alert('success', 'Bahan baku berhasil dihapus.');
+        redirect(admin_url('kv_suite/kv_ops/inventory'));
+    }
+
+    public function save_material_category()
+    {
+        $this->require_access('kv_production', 'create');
+        if ($this->input->post()) {
+            $name = trim((string) $this->input->post('category_name'));
+            if ($name !== '' && $this->kv_ops_model->add_material_category($name)) {
+                set_alert('success', 'Kategori bahan baku "' . $name . '" berhasil ditambahkan.');
+            } else {
+                set_alert('warning', 'Nama kategori wajib diisi.');
+            }
+        }
+        redirect(admin_url('kv_suite/kv_ops/inventory'));
+    }
+
+    public function delete_material_category()
+    {
+        $this->require_access('kv_production', 'delete');
+        if ($this->input->post()) {
+            $name = trim((string) $this->input->post('category_name'));
+            if ($name !== '') {
+                $this->kv_ops_model->delete_material_category($name);
+                set_alert('success', 'Kategori bahan baku "' . $name . '" berhasil dihapus.');
+            }
+        }
+        redirect(admin_url('kv_suite/kv_ops/inventory'));
+    }
+
+    public function sync_materials_to_invoice()
+    {
+        $this->require_access('kv_production', 'edit');
+        $cnt = $this->kv_ops_model->sync_all_materials_to_invoice_items();
+        set_alert('success', $cnt . ' bahan baku berhasil disinkronkan ke daftar Produk / Item Invoice (Grup: Bahan Baku).');
         redirect(admin_url('kv_suite/kv_ops/inventory'));
     }
 

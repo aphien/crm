@@ -30,7 +30,6 @@
                <div class="panel-body _buttons">
                   <?php if(has_permission('expenses','','create')){ ?>
                   <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-info"><i class="fa-solid fa-plus" aria-hidden="true"></i> <?php echo _l('new_expense'); ?></a>
-                  <a href="<?php echo admin_url('expenses/import'); ?>" class="btn btn-default mleft5 kv-hide-mobile"><i class="fa-solid fa-file-import" aria-hidden="true"></i> <?php echo _l('import_expenses'); ?></a>
                   <?php } ?>
                   <?php $this->load->view('admin/expenses/filter_by_template'); ?>
                   <a href="#" onclick="slideToggle('#stats-top'); return false;" class="pull-right btn btn-default mleft5 btn-with-tooltip kv-hide-mobile" data-toggle="tooltip" title="<?php echo _l('view_stats_tooltip'); ?>"><i class="fa-solid fa-chart-column"></i></a>

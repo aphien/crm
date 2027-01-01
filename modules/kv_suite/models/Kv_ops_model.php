@@ -85,6 +85,14 @@ class Kv_ops_model extends App_Model
         if ($this->db->table_exists($p . 'items') && !$this->db->field_exists('image', $p . 'items')) {
             $this->db->query("ALTER TABLE `{$p}items` ADD COLUMN `image` VARCHAR(255) NULL AFTER `unit`;");
         }
+        if ($this->db->table_exists($p . 'kv_materials')) {
+            if (!$this->db->field_exists('sell_price', $p . 'kv_materials')) {
+                $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `sell_price` DECIMAL(15,2) NOT NULL DEFAULT 0.00 AFTER `unit_cost`;");
+            }
+            if (!$this->db->field_exists('invoice_item_id', $p . 'kv_materials')) {
+                $this->db->query("ALTER TABLE `{$p}kv_materials` ADD COLUMN `invoice_item_id` INT(11) NOT NULL DEFAULT 0 AFTER `vendor_name`;");
+            }
+        }
     }
 
     // =========================================================================
@@ -235,6 +243,162 @@ class Kv_ops_model extends App_Model
             ->get()->result_array();
     }
 
+    public function get_material_categories()
+    {
+        $defaults = ['Akrilik', 'Box & Kemasan', 'Kayu & Base', 'Plat Kuningan / Logam', 'Tinta & Consumable UV', 'Lainnya'];
+        $p = db_prefix();
+        if (!$this->db->table_exists($p . 'kv_settings')) {
+            return $defaults;
+        }
+        $row = $this->db->get_where($p . 'kv_settings', ['name' => 'material_categories'])->row();
+        if ($row && !empty($row->value)) {
+            $decoded = json_decode((string) $row->value, true);
+            if (is_array($decoded) && count($decoded) > 0) {
+                return array_values(array_unique(array_filter(array_map('trim', $decoded))));
+            }
+        }
+        return $defaults;
+    }
+
+    public function save_material_categories(array $cats)
+    {
+        $p = db_prefix();
+        if (!$this->db->table_exists($p . 'kv_settings')) {
+            return false;
+        }
+        $clean = array_values(array_unique(array_filter(array_map(function ($v) {
+            return trim((string) $v);
+        }, $cats))));
+        if (empty($clean)) {
+            $clean = ['Lainnya'];
+        }
+        $json = json_encode($clean);
+        $exists = $this->db->get_where($p . 'kv_settings', ['name' => 'material_categories'])->row();
+        if ($exists) {
+            $this->db->where('name', 'material_categories')->update($p . 'kv_settings', ['value' => $json]);
+        } else {
+            $this->db->insert($p . 'kv_settings', ['name' => 'material_categories', 'value' => $json]);
+        }
+        return true;
+    }
+
+    public function add_material_category($name)
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return false;
+        }
+        $cats = $this->get_material_categories();
+        foreach ($cats as $c) {
+            if (strcasecmp($c, $name) === 0) {
+                return true;
+            }
+        }
+        $cats[] = $name;
+        return $this->save_material_categories($cats);
+    }
+
+    public function delete_material_category($name)
+    {
+        $name = trim((string) $name);
+        $cats = $this->get_material_categories();
+        $filtered = array_values(array_filter($cats, function ($c) use ($name) {
+            return strcasecmp($c, $name) !== 0;
+        }));
+        return $this->save_material_categories($filtered);
+    }
+
+    /**
+     * Ensure an item group "Bahan Baku" exists in tblitems_groups and upsert this material into tblitems
+     * so it can be selected directly as a Product / Item when creating Invoices.
+     */
+    public function sync_material_to_invoice_item($materialId)
+    {
+        $p   = db_prefix();
+        $mid = (int) $materialId;
+        if ($mid <= 0 || !$this->db->table_exists($p . 'items')) {
+            return 0;
+        }
+        $mat = $this->db->where('id', $mid)->get($p . 'kv_materials')->row_array();
+        if (!$mat || trim((string) $mat['name']) === '') {
+            return 0;
+        }
+
+        // 1. Ensure "Bahan Baku" group exists in tblitems_groups
+        $groupId = 0;
+        if ($this->db->table_exists($p . 'items_groups')) {
+            $grp = $this->db->where('LOWER(name)', 'bahan baku')->get($p . 'items_groups')->row();
+            if ($grp) {
+                $groupId = (int) $grp->id;
+            } else {
+                $this->db->insert($p . 'items_groups', ['name' => 'Bahan Baku']);
+                $groupId = (int) $this->db->insert_id();
+            }
+        }
+
+        // 2. Determine item rate (prefer optional sell_price, fallback to unit_cost, default 0)
+        $sellPrice = isset($mat['sell_price']) ? (float) $mat['sell_price'] : 0.0;
+        $unitCost  = isset($mat['unit_cost']) ? (float) $mat['unit_cost'] : 0.0;
+        $rate      = $sellPrice > 0 ? $sellPrice : ($unitCost > 0 ? $unitCost : 0.0);
+
+        $desc = trim((string) $mat['name']);
+        $longParts = [];
+        if (!empty($mat['category'])) {
+            $longParts[] = 'Kategori: ' . $mat['category'];
+        }
+        if (!empty($mat['sku'])) {
+            $longParts[] = 'SKU: ' . $mat['sku'];
+        }
+        if (!empty($mat['notes'])) {
+            $longParts[] = trim((string) $mat['notes']);
+        }
+
+        $itemData = [
+            'description'      => $desc,
+            'long_description' => implode(' | ', $longParts),
+            'rate'             => $rate,
+            'unit'             => trim((string) ($mat['unit'] ?? 'Pcs')) ?: 'Pcs',
+            'group_id'         => $groupId,
+        ];
+
+        $linkedId = (int) ($mat['invoice_item_id'] ?? 0);
+        if ($linkedId > 0) {
+            $exists = $this->db->where('id', $linkedId)->get($p . 'items')->row();
+            if ($exists) {
+                $this->db->where('id', $linkedId)->update($p . 'items', $itemData);
+                return $linkedId;
+            }
+        }
+
+        // Check if an item with exact same description in Bahan Baku group already exists
+        $dup = $this->db->where('description', $desc)->where('group_id', $groupId)->get($p . 'items')->row();
+        if ($dup) {
+            $itemId = (int) $dup->id;
+            $this->db->where('id', $itemId)->update($p . 'items', $itemData);
+        } else {
+            $this->db->insert($p . 'items', $itemData);
+            $itemId = (int) $this->db->insert_id();
+        }
+
+        if ($itemId > 0) {
+            $this->db->where('id', $mid)->update($p . 'kv_materials', ['invoice_item_id' => $itemId]);
+        }
+        return $itemId;
+    }
+
+    public function sync_all_materials_to_invoice_items()
+    {
+        $p = db_prefix();
+        $rows = $this->db->select('id')->get($p . 'kv_materials')->result_array();
+        $count = 0;
+        foreach ($rows as $r) {
+            if ($this->sync_material_to_invoice_item((int) $r['id']) > 0) {
+                $count++;
+            }
+        }
+        return $count;
+    }
+
     public function save_material(array $data)
     {
         $p   = db_prefix();
@@ -247,7 +411,8 @@ class Kv_ops_model extends App_Model
             'unit'          => trim((string) ($data['unit'] ?? 'Pcs')) ?: 'Pcs',
             'current_stock' => (float) ($data['current_stock'] ?? 0),
             'min_stock'     => (float) ($data['min_stock'] ?? 5),
-            'unit_cost'     => (float) ($data['unit_cost'] ?? 0),
+            'unit_cost'     => (float) (($data['unit_cost'] ?? '') !== '' ? $data['unit_cost'] : 0),
+            'sell_price'    => (float) (($data['sell_price'] ?? '') !== '' ? $data['sell_price'] : 0),
             'vendor_name'   => trim((string) ($data['vendor_name'] ?? '')),
             'notes'         => trim((string) ($data['notes'] ?? '')),
             'updated_at'    => $now,
@@ -257,11 +422,17 @@ class Kv_ops_model extends App_Model
         }
         if ($id > 0) {
             $this->db->where('id', $id)->update($p . 'kv_materials', $row);
-            return $id;
+            $savedId = $id;
+        } else {
+            $row['created_at'] = $now;
+            $this->db->insert($p . 'kv_materials', $row);
+            $savedId = (int) $this->db->insert_id();
         }
-        $row['created_at'] = $now;
-        $this->db->insert($p . 'kv_materials', $row);
-        return (int) $this->db->insert_id();
+
+        if ($savedId > 0 && !empty($data['sync_to_invoice'])) {
+            $this->sync_material_to_invoice_item($savedId);
+        }
+        return $savedId;
     }
 
     public function adjust_stock($material_id, $type, $qty, $reference = '', $notes = '', $staff_id = 0)
@@ -303,6 +474,10 @@ class Kv_ops_model extends App_Model
         $mid = (int) $id;
         if ($mid <= 0) {
             return false;
+        }
+        $mat = $this->db->select('invoice_item_id')->where('id', $mid)->get($p . 'kv_materials')->row();
+        if ($mat && !empty($mat->invoice_item_id) && $this->db->table_exists($p . 'items')) {
+            $this->db->where('id', (int) $mat->invoice_item_id)->delete($p . 'items');
         }
         $this->db->where('material_id', $mid)->delete($p . 'kv_material_logs');
         return $this->db->where('id', $mid)->delete($p . 'kv_materials');

@@ -26,8 +26,14 @@
                                 <p class="text-muted mtop5 no-margin">Kelola stok akrilik, box beludru, kayu, plat kuningan, dan tinta UV. Pembelian stok masuk dapat langsung tercatat otomatis ke Pengeluaran &amp; HPP.</p>
                             </div>
                             <div class="kv-page-head-actions">
-                                <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-default btn-sm">
-                                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> <span>Catat Pengeluaran</span>
+                                <button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#kvMatCategoryModal">
+                                    <i class="fa-solid fa-tags" aria-hidden="true"></i> <span>Kategori</span>
+                                </button>
+                                <a href="<?php echo admin_url('kv_suite/kv_ops/sync_materials_to_invoice'); ?>" class="btn btn-default btn-sm" title="Sinkronkan semua bahan baku ke daftar Item/Produk Invoice">
+                                    <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> <span>Sinkron Invoice</span>
+                                </a>
+                                <a href="<?php echo admin_url('expenses/expense'); ?>" class="btn btn-info btn-sm">
+                                    <i class="fa-solid fa-receipt" aria-hidden="true"></i> <span>Pengeluaran</span>
                                 </a>
                                 <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#kvMaterialModal" onclick="kvResetMaterialForm()">
                                     <i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Tambah Bahan</span>
@@ -125,7 +131,7 @@
                                         <th>Kategori</th>
                                         <th class="text-right">Stok Saat Ini</th>
                                         <th class="text-right">Stok Minimum</th>
-                                        <th class="text-right">Harga Satuan</th>
+                                        <th class="text-right">Harga Beli / Jual</th>
                                         <th>Vendor / Supplier</th>
                                         <th class="text-right">Aksi</th>
                                     </tr>
@@ -141,11 +147,17 @@
                                         <td>
                                             <strong><?php echo html_escape($m['name']); ?></strong>
                                             <?php if ($isLow): ?><span class="label label-danger mleft5">Stok Menipis</span><?php endif; ?>
+                                            <?php if (!empty($m['invoice_item_id'])): ?><span class="label label-success mleft5" title="Tersedia di daftar Item Invoice"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Item Invoice</span><?php endif; ?>
                                         </td>
                                         <td><span class="label label-info"><?php echo html_escape($m['category']); ?></span></td>
                                         <td class="text-right bold <?php echo $isLow ? 'text-danger' : 'text-success'; ?>"><?php echo (float) $m['current_stock'] . ' ' . html_escape($m['unit']); ?></td>
                                         <td class="text-right"><?php echo (float) $m['min_stock'] . ' ' . html_escape($m['unit']); ?></td>
-                                        <td class="text-right"><?php echo kv_rupiah($m['unit_cost']); ?></td>
+                                        <td class="text-right">
+                                            <div><?php echo (float) ($m['unit_cost'] ?? 0) > 0 ? kv_rupiah($m['unit_cost']) : '<span class="text-muted">Opsional</span>'; ?></div>
+                                            <?php if (!empty($m['sell_price']) && (float) $m['sell_price'] > 0): ?>
+                                                <small class="text-success">Jual: <?php echo kv_rupiah($m['sell_price']); ?></small>
+                                            <?php endif; ?>
+                                        </td>
                                         <td><?php echo html_escape($m['vendor_name'] ?: '-'); ?></td>
                                         <td class="text-right" style="white-space:nowrap;">
                                             <div class="kv-row-actions">
@@ -225,11 +237,29 @@
                     <div class="col-md-6 form-group"><label>Satuan</label><input type="text" name="unit" id="kv_mat_unit" class="form-control" value="Lembar" placeholder="Lembar / Pcs / Liter" /></div>
                 </div>
                 <div class="row">
-                    <div class="col-md-4 form-group"><label>Stok Saat Ini</label><input type="number" step="0.01" name="current_stock" id="kv_mat_stock" class="form-control" value="0" /></div>
-                    <div class="col-md-4 form-group"><label>Batas Minimum</label><input type="number" step="0.01" name="min_stock" id="kv_mat_min" class="form-control" value="5" /></div>
-                    <div class="col-md-4 form-group"><label>Harga Satuan (Rp)</label><input type="number" step="1" name="unit_cost" id="kv_mat_cost" class="form-control" value="0" /></div>
+                    <div class="col-md-6 form-group"><label>Stok Saat Ini</label><input type="number" step="0.01" name="current_stock" id="kv_mat_stock" class="form-control" placeholder="0" /></div>
+                    <div class="col-md-6 form-group"><label>Batas Minimum</label><input type="number" step="0.01" name="min_stock" id="kv_mat_min" class="form-control" value="5" /></div>
                 </div>
-                <div class="form-group"><label>Vendor / Supplier</label><input type="text" name="vendor_name" id="kv_mat_vendor" class="form-control" placeholder="Nama supplier bahan" /></div>
+                <div class="row">
+                    <div class="col-md-6 form-group"><label>Harga Beli / Modal (Rp) <small class="text-muted">(Opsional)</small></label><input type="number" step="1" name="unit_cost" id="kv_mat_cost" class="form-control" placeholder="0 (Opsional)" /></div>
+                    <div class="col-md-6 form-group"><label>Harga Jual / Invoice (Rp) <small class="text-muted">(Opsional)</small></label><input type="number" step="1" name="sell_price" id="kv_mat_sell_price" class="form-control" placeholder="0 (Opsional)" /></div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>Supplier / Vendor <small class="text-muted">(Sama dengan Supplier Pengeluaran)</small></span>
+                        <a href="<?php echo admin_url('expenses/vendors'); ?>" target="_blank" style="font-size:11.5px;font-weight:700;"><i class="fa-solid fa-store" aria-hidden="true"></i> Kelola Supplier</a>
+                    </label>
+                    <select name="vendor_name" id="kv_mat_vendor" class="form-control">
+                        <option value="">-- Pilih Supplier / Vendor (Opsional) --</option>
+                        <?php foreach (($vendors ?? []) as $vd): ?>
+                            <option value="<?php echo html_escape($vd['name']); ?>"><?php echo html_escape($vd['name'] . (!empty($vd['phone']) ? ' (' . $vd['phone'] . ')' : '')); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="checkbox checkbox-primary mbot10">
+                    <input type="checkbox" name="sync_to_invoice" id="kv_mat_sync_inv" value="1" checked />
+                    <label for="kv_mat_sync_inv">Tampilkan bahan baku ini sebagai <strong>Produk / Item di Invoice</strong></label>
+                </div>
                 <div class="form-group"><label>Catatan</label><textarea name="notes" id="kv_mat_notes" class="form-control" rows="2"></textarea></div>
             </div>
             <div class="modal-footer">
@@ -238,6 +268,44 @@
             </div>
         </div>
         <?php echo form_close(); ?>
+    </div>
+</div>
+
+<!-- Manage Material Categories Modal -->
+<div class="modal fade" id="kvMatCategoryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa-solid fa-tags text-primary" aria-hidden="true"></i> Kategori Bahan Baku</h4>
+            </div>
+            <div class="modal-body">
+                <?php echo form_open(admin_url('kv_suite/kv_ops/save_material_category')); ?>
+                <div class="input-group mbot15">
+                    <input type="text" name="category_name" class="form-control" placeholder="Nama kategori baru..." required />
+                    <span class="input-group-btn">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                    </span>
+                </div>
+                <?php echo form_close(); ?>
+                <div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;">
+                    <?php foreach ($categories as $catItem): ?>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--ay-border);border-radius:10px;background:var(--ay-surface);">
+                        <strong style="font-size:12.5px;"><?php echo html_escape($catItem); ?></strong>
+                        <?php if (count($categories) > 1): ?>
+                        <?php echo form_open(admin_url('kv_suite/kv_ops/delete_material_category'), ['style' => 'display:inline;margin:0;']); ?>
+                            <input type="hidden" name="category_name" value="<?php echo html_escape($catItem); ?>" />
+                            <button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Hapus kategori ini?');" title="Hapus Kategori"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                        <?php echo form_close(); ?>
+                        <?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -282,15 +350,24 @@
 function kvResetMaterialForm() {
     $('#kvMatModalTitle').text('Tambah Bahan Baku');
     $('#kv_mat_id').val(''); $('#kv_mat_sku').val(''); $('#kv_mat_name').val('');
-    $('#kv_mat_unit').val('Lembar'); $('#kv_mat_stock').val('0'); $('#kv_mat_min').val('5');
-    $('#kv_mat_cost').val('0'); $('#kv_mat_vendor').val(''); $('#kv_mat_notes').val('');
+    $('#kv_mat_unit').val('Lembar'); $('#kv_mat_stock').val(''); $('#kv_mat_min').val('5');
+    $('#kv_mat_cost').val(''); $('#kv_mat_sell_price').val(''); $('#kv_mat_vendor').val(''); $('#kv_mat_notes').val('');
+    $('#kv_mat_sync_inv').prop('checked', true);
 }
 function kvEditMaterial(m) {
     $('#kvMatModalTitle').text('Edit Bahan Baku');
     $('#kv_mat_id').val(m.id); $('#kv_mat_sku').val(m.sku || ''); $('#kv_mat_name').val(m.name || '');
     $('#kv_mat_cat').val(m.category || 'Akrilik'); $('#kv_mat_unit').val(m.unit || 'Pcs');
-    $('#kv_mat_stock').val(m.current_stock || 0); $('#kv_mat_min').val(m.min_stock || 5);
-    $('#kv_mat_cost').val(m.unit_cost || 0); $('#kv_mat_vendor').val(m.vendor_name || ''); $('#kv_mat_notes').val(m.notes || '');
+    $('#kv_mat_stock').val(parseFloat(m.current_stock || 0) || ''); $('#kv_mat_min').val(m.min_stock || 5);
+    $('#kv_mat_cost').val(parseFloat(m.unit_cost || 0) > 0 ? m.unit_cost : '');
+    $('#kv_mat_sell_price').val(parseFloat(m.sell_price || 0) > 0 ? m.sell_price : '');
+    var vName = m.vendor_name || '';
+    if (vName && $('#kv_mat_vendor option[value="' + vName.replace(/"/g, '\\"') + '"]').length === 0) {
+        $('#kv_mat_vendor').append($('<option>', { value: vName, text: vName }));
+    }
+    $('#kv_mat_vendor').val(vName);
+    $('#kv_mat_sync_inv').prop('checked', true);
+    $('#kv_mat_notes').val(m.notes || '');
     $('#kvMaterialModal').modal('show');
 }
 var kvAdjUnitCost = 0;
