@@ -21,30 +21,30 @@ $kvNetSum = $kvIncomeSum - $kvExpenseSum;
                 <div class="kv-rpt-header">
                     <div>
                         <h3 class="kv-rpt-title">
-                            <span class="kv-rpt-title-ic"><i class="fa fa-balance-scale" aria-hidden="true"></i></span>
-                            Laporan Omzet vs Biaya (<?php echo html_escape((string) $report_year); ?>)
+                            <span class="kv-rpt-title-ic"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+                            Laporan Omzet vs Pengeluaran (<?php echo html_escape((string) $report_year); ?>)
                         </h3>
-                        <p class="kv-rpt-sub">Perbandingan pemasukan bulanan terhadap pengeluaran / HPP dalam mata uang utama.</p>
+                        <p class="kv-rpt-sub">Perbandingan pemasukan bulanan terhadap pengeluaran operasional dalam mata uang utama.</p>
                     </div>
                     <div class="kv-rpt-tabs">
-                        <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab"><i class="fa fa-line-chart" aria-hidden="true"></i> Penjualan</a>
-                        <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab"><i class="fa fa-pie-chart" aria-hidden="true"></i> Biaya & HPP</a>
-                        <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab is-active"><i class="fa fa-balance-scale" aria-hidden="true"></i> Omzet vs Biaya</a>
-                        <a href="<?php echo admin_url('kv_suite'); ?>" class="kv-rpt-tab"><i class="fa fa-home" aria-hidden="true"></i> Rekap Rekening</a>
+                        <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Penjualan</a>
+                        <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Pengeluaran</a>
+                        <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab is-active"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Omzet vs Pengeluaran</a>
+                        <a href="<?php echo admin_url('kv_suite/kv_ops/profit_loss'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> Laba Rugi</a>
                     </div>
                 </div>
 
                 <div class="kv-rpt-kpi-row">
                     <div class="kv-rpt-kpi">
-                        <div class="kv-rpt-kpi-lbl"><i class="fa fa-arrow-down text-success" aria-hidden="true"></i> Total Pemasukan (<?php echo html_escape((string) $report_year); ?>)</div>
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-arrow-down text-success" aria-hidden="true"></i> Total Pemasukan (<?php echo html_escape((string) $report_year); ?>)</div>
                         <div class="kv-rpt-kpi-val"><?php echo app_format_money($kvIncomeSum, $base_currency); ?></div>
                     </div>
                     <div class="kv-rpt-kpi">
-                        <div class="kv-rpt-kpi-lbl"><i class="fa fa-arrow-up text-danger" aria-hidden="true"></i> Total Biaya & HPP (<?php echo html_escape((string) $report_year); ?>)</div>
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-arrow-up text-danger" aria-hidden="true"></i> Total Pengeluaran (<?php echo html_escape((string) $report_year); ?>)</div>
                         <div class="kv-rpt-kpi-val"><?php echo app_format_money($kvExpenseSum, $base_currency); ?></div>
                     </div>
                     <div class="kv-rpt-kpi">
-                        <div class="kv-rpt-kpi-lbl"><i class="fa fa-line-chart text-info" aria-hidden="true"></i> Selisih Bersih (<?php echo html_escape((string) $report_year); ?>)</div>
+                        <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-chart-line text-info" aria-hidden="true"></i> Selisih Bersih (<?php echo html_escape((string) $report_year); ?>)</div>
                         <div class="kv-rpt-kpi-val"><?php echo app_format_money($kvNetSum, $base_currency); ?></div>
                     </div>
                 </div>

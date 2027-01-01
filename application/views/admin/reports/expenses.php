@@ -7,16 +7,16 @@
                 <div class="kv-rpt-header">
                     <div>
                         <h3 class="kv-rpt-title">
-                            <span class="kv-rpt-title-ic"><i class="fa fa-pie-chart" aria-hidden="true"></i></span>
-                            Laporan Biaya & HPP (<?php echo html_escape((string) $current_year); ?>)
+                            <span class="kv-rpt-title-ic"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></span>
+                            Laporan Pengeluaran (<?php echo html_escape((string) $current_year); ?>)
                         </h3>
-                        <p class="kv-rpt-sub">Rekap pengeluaran operasional dan HPP produksi per kategori setiap bulan.</p>
+                        <p class="kv-rpt-sub">Rekap pengeluaran operasional dan pembelian bahan baku per kategori setiap bulan.</p>
                     </div>
                     <div class="kv-rpt-tabs">
-                        <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab"><i class="fa fa-line-chart" aria-hidden="true"></i> Penjualan</a>
-                        <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab is-active"><i class="fa fa-pie-chart" aria-hidden="true"></i> Biaya & HPP</a>
-                        <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab"><i class="fa fa-balance-scale" aria-hidden="true"></i> Omzet vs Biaya</a>
-                        <a href="<?php echo admin_url('expenses'); ?>" class="kv-rpt-tab"><i class="fa fa-plus-circle" aria-hidden="true"></i> Catat Biaya</a>
+                        <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Penjualan</a>
+                        <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab is-active"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Pengeluaran</a>
+                        <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Omzet vs Pengeluaran</a>
+                        <a href="<?php echo admin_url('kv_suite/kv_ops/profit_loss'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> Laba Rugi</a>
                     </div>
                 </div>
                 <div class="panel_s">
@@ -26,8 +26,8 @@
                         <?php } ?>
                         <div class="kv-rpt-toolbar">
                             <div class="kv-rpt-toolbar-left">
-                                <a href="#" onclick="make_expense_pdf_export(); return false;" class="btn btn-default<?php if($export_not_supported){echo ' disabled';} ?>" title="Export PDF"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> PDF</a>
-                                <a download="expenses-report-<?php echo html_escape((string) $current_year); ?>.xls" class="btn btn-default<?php if($export_not_supported){echo ' disabled';} ?>" href="#" onclick="return ExcellentExport.excel(this, 'expenses-report-table', 'Expenses Report <?php echo html_escape((string) $current_year); ?>');" title="Export Excel"><i class="fa fa-file-excel-o" aria-hidden="true"></i> Excel</a>
+                                <a href="#" onclick="make_expense_pdf_export(); return false;" class="btn btn-default<?php if($export_not_supported){echo ' disabled';} ?>" title="Ekspor PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
+                                <a download="laporan-pengeluaran-<?php echo html_escape((string) $current_year); ?>.xls" class="btn btn-default<?php if($export_not_supported){echo ' disabled';} ?>" href="#" onclick="return ExcellentExport.excel(this, 'expenses-report-table', 'Laporan Pengeluaran <?php echo html_escape((string) $current_year); ?>');" title="Ekspor Excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Excel</a>
                                 <?php if(count($expense_years) > 0 ){ ?>
                                 <select class="selectpicker" name="expense_year" onchange="filter_expenses();" data-none-selected-text="<?php echo _l('dropdown_non_selected_tex'); ?>">
                                     <?php foreach($expense_years as $year) { ?>
@@ -65,7 +65,7 @@
                                 <?php } ?>
                             </div>
                             <div class="kv-rpt-toolbar-right">
-                                <a href="<?php echo admin_url('reports/expenses/detailed_report'); ?>" class="btn btn-info"><i class="fa fa-list-alt" aria-hidden="true"></i> <?php echo _l('expenses_detailed_report'); ?></a>
+                                <a href="<?php echo admin_url('reports/expenses/detailed_report'); ?>" class="btn btn-info"><i class="fa-solid fa-list-ul" aria-hidden="true"></i> Laporan Pengeluaran Rinci</a>
                             </div>
                         </div>
                     </div>

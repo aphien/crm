@@ -621,6 +621,21 @@ class Kv_ops_model extends App_Model
             'staff_id'    => (int) $staff_id,
             'created_at'  => $createdAt,
         ]);
+
+        // Notify admins if stock drops to or below minimum threshold
+        if ($type === 'out' && $newStock <= (float) ($mat['min_stock'] ?? 0) && function_exists('add_notification')) {
+            $admins = $this->db->select('staffid')->where('admin', 1)->where('active', 1)->get($p . 'staff')->result_array();
+            $mName = (string) ($mat['name'] ?? 'Bahan Baku');
+            $mUnit = (string) ($mat['unit'] ?? 'Pcs');
+            foreach ($admins as $ad) {
+                add_notification([
+                    'description'     => 'Stok bahan baku menipis: ' . $mName . ' tersisa ' . rtrim(rtrim(number_format($newStock, 2, '.', ''), '0'), '.') . ' ' . $mUnit,
+                    'touserid'        => (int) $ad['staffid'],
+                    'fromcompany'     => 1,
+                    'link'            => 'kv_suite/kv_ops/inventory',
+                ]);
+            }
+        }
         return $newStock;
     }
 
@@ -810,7 +825,19 @@ class Kv_ops_model extends App_Model
             'created_at'     => $now,
             'updated_at'     => $now,
         ]);
-        return (int) $this->db->insert_id();
+        $orderId = (int) $this->db->insert_id();
+        if ($orderId > 0 && function_exists('add_notification')) {
+            $admins = $this->db->select('staffid')->where('admin', 1)->where('active', 1)->get($p . 'staff')->result_array();
+            foreach ($admins as $ad) {
+                add_notification([
+                    'description' => 'Pesanan reseller baru masuk: ' . $pname . ' (' . $qty . ' pcs)',
+                    'touserid'    => (int) $ad['staffid'],
+                    'fromcompany' => 1,
+                    'link'        => 'kv_suite/kv_ops/reseller_orders',
+                ]);
+            }
+        }
+        return $orderId;
     }
 
     public function get_reseller_orders($client_id = 0, $status = '')

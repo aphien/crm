@@ -1,23 +1,86 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
-<?php $_notifications = $this->misc_model->get_user_notifications(); ?>
+<?php
+$_notifications = $this->misc_model->get_user_notifications();
+$kvAlertCi = &get_instance();
+$kvAlertP  = db_prefix();
+$kvLiveAlerts = [];
+if (isset($kvAlertCi->db)) {
+    if ($kvAlertCi->db->table_exists($kvAlertP . 'kv_materials')) {
+        $lowMatCnt = (int) $kvAlertCi->db->where('current_stock <= min_stock', null, false)->count_all_results($kvAlertP . 'kv_materials');
+        if ($lowMatCnt > 0) {
+            $kvLiveAlerts[] = [
+                'icon'  => 'fa-solid fa-boxes-stacked',
+                'color' => '#d97706',
+                'bg'    => '#fef3c7',
+                'text'  => $lowMatCnt . ' bahan baku stok menipis',
+                'href'  => admin_url('kv_suite/kv_ops/inventory'),
+            ];
+        }
+    }
+    if ($kvAlertCi->db->table_exists($kvAlertP . 'kv_reseller_orders')) {
+        $resCnt = (int) $kvAlertCi->db->where('status', 'pending')->count_all_results($kvAlertP . 'kv_reseller_orders');
+        if ($resCnt > 0) {
+            $kvLiveAlerts[] = [
+                'icon'  => 'fa-solid fa-cart-shopping',
+                'color' => '#2563eb',
+                'bg'    => '#dbeafe',
+                'text'  => $resCnt . ' pesanan reseller menunggu proses',
+                'href'  => admin_url('kv_suite/kv_ops/reseller_orders'),
+            ];
+        }
+    }
+    if ($kvAlertCi->db->table_exists($kvAlertP . 'kv_production_orders')) {
+        $spkDueCnt = (int) $kvAlertCi->db
+            ->where_not_in('stage', ['completed', 'ready_ship'])
+            ->where('deadline_date IS NOT NULL', null, false)
+            ->where('deadline_date <=', date('Y-m-d', strtotime('+1 day')))
+            ->count_all_results($kvAlertP . 'kv_production_orders');
+        if ($spkDueCnt > 0) {
+            $kvLiveAlerts[] = [
+                'icon'  => 'fa-solid fa-gears',
+                'color' => '#dc2626',
+                'bg'    => '#fee2e2',
+                'text'  => $spkDueCnt . ' SPK mendekati / lewat tenggat',
+                'href'  => admin_url('kv_suite/production'),
+            ];
+        }
+    }
+}
+$kvBellCount = (int) $current_user->total_unread_notifications + count($kvLiveAlerts);
+?>
 <a href="#" class="dropdown-toggle notifications-icon kv-hdr-icon-btn" data-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi">
   <i class="fa-regular fa-bell" aria-hidden="true"></i>
-  <?php if ($current_user->total_unread_notifications > 0) { ?>
-    <span class="label icon-total-indicator bg-warning icon-notifications"><?php echo $current_user->total_unread_notifications; ?></span>
+  <?php if ($kvBellCount > 0) { ?>
+    <span class="label icon-total-indicator bg-warning icon-notifications"><?php echo $kvBellCount; ?></span>
   <?php } ?>
 </a>
-<ul class="dropdown-menu dropdown-menu-right notifications kv-notif-menu animated fadeIn" data-total-unread="<?php echo $current_user->total_unread_notifications; ?>">
+<ul class="dropdown-menu dropdown-menu-right notifications kv-notif-menu animated fadeIn" data-total-unread="<?php echo (int) $current_user->total_unread_notifications; ?>">
   <li class="kv-notif-hdr">
     <div class="kv-notif-hdr-title">
       <strong>Notifikasi</strong>
-      <?php if ($current_user->total_unread_notifications > 0) { ?>
-        <span class="kv-notif-badge"><?php echo (int) $current_user->total_unread_notifications; ?> baru</span>
+      <?php if ($kvBellCount > 0) { ?>
+        <span class="kv-notif-badge"><?php echo $kvBellCount; ?> aktif</span>
       <?php } ?>
     </div>
     <?php if (count($_notifications) > 0) { ?>
       <a href="#" class="kv-notif-mark-all" onclick="mark_all_notifications_as_read_inline(); return false;">Tandai semua dibaca</a>
     <?php } ?>
   </li>
+
+  <?php if (!empty($kvLiveAlerts)) { ?>
+  <li style="padding:8px 12px;border-bottom:1px solid var(--ay-border,#e5e7eb);background:var(--ay-surface,#f8fafc);">
+    <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b;margin-bottom:6px;">Peringatan Operasional Aktif</div>
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <?php foreach ($kvLiveAlerts as $al) { ?>
+      <a href="<?php echo $al['href']; ?>" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:<?php echo $al['bg']; ?>;color:<?php echo $al['color']; ?>;font-size:12px;font-weight:600;text-decoration:none;">
+        <i class="<?php echo $al['icon']; ?>" aria-hidden="true" style="width:14px;text-align:center;"></i>
+        <span style="flex:1;"><?php echo html_escape($al['text']); ?></span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true" style="font-size:10px;opacity:.75;"></i>
+      </a>
+      <?php } ?>
+    </div>
+  </li>
+  <?php } ?>
 
   <li class="kv-notif-scroll-wrap">
     <?php if (count($_notifications) === 0) { ?>

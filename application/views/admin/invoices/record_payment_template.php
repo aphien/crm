@@ -32,8 +32,8 @@
                     if($totalAllowed === 0) {
                         ?>
                         <div class="alert alert-info">
-                            Allowed payment modes not found for this invoice.<br />
-                            Click <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id.'?allowed_payment_modes=1'); ?>">here</a> to edit the invoice and allow payment modes.
+                            Metode pembayaran belum diaktifkan untuk faktur ini.<br />
+                            Klik <a href="<?php echo admin_url('invoices/invoice/'.$invoice->id.'?allowed_payment_modes=1'); ?>">di sini</a> untuk mengedit faktur dan mengaktifkan metode pembayaran.
                         </div>
                         <?php
                     }
@@ -64,10 +64,9 @@
 
                 </div>
                 <div class="col-md-6">
-                    <?php echo render_input('transactionid','payment_transaction_id'); ?>
-                       <div class="form-gruoup">
+                       <div class="form-group">
                             <label for="note" class="control-label"><?php echo _l('record_payment_leave_note'); ?></label>
-                            <textarea name="note" class="form-control" rows="8" placeholder="<?php echo _l('invoice_record_payment_note_placeholder'); ?>" id="note"></textarea>
+                            <textarea name="note" class="form-control" rows="9" placeholder="<?php echo _l('invoice_record_payment_note_placeholder'); ?>" id="note"></textarea>
                         </div>
                 </div>
             </div>

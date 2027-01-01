@@ -1,5 +1,29 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 <?php init_head(); ?>
+<?php
+$kvCi = &get_instance();
+$kvP  = db_prefix();
+$kvYmStart = date('Y-m-01');
+$kvYmEnd   = date('Y-m-t');
+$kvBaseCurr = get_base_currency();
+$kvMonthInvRow = $kvCi->db->select('COALESCE(SUM(total), 0) AS tot, COUNT(id) AS cnt', false)
+    ->where('status !=', 5)->where('date >=', $kvYmStart)->where('date <=', $kvYmEnd)
+    ->get($kvP . 'invoices')->row();
+$kvMonthPayRow = $kvCi->db->select('COALESCE(SUM(amount), 0) AS tot, COUNT(id) AS cnt', false)
+    ->where('date >=', $kvYmStart)->where('date <=', $kvYmEnd)
+    ->get($kvP . 'invoicepaymentrecords')->row();
+$kvUnpaidRow = $kvCi->db->query(
+    "SELECT COALESCE(SUM(i.total - COALESCE((SELECT SUM(p.amount) FROM `{$kvP}invoicepaymentrecords` p WHERE p.invoiceid = i.id), 0)), 0) AS due_tot, COUNT(i.id) AS cnt
+     FROM `{$kvP}invoices` i WHERE i.status IN (1, 3, 4)"
+)->row();
+$kvMonthExpRow = $kvCi->db->select('COALESCE(SUM(amount), 0) AS tot', false)
+    ->where('date >=', $kvYmStart)->where('date <=', $kvYmEnd)
+    ->get($kvP . 'expenses')->row();
+$kvMonthInv = $kvMonthInvRow ? (float) $kvMonthInvRow->tot : 0.0;
+$kvMonthPay = $kvMonthPayRow ? (float) $kvMonthPayRow->tot : 0.0;
+$kvUnpaid   = $kvUnpaidRow ? max(0.0, (float) $kvUnpaidRow->due_tot) : 0.0;
+$kvMonthExp = $kvMonthExpRow ? (float) $kvMonthExpRow->tot : 0.0;
+?>
 <div id="wrapper">
    <div class="content">
       <div class="row">
@@ -7,48 +31,70 @@
             <div class="kv-rpt-header">
                <div>
                   <h3 class="kv-rpt-title">
-                     <span class="kv-rpt-title-ic"><i class="fa fa-bar-chart" aria-hidden="true"></i></span>
-                     Laporan Penjualan & Keuangan
+                     <span class="kv-rpt-title-ic"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+                     Laporan Penjualan &amp; Keuangan
                   </h3>
-                  <p class="kv-rpt-sub">Pilih jenis laporan transaksi atau grafik analisis, lalu sesuaikan periode dan mata uang.</p>
+                  <p class="kv-rpt-sub">Ringkasan kinerja keuangan bulan berjalan serta analisis transaksi dan grafik penjualan.</p>
                </div>
                <div class="kv-rpt-tabs">
-                  <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab is-active"><i class="fa fa-line-chart" aria-hidden="true"></i> Penjualan</a>
-                  <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab"><i class="fa fa-pie-chart" aria-hidden="true"></i> Biaya & HPP</a>
-                  <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab"><i class="fa fa-balance-scale" aria-hidden="true"></i> Omzet vs Biaya</a>
-                  <a href="<?php echo admin_url('kv_suite'); ?>" class="kv-rpt-tab"><i class="fa fa-home" aria-hidden="true"></i> Rekap Rekening</a>
+                  <a href="<?php echo admin_url('reports/sales'); ?>" class="kv-rpt-tab is-active"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Penjualan</a>
+                  <a href="<?php echo admin_url('reports/expenses'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Pengeluaran</a>
+                  <a href="<?php echo admin_url('reports/expenses_vs_income'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Omzet vs Pengeluaran</a>
+                  <a href="<?php echo admin_url('kv_suite/kv_ops/profit_loss'); ?>" class="kv-rpt-tab"><i class="fa-solid fa-sack-dollar" aria-hidden="true"></i> Laba Rugi</a>
                </div>
             </div>
+
+            <div class="kv-rpt-kpi-row mbot15" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+               <div class="kv-rpt-kpi">
+                  <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-file-invoice text-primary" aria-hidden="true"></i> Omzet Faktur Bulan Ini</div>
+                  <div class="kv-rpt-kpi-val"><?php echo app_format_money($kvMonthInv, $kvBaseCurr); ?></div>
+                  <small class="text-muted"><?php echo (int) ($kvMonthInvRow->cnt ?? 0); ?> faktur diterbitkan</small>
+               </div>
+               <div class="kv-rpt-kpi">
+                  <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-circle-check text-success" aria-hidden="true"></i> Pembayaran Diterima</div>
+                  <div class="kv-rpt-kpi-val text-success"><?php echo app_format_money($kvMonthPay, $kvBaseCurr); ?></div>
+                  <small class="text-muted"><?php echo (int) ($kvMonthPayRow->cnt ?? 0); ?> transaksi masuk</small>
+               </div>
+               <div class="kv-rpt-kpi">
+                  <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-hourglass-half text-warning" aria-hidden="true"></i> Total Piutang Aktif</div>
+                  <div class="kv-rpt-kpi-val" style="color:#d97706;"><?php echo app_format_money($kvUnpaid, $kvBaseCurr); ?></div>
+                  <small class="text-muted"><?php echo (int) ($kvUnpaidRow->cnt ?? 0); ?> faktur belum lunas</small>
+               </div>
+               <div class="kv-rpt-kpi">
+                  <div class="kv-rpt-kpi-lbl"><i class="fa-solid fa-receipt text-danger" aria-hidden="true"></i> Pengeluaran Bulan Ini</div>
+                  <div class="kv-rpt-kpi-val text-danger"><?php echo app_format_money($kvMonthExp, $kvBaseCurr); ?></div>
+                  <small class="text-muted">Biaya operasional &amp; bahan</small>
+               </div>
+            </div>
+
             <div class="panel_s">
                <div class="panel-body">
                   <div class="kv-rpt-grid">
                      <div class="kv-rpt-box">
-                        <h4 class="kv-rpt-box-hdr"><i class="fa fa-file-text-o" aria-hidden="true"></i> <?php echo _l('sales_report_heading'); ?></h4>
+                        <h4 class="kv-rpt-box-hdr"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Laporan Transaksi</h4>
                         <div class="kv-rpt-list">
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'invoices-report'); return false;"><i class="fa fa-file-text-o" aria-hidden="true"></i> <?php echo _l('invoice_report'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'payments-received'); return false;"><i class="fa fa-credit-card" aria-hidden="true"></i> <?php echo _l('payments_received'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'items-report'); return false;"><i class="fa fa-cubes" aria-hidden="true"></i> <?php echo _l('items_report'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'customers-report'); return false;"><i class="fa fa-users" aria-hidden="true"></i> <?php echo _l('report_sales_type_customer'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'estimates-report'); return false;"><i class="fa fa-handshake-o" aria-hidden="true"></i> <?php echo _l('estimates_report'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'proposals-report'); return false;"><i class="fa fa-file-o" aria-hidden="true"></i> <?php echo _l('proposals_report'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'credit-notes'); return false;"><i class="fa fa-undo" aria-hidden="true"></i> <?php echo _l('credit_notes_report'); ?></button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'invoices-report'); return false;"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Laporan Faktur</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'payments-received'); return false;"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Pembayaran Diterima</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'items-report'); return false;"><i class="fa-solid fa-cubes" aria-hidden="true"></i> Laporan Produk / Item</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'customers-report'); return false;"><i class="fa-solid fa-users" aria-hidden="true"></i> Laporan Pelanggan</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'estimates-report'); return false;"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Laporan Penawaran</button>
                         </div>
                         <?php if(total_rows(db_prefix().'invoices',array('status'=>5)) > 0){ ?>
                         <p class="text-danger mtop15 no-mbot" style="font-size:12px;">
-                           <i class="fa fa-exclamation-circle" aria-hidden="true"></i> <?php echo _l('sales_report_cancelled_invoices_not_included'); ?>
+                           <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> <?php echo _l('sales_report_cancelled_invoices_not_included'); ?>
                         </p>
                         <?php } ?>
                      </div>
                      <div class="kv-rpt-box">
-                        <h4 class="kv-rpt-box-hdr"><i class="fa fa-area-chart" aria-hidden="true"></i> <?php echo _l('charts_based_report'); ?></h4>
+                        <h4 class="kv-rpt-box-hdr"><i class="fa-solid fa-chart-area" aria-hidden="true"></i> Grafik Analisis</h4>
                         <div class="kv-rpt-list">
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'total-income'); return false;"><i class="fa fa-bar-chart" aria-hidden="true"></i> <?php echo _l('report_sales_type_income'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'payment-modes'); return false;"><i class="fa fa-bank" aria-hidden="true"></i> <?php echo _l('payment_modes_report'); ?></button>
-                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'customers-group'); return false;"><i class="fa fa-tags" aria-hidden="true"></i> <?php echo _l('report_by_customer_groups'); ?></button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'total-income'); return false;"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Grafik Total Pemasukan</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'payment-modes'); return false;"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Pemasukan per Rekening / Bank</button>
+                           <button type="button" class="kv-rpt-btn" onclick="init_report(this,'customers-group'); return false;"><i class="fa-solid fa-tags" aria-hidden="true"></i> Penjualan per Grup Pelanggan</button>
                         </div>
                      </div>
                      <div class="kv-rpt-box">
-                        <h4 class="kv-rpt-box-hdr"><i class="fa fa-filter" aria-hidden="true"></i> Filter Periode & Mata Uang</h4>
+                        <h4 class="kv-rpt-box-hdr"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filter Periode &amp; Mata Uang</h4>
                         <div class="p5">
                              <?php if(isset($currencies)){ ?>
                   <div id="currency" class="form-group hide">
@@ -112,7 +158,7 @@
                         </div>
                      </div>
                      <p id="kv-rpt-filter-hint" class="text-muted mtop10 no-mbot" style="font-size:12.5px;">
-                        <i class="fa fa-info-circle" aria-hidden="true"></i> Pilih salah satu laporan di sebelah kiri untuk menampilkan filter periode dan hasil data.
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i> Pilih salah satu laporan di sebelah kiri untuk menampilkan filter periode dan hasil data.
                      </p>
                         </div>
                      </div>
@@ -126,11 +172,9 @@
                <?php $this->load->view('admin/reports/includes/sales_customers_groups'); ?>
                <?php $this->load->view('admin/reports/includes/sales_customers'); ?>
                <?php $this->load->view('admin/reports/includes/sales_invoices'); ?>
-               <?php $this->load->view('admin/reports/includes/sales_credit_notes'); ?>
                <?php $this->load->view('admin/reports/includes/sales_items'); ?>
                <?php $this->load->view('admin/reports/includes/sales_estimates'); ?>
                <?php $this->load->view('admin/reports/includes/sales_payments'); ?>
-               <?php $this->load->view('admin/reports/includes/sales_proposals'); ?>
                </div>
             </div>
          </div>

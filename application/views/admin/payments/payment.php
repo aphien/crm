@@ -37,10 +37,7 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 						echo render_input('amount','payment_edit_amount_received',$payAmtStr,'number',['placeholder'=>'0']); ?>
 						<?php echo render_date_input('date','payment_edit_date',_d($payment->date)); ?>
 						<?php echo render_select('paymentmode',$payment_modes,array('id','name'),'payment_mode',$payment->paymentmode); ?>
-						<i class="fa-solid fa-circle-question" data-toggle="tooltip" data-title="<?php echo _l('payment_method_info'); ?>"></i>
-						<?php echo render_input('paymentmethod','payment_method',$payment->paymentmethod); ?>
-						<?php echo render_input('transactionid','payment_transaction_id',$payment->transactionid); ?>
-						<?php echo render_textarea('note','note',$payment->note,array('rows'=>5)); ?>
+						<?php echo render_textarea('note','note',$payment->note,array('rows'=>6)); ?>
 						<div class="btn-bottom-toolbar text-right">
 							<button type="submit" class="btn btn-info"><i class="fa-solid fa-floppy-disk"></i> <?php echo _l('submit'); ?></button>
 						</div>
