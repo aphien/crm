@@ -792,11 +792,12 @@
     function stripTrailingZeroDecimals(val) {
         if (typeof val !== 'string') return val;
         var t = val.trim();
-        if (/^-?\d+\.0+$/.test(t)) {
-            return t.replace(/\.0+$/, '');
+        // Only strip exact 2-digit database decimal suffix (.00 or ,00), NEVER 3-digit thousand separator (.000)
+        if (/^-?\d+\.00$/.test(t)) {
+            return t.replace(/\.00$/, '');
         }
-        if (/^-?\d+,0+$/.test(t)) {
-            return t.replace(/,0+$/, '');
+        if (/^-?\d+,00$/.test(t)) {
+            return t.replace(/,00$/, '');
         }
         return val;
     }
@@ -839,16 +840,16 @@
         return /(rate|amount|price|cost|salary|bonus|deduction|allowance|adjustment|discount_total|biaya|harga|nominal|overtime_pay|overtime_rate|advance|shipping_cost|shipping_fee|ongkir|tarif|gaji|tunjangan|potongan|kasbon|uang|total|subtotal|paid|dp_|fee|budget|balance|credit|debit|limit|value|tier_price|unit_price)/.test(sig);
     }
 
-    function formatIndonesianDots(val) {
+    function formatIndonesianDots(val, isRawDbValue) {
         if (typeof val !== 'string') val = String(val == null ? '' : val);
         var trimmed = val.trim();
         if (trimmed === '') return '';
         var isNeg = trimmed.charAt(0) === '-';
-        var clean = stripTrailingZeroDecimals(trimmed);
-        var digits = clean.replace(/[^0-9]/g, '');
+        var source = isRawDbValue ? stripTrailingZeroDecimals(trimmed) : trimmed;
+        var digits = source.replace(/[^0-9]/g, '');
         if (digits === '' || /^0+$/.test(digits)) return '';
         digits = digits.replace(/^0+/, '');
-        // Pure string grouping supports unlimited digits (ribuan, jutaan, miliaran, triliunan, dst.)
+        // Pure string grouping supports unlimited digits (ratusan, ribuan, jutaan, miliaran, triliunan, dst.)
         var formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         return (isNeg ? '-' : '') + formatted;
     }
@@ -891,10 +892,14 @@
                 el.setAttribute('placeholder', '0');
             }
             if (el.value && el.value.trim() !== '') {
-                var fmt = formatIndonesianDots(el.value);
+                var isFirstUpgrade = (el.getAttribute('data-kv-money-init') !== '1');
+                var fmt = formatIndonesianDots(el.value, isFirstUpgrade);
+                el.setAttribute('data-kv-money-init', '1');
                 if (fmt !== el.value) {
                     el.value = fmt;
                 }
+            } else {
+                el.setAttribute('data-kv-money-init', '1');
             }
         }
     }
