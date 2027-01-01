@@ -828,12 +828,15 @@
         if (el.getAttribute('data-kv-money') === '1') return true;
         var type = (el.type || 'text').toLowerCase();
         if (type !== 'number' && type !== 'text') return false;
-        var sig = ((el.name || '') + ' ' + (el.id || '')).toLowerCase();
-        // Exclude non-money counters, quantities, percentages, dates, and stock counts
-        if (/(qty|quantity|percent|persen|stock|days|hours|week|year|month|cycle|limit|comm|min_qty|max_qty|order)/.test(sig)) {
+        var sig = ((el.name || '') + ' ' + (el.id || '') + ' ' + (el.className || '')).toLowerCase();
+        // Exclude non-money counters, quantities, percentages, dates, phone numbers, document numbers, and stock counts
+        if (/(qty|quantity|percent|persen|stock|days|hours|week|year|month|cycle|min_qty|max_qty|order|phone|whatsapp|wa_|zip|postal|invoice_number|estimate_number|proposal_number|number_format|taxrate)/.test(sig)) {
             return false;
         }
-        return /(rate|amount|price|cost|salary|bonus|deduction|allowance|adjustment|discount_total|biaya|harga|nominal|overtime_pay|overtime_rate|advance|shipping_cost)/.test(sig);
+        if (el.name === 'number' || el.id === 'number') {
+            return false;
+        }
+        return /(rate|amount|price|cost|salary|bonus|deduction|allowance|adjustment|discount_total|biaya|harga|nominal|overtime_pay|overtime_rate|advance|shipping_cost|shipping_fee|ongkir|tarif|gaji|tunjangan|potongan|kasbon|uang|total|subtotal|paid|dp_|fee|budget|balance|credit|debit|limit|value|tier_price|unit_price)/.test(sig);
     }
 
     function formatIndonesianDots(val) {
@@ -845,6 +848,7 @@
         var digits = clean.replace(/[^0-9]/g, '');
         if (digits === '' || /^0+$/.test(digits)) return '';
         digits = digits.replace(/^0+/, '');
+        // Pure string grouping supports unlimited digits (ribuan, jutaan, miliaran, triliunan, dst.)
         var formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         return (isNeg ? '-' : '') + formatted;
     }
@@ -859,8 +863,20 @@
         return (isNeg ? '-' : '') + digits;
     }
 
+    function stripMoneyDotsInForm(form) {
+        if (!form || !form.querySelectorAll) return;
+        var moneyEls = form.querySelectorAll('input[data-kv-money="1"]');
+        for (var i = 0; i < moneyEls.length; i++) {
+            var el = moneyEls[i];
+            if (el.value) {
+                el.value = unformatIndonesianDots(el.value);
+            }
+        }
+    }
+
     function upgradeMoneyInputsIn(root) {
         var scope = root || document;
+        if (!scope || !scope.querySelectorAll) return;
         var inputs = scope.querySelectorAll('input');
         for (var i = 0; i < inputs.length; i++) {
             var el = inputs[i];
@@ -869,6 +885,7 @@
                 el.setAttribute('type', 'text');
                 el.setAttribute('inputmode', 'numeric');
             }
+            el.removeAttribute('maxlength');
             el.setAttribute('data-kv-money', '1');
             if (!el.getAttribute('placeholder')) {
                 el.setAttribute('placeholder', '0');
@@ -885,6 +902,38 @@
     function initZeroPlaceholderInputs() {
         normalizeZeroInputsIn(document);
         upgradeMoneyInputsIn(document);
+
+        // Automatically upgrade any dynamically inserted money inputs (invoice rows, modals, AJAX panels)
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            var moTimer = null;
+            var mo = new MutationObserver(function (mutations) {
+                var hasAdded = false;
+                for (var i = 0; i < mutations.length; i++) {
+                    if (mutations[i].addedNodes && mutations[i].addedNodes.length > 0) {
+                        hasAdded = true;
+                        break;
+                    }
+                }
+                if (hasAdded) {
+                    clearTimeout(moTimer);
+                    moTimer = setTimeout(function () {
+                        normalizeZeroInputsIn(document);
+                        upgradeMoneyInputsIn(document);
+                    }, 40);
+                }
+            });
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+
+        // Ensure programmatic form.submit() (e.g. Perfex invoice-form-submit) always strips thousand dots
+        if (typeof HTMLFormElement !== 'undefined' && !HTMLFormElement.prototype.__kvMoneySubmitWrapped) {
+            var origNativeSubmit = HTMLFormElement.prototype.submit;
+            HTMLFormElement.prototype.submit = function () {
+                stripMoneyDotsInForm(this);
+                return origNativeSubmit.apply(this, arguments);
+            };
+            HTMLFormElement.prototype.__kvMoneySubmitWrapped = true;
+        }
 
         // Strip trailing .00 / ,00 from live Perfex format_money() calculations (Subtotal, Total, Diskon, Item Amount)
         if (typeof window.format_money === 'function' && !window.format_money.__kvCleanWrapped) {
@@ -929,10 +978,14 @@
             setTimeout(function () { try { window.calculate_total(); } catch (e) {} }, 120);
         }
 
-        // Live thousand-dot formatting on input
+        // Live thousand-dot formatting on input (unlimited digits)
         document.addEventListener('input', function (e) {
             var el = e.target;
-            if (!el || el.tagName !== 'INPUT' || el.getAttribute('data-kv-money') !== '1') return;
+            if (!el || el.tagName !== 'INPUT') return;
+            if (el.getAttribute('data-kv-money') !== '1' && isMoneyDotCandidate(el)) {
+                upgradeMoneyInputsIn(el.parentNode || document);
+            }
+            if (el.getAttribute('data-kv-money') !== '1') return;
             var raw = el.value;
             var formatted = formatIndonesianDots(raw);
             if (formatted !== raw) {
@@ -951,15 +1004,7 @@
 
         // Strip thousand dots on form submit (capture phase) so PHP always receives clean numeric values
         document.addEventListener('submit', function (e) {
-            var form = e.target;
-            if (!form || !form.querySelectorAll) return;
-            var moneyEls = form.querySelectorAll('input[data-kv-money="1"]');
-            for (var i = 0; i < moneyEls.length; i++) {
-                var el = moneyEls[i];
-                if (el.value) {
-                    el.value = unformatIndonesianDots(el.value);
-                }
-            }
+            stripMoneyDotsInForm(e.target);
         }, true);
 
         if (window.jQuery) {
