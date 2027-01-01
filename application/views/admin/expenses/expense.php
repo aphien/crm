@@ -93,7 +93,10 @@
                         <?php echo render_date_input('date','Tanggal Transaksi',$value); ?>
                      </div>
                      <div class="col-md-6">
-                        <?php $value = (isset($expense) ? $expense->amount : ''); ?>
+                        <?php
+                        $expAmt = isset($expense) ? (float) $expense->amount : 0.0;
+                        $value  = (isset($expense) && $expAmt != 0.0) ? rtrim(rtrim(number_format($expAmt, 2, '.', ''), '0'), '.') : '';
+                        ?>
                         <?php echo render_input('amount','Nominal Pengeluaran (Rp)',$value,'number',['min'=>'1','step'=>'any','placeholder'=>'0']); ?>
                      </div>
                   </div>

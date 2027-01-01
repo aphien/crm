@@ -825,6 +825,25 @@
     function initZeroPlaceholderInputs() {
         normalizeZeroInputsIn(document);
 
+        // Strip trailing .00 / ,00 from live Perfex format_money() calculations (Subtotal, Total, Diskon, Item Amount)
+        if (typeof window.format_money === 'function' && !window.format_money.__kvCleanWrapped) {
+            var origFormatMoney = window.format_money;
+            window.format_money = function (total, excludeSymbol) {
+                var out = origFormatMoney(total, excludeSymbol);
+                if (typeof out === 'string') {
+                    out = out.replace(/([.,])00(?=\s|$|[^\d])/g, '');
+                }
+                return out;
+            };
+            window.format_money.__kvCleanWrapped = true;
+            if (typeof window.calculate_total === 'function') {
+                setTimeout(function () { try { window.calculate_total(); } catch (e) {} }, 120);
+            }
+        }
+        if (window.accounting && window.accounting.settings && window.accounting.settings.currency) {
+            window.accounting.settings.currency.precision = 0;
+        }
+
         if (window.jQuery) {
             var $ = window.jQuery;
             $(document).on('shown.bs.modal', '.modal', function () {

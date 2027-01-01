@@ -31,7 +31,10 @@ if ($darkLogo !== '' && is_file(FCPATH . 'uploads/company/' . $darkLogo)) {
 					<div class="panel-body">
 						<h4 class="no-margin bold"><i class="fa-solid fa-pen-to-square text-info"></i> <?php echo _l('payment_edit_for_invoice'); ?> <a href="<?php echo admin_url('invoices/list_invoices/'.$payment->invoiceid); ?>"><?php echo $invoiceNo; ?></a></h4>
 						<hr class="hr-panel-heading" />
-						<?php echo render_input('amount','payment_edit_amount_received',$payment->amount,'number'); ?>
+						<?php
+						$payAmt = (float) ($payment->amount ?? 0);
+						$payAmtStr = $payAmt == 0.0 ? '' : rtrim(rtrim(number_format($payAmt, 2, '.', ''), '0'), '.');
+						echo render_input('amount','payment_edit_amount_received',$payAmtStr,'number',['placeholder'=>'0']); ?>
 						<?php echo render_date_input('date','payment_edit_date',_d($payment->date)); ?>
 						<?php echo render_select('paymentmode',$payment_modes,array('id','name'),'payment_mode',$payment->paymentmode); ?>
 						<i class="fa-solid fa-circle-question" data-toggle="tooltip" data-title="<?php echo _l('payment_method_info'); ?>"></i>

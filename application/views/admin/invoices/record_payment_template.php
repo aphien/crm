@@ -9,9 +9,10 @@
             <div class="row">
                 <div class="col-md-6">
                     <?php
-                    $amount = $invoice->total_left_to_pay;
+                    $amount = (float) $invoice->total_left_to_pay;
+                    $amountStr = $amount == 0.0 ? '' : rtrim(rtrim(number_format($amount, 2, '.', ''), '0'), '.');
                     $totalAllowed = 0;
-                    echo render_input('amount','record_payment_amount_received',$amount,'number',array('max'=>$amount)); ?>
+                    echo render_input('amount','record_payment_amount_received',$amountStr,'number',array('max'=>$amount,'placeholder'=>'0')); ?>
                     <?php echo render_date_input('date','record_payment_date',_d(date('Y-m-d'))); ?>
                     <div class="form-group">
                         <label for="paymentmode" class="control-label"><?php echo _l('payment_mode'); ?></label>
