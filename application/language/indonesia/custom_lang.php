@@ -55,6 +55,11 @@ $lang['payment_edit_amount_received']                       = 'Nominal Diterima 
 $lang['payment_edit_date']                                  = 'Tanggal Pembayaran';
 $lang['payment_view_heading']                               = 'Kwitansi Pembayaran';
 $lang['payment_receipt']                                    = 'Kwitansi Pembayaran';
+$lang['payment_table_invoice_number']                       = 'Nomor Faktur';
+$lang['payment_table_invoice_date']                         = 'Tanggal Faktur';
+$lang['payment_table_invoice_amount_total']                 = 'Total Faktur';
+$lang['payment_table_payment_amount_total']                 = 'Jumlah Dibayar';
+$lang['invoiced_amount']                                    = 'Total Faktur';
 $lang['invoice_payments_received']                          = 'Pembayaran yang Sudah Diterima';
 $lang['do_not_send_invoice_payment_email_template_contact'] = 'Jangan kirim email notifikasi pembayaran ke pelanggan';
 
