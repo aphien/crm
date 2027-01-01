@@ -1437,7 +1437,7 @@ class Kv_suite extends AdminController
 
     public function updater()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_updater', '', 'view')) {
             access_denied('kv_updater');
         }
         $this->load->library('kv_suite/kv_updater');
@@ -1449,7 +1449,7 @@ class Kv_suite extends AdminController
 
     public function save_github_updater_settings()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_updater', '', 'edit')) {
             access_denied('kv_updater');
         }
         if ($this->input->method() === 'post') {
@@ -1485,8 +1485,8 @@ class Kv_suite extends AdminController
     public function check_github_update()
     {
         header('Content-Type: application/json; charset=utf-8');
-        if (!is_admin()) {
-            echo json_encode(['success' => false, 'message' => 'Akses ditolak. Hanya administrator.']);
+        if (!is_admin() && !has_permission('kv_updater', '', 'view')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
             return;
         }
         $this->load->library('kv_suite/kv_updater');
@@ -1496,8 +1496,8 @@ class Kv_suite extends AdminController
     public function apply_github_update()
     {
         header('Content-Type: application/json; charset=utf-8');
-        if (!is_admin()) {
-            echo json_encode(['success' => false, 'message' => 'Akses ditolak. Hanya administrator.']);
+        if (!is_admin() && !has_permission('kv_updater', '', 'edit')) {
+            echo json_encode(['success' => false, 'message' => 'Akses ditolak.']);
             return;
         }
         $this->load->library('kv_suite/kv_updater');
@@ -1512,7 +1512,7 @@ class Kv_suite extends AdminController
 
     public function logos()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'view')) {
             access_denied('kv_logos');
         }
         $builtinCouriers = [
@@ -1565,7 +1565,7 @@ class Kv_suite extends AdminController
 
     public function save_courier_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {
@@ -1595,7 +1595,7 @@ class Kv_suite extends AdminController
 
     public function delete_courier_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {
@@ -1616,7 +1616,7 @@ class Kv_suite extends AdminController
 
     public function save_bank_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {
@@ -1666,7 +1666,7 @@ class Kv_suite extends AdminController
 
     public function delete_bank_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {
@@ -1695,7 +1695,7 @@ class Kv_suite extends AdminController
 
     public function toggle_courier_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {
@@ -1719,7 +1719,7 @@ class Kv_suite extends AdminController
 
     public function toggle_bank_logo()
     {
-        if (!is_admin()) {
+        if (!is_admin() && !has_permission('kv_logos', '', 'edit')) {
             access_denied('kv_logos');
         }
         if ($this->input->method() === 'post') {

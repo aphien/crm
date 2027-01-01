@@ -77,7 +77,7 @@ class Kv_ops extends AdminController
 
     public function inventory()
     {
-        $this->require_access('kv_production', 'view');
+        $this->require_access('kv_inventory', 'view');
         $cat      = trim((string) ($this->input->get('category') ?? ''));
         $q        = trim((string) ($this->input->get('q') ?? ''));
         $dateFrom = trim((string) ($this->input->get('date_from') ?? ''));
@@ -120,7 +120,7 @@ class Kv_ops extends AdminController
 
     public function save_material()
     {
-        $this->require_access('kv_production', 'create');
+        $this->require_access('kv_inventory', 'create');
         if ($this->input->post()) {
             $id = $this->kv_ops_model->save_material($this->input->post());
             set_alert($id ? 'success' : 'warning', $id ? 'Data bahan baku berhasil disimpan.' : 'Nama bahan baku wajib diisi.');
@@ -130,7 +130,7 @@ class Kv_ops extends AdminController
 
     public function next_sku()
     {
-        $this->require_access('kv_production', 'view');
+        $this->require_access('kv_inventory', 'view');
         $cat  = trim((string) ($this->input->get('category') ?? ''));
         $name = trim((string) ($this->input->get('name') ?? ''));
         $id   = (int) ($this->input->get('id') ?? 0);
@@ -142,7 +142,7 @@ class Kv_ops extends AdminController
 
     public function adjust_stock()
     {
-        $this->require_access('kv_production', 'edit');
+        $this->require_access('kv_inventory', 'edit');
         if ($this->input->post()) {
             $matId   = (int) $this->input->post('material_id');
             $type    = trim((string) $this->input->post('type'));
@@ -215,7 +215,7 @@ class Kv_ops extends AdminController
 
     public function delete_material($id)
     {
-        $this->require_access('kv_production', 'delete');
+        $this->require_access('kv_inventory', 'delete');
         $this->kv_ops_model->delete_material((int) $id);
         set_alert('success', 'Bahan baku berhasil dihapus.');
         redirect(admin_url('kv_suite/kv_ops/inventory'));
@@ -223,7 +223,7 @@ class Kv_ops extends AdminController
 
     public function save_material_category()
     {
-        $this->require_access('kv_production', 'create');
+        $this->require_access('kv_inventory', 'create');
         if ($this->input->post()) {
             $name = trim((string) $this->input->post('category_name'));
             if ($name !== '' && $this->kv_ops_model->add_material_category($name)) {
@@ -237,7 +237,7 @@ class Kv_ops extends AdminController
 
     public function delete_material_category()
     {
-        $this->require_access('kv_production', 'delete');
+        $this->require_access('kv_inventory', 'delete');
         if ($this->input->post()) {
             $name = trim((string) $this->input->post('category_name'));
             if ($name !== '') {
@@ -250,7 +250,7 @@ class Kv_ops extends AdminController
 
     public function rename_material_category()
     {
-        $this->require_access('kv_production', 'edit');
+        $this->require_access('kv_inventory', 'edit');
         if ($this->input->post()) {
             $oldName = trim((string) $this->input->post('old_name'));
             $newName = trim((string) $this->input->post('new_name'));
@@ -265,7 +265,7 @@ class Kv_ops extends AdminController
 
     public function toggle_material_invoice_price($id)
     {
-        $this->require_access('kv_production', 'edit');
+        $this->require_access('kv_inventory', 'edit');
         $newVal = $this->kv_ops_model->toggle_material_invoice_price((int) $id);
         if ($newVal !== null) {
             set_alert('success', $newVal ? 'Harga item diaktifkan pada tampilan Invoice.' : 'Harga item dinonaktifkan pada tampilan Invoice (diisi manual).');
@@ -275,7 +275,7 @@ class Kv_ops extends AdminController
 
     public function sync_materials_to_invoice()
     {
-        $this->require_access('kv_production', 'edit');
+        $this->require_access('kv_inventory', 'edit');
         $cnt = $this->kv_ops_model->sync_all_materials_to_invoice_items();
         set_alert('success', $cnt . ' bahan baku berhasil disinkronkan ke daftar Produk / Item Invoice (Grup: Bahan Baku).');
         redirect(admin_url('kv_suite/kv_ops/inventory'));
@@ -287,7 +287,7 @@ class Kv_ops extends AdminController
 
     public function reseller_orders()
     {
-        $this->require_access('customers', 'view');
+        $this->require_access('kv_reseller_orders', 'view');
         $status = trim((string) ($this->input->get('status') ?? ''));
         $data['title']  = 'Order Cepat Klien & Reseller';
         $data['status'] = $status;
@@ -297,7 +297,7 @@ class Kv_ops extends AdminController
 
     public function update_reseller_order($id, $status)
     {
-        $this->require_access('customers', 'edit');
+        $this->require_access('kv_reseller_orders', 'edit');
         $ok = $this->kv_ops_model->update_reseller_order_status((int) $id, (string) $status);
         set_alert($ok ? 'success' : 'warning', $ok ? 'Status pesanan reseller berhasil diperbarui.' : 'Gagal memperbarui status.');
         redirect(admin_url('kv_suite/kv_ops/reseller_orders'));
@@ -305,7 +305,7 @@ class Kv_ops extends AdminController
 
     public function delete_reseller_order($id)
     {
-        $this->require_access('customers', 'delete');
+        $this->require_access('kv_reseller_orders', 'delete');
         $ok = $this->kv_ops_model->delete_reseller_order((int) $id);
         set_alert($ok ? 'success' : 'warning', $ok ? 'Pesanan reseller berhasil dihapus.' : 'Gagal menghapus pesanan reseller.');
         redirect(admin_url('kv_suite/kv_ops/reseller_orders'));

@@ -177,7 +177,7 @@ function kv_suite_init_menu_items()
         ]);
     }
 
-    if (has_permission('customers', '', 'view')) {
+    if (has_permission('kv_reseller_orders', '', 'view')) {
         $CI->app_menu->add_sidebar_menu_item('kv-reseller-orders', [
             'name'     => 'Pesanan Reseller',
             'href'     => admin_url('kv_suite/kv_ops/reseller_orders'),
@@ -292,13 +292,15 @@ function kv_suite_init_menu_items()
         ]);
     }
 
-    if (is_admin()) {
+    if (is_admin() || has_permission('kv_logos', '', 'view')) {
         $CI->app_menu->add_setup_menu_item('kv-logos', [
             'name'     => 'Logo Pengiriman & Bank',
             'href'     => admin_url('kv_suite/logos'),
             'position' => 27,
             'icon'     => 'fa-solid fa-images',
         ]);
+    }
+    if (is_admin() || has_permission('kv_updater', '', 'view')) {
         $CI->app_menu->add_setup_menu_item('kv-updater', [
             'name'     => 'Update Pembaruan',
             'href'     => admin_url('kv_suite/updater'),
@@ -504,21 +506,29 @@ function kv_suite_sync_staff_permissions($permissions, $data = [])
             ],
         ],
         'customers' => [
-            'name'         => '2. Pelanggan',
+            'name'         => '2. Pelanggan & Impor CSV',
             'capabilities' => [
                 'view_own' => ['not_applicable' => true, 'name' => 'Lihat Pelanggan Ditugaskan'],
                 'view'     => $viewGlobal,
-                'create'   => 'Tambah Pelanggan',
-                'edit'     => 'Edit Pelanggan',
+                'create'   => 'Tambah & Impor Pelanggan',
+                'edit'     => 'Edit & Aktivasi Akun Pelanggan',
                 'delete'   => 'Hapus Pelanggan',
             ],
         ],
+        'kv_reseller_orders' => [
+            'name'         => '3. Pesanan Reseller',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu & Daftar Pesanan Reseller',
+                'edit'   => 'Proses & Ubah Status Pesanan Reseller',
+                'delete' => 'Hapus Pesanan Reseller',
+            ],
+        ],
         'invoices' => [
-            'name'         => '3. Invoice',
+            'name'         => '4. Invoice / Faktur',
             'capabilities' => $crudWithOwn,
         ],
         'payments' => [
-            'name'         => '4. Pembayaran',
+            'name'         => '5. Pembayaran & Kwitansi',
             'capabilities' => [
                 'view'   => $viewGlobal,
                 'create' => 'Catat Pembayaran',
@@ -526,24 +536,34 @@ function kv_suite_sync_staff_permissions($permissions, $data = [])
                 'delete' => 'Hapus Pembayaran',
             ],
         ],
-        'kv_whatsapp' => [
-            'name'         => '5. WhatsApp & Tagihan',
+        'kv_quotations' => [
+            'name'         => '6. Penawaran & Prospek',
             'capabilities' => [
-                'view' => 'Tampilkan Menu & Kirim Pesan WA',
-                'edit' => 'Ubah Template & Pengaturan WA',
+                'view'   => 'Tampilkan Menu & Daftar Penawaran / Prospek',
+                'create' => 'Buat Penawaran & Prospek Baru',
+                'edit'   => 'Edit Penawaran, Ubah Tahap & Konversi ke Invoice',
+                'delete' => 'Hapus Penawaran & Prospek',
+            ],
+        ],
+        'kv_whatsapp' => [
+            'name'         => '7. WhatsApp & Tagihan',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu & Kirim Pesan WA',
+                'edit'   => 'Ubah Template & Pengaturan WA',
+                'delete' => 'Hapus Riwayat Kirim WA',
             ],
         ],
         'kv_production' => [
-            'name'         => '6. Produksi & SPK',
+            'name'         => '8. Produksi & SPK',
             'capabilities' => [
                 'view'   => 'Tampilkan Menu, Board Kanban & Cetak SPK',
                 'create' => 'Buat SPK Baru',
-                'edit'   => 'Ubah Tahap Produksi & Edit SPK',
+                'edit'   => 'Ubah Tahap Produksi, Judul Kanban & Edit SPK',
                 'delete' => 'Hapus SPK',
             ],
         ],
         'kv_shipping' => [
-            'name'         => '7. Pengiriman & Resi',
+            'name'         => '9. Pengiriman, Resi & Label A6',
             'capabilities' => [
                 'view'   => 'Tampilkan Menu, Cetak Label A6 & Surat Jalan',
                 'create' => 'Tambah Pengiriman & Resi',
@@ -552,58 +572,78 @@ function kv_suite_sync_staff_permissions($permissions, $data = [])
             ],
         ],
         'kv_catalog' => [
-            'name'         => '8. Katalog & Grosir',
+            'name'         => '10. Katalog & Grosir',
             'capabilities' => [
                 'view'   => 'Tampilkan Menu & Kalkulator Grosir',
-                'create' => 'Tambah Produk & Harga Bertingkat',
-                'edit'   => 'Edit Produk Katalog',
-                'delete' => 'Hapus Aturan Harga Grosir',
-            ],
-        ],
-        'kv_quotations' => [
-            'name'         => '9. Penawaran & Prospek',
-            'capabilities' => [
-                'view'   => 'Tampilkan Menu & Daftar Follow-up',
-                'create' => 'Buat Penawaran & Prospek Baru',
-                'edit'   => 'Ubah Tahap & Konversi ke Invoice',
-                'delete' => 'Hapus Prospek',
+                'create' => 'Tambah Produk, Gambar & Harga Bertingkat',
+                'edit'   => 'Edit Produk & Gambar Katalog',
+                'delete' => 'Hapus Produk & Aturan Harga Grosir',
             ],
         ],
         'kv_payroll' => [
-            'name'         => '10. Gaji Karyawan',
+            'name'         => '11. Gaji Karyawan & Kasbon',
             'capabilities' => [
                 'view'   => 'Tampilkan Menu & Cetak Slip Gaji',
-                'create' => 'Generate & Buat Slip / Karyawan / Kasbon',
-                'edit'   => 'Edit, Bayar Gaji & Export CSV',
-                'delete' => 'Hapus Slip / Karyawan / Kasbon',
+                'create' => 'Buat Slip Mingguan/Bulanan, Karyawan & Kasbon',
+                'edit'   => 'Edit, Bayar Gaji & Ekspor CSV',
+                'delete' => 'Hapus Slip, Karyawan & Kasbon',
             ],
         ],
         'expenses' => [
-            'name'         => '11. Biaya & HPP',
+            'name'         => '12. Pengeluaran & Supplier (Vendor)',
             'capabilities' => $crudWithOwn,
         ],
+        'kv_inventory' => [
+            'name'         => '13. Stok Bahan Baku & SKU',
+            'capabilities' => [
+                'view'   => 'Tampilkan Menu Stok Bahan Baku & Riwayat Mutasi',
+                'create' => 'Tambah Bahan Baku, Generate SKU & Kategori',
+                'edit'   => 'Stok Masuk/Keluar, Edit Bahan/Kategori & Sinkron Invoice',
+                'delete' => 'Hapus Bahan Baku & Kategori',
+            ],
+        ],
+        'kv_analytics' => [
+            'name'         => '14. Laba Rugi',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu, Grafik & Ekspor CSV Laba Rugi',
+            ],
+        ],
         'reports' => [
-            'name'         => '12. Laporan Keuangan',
+            'name'         => '15. Laporan Keuangan',
             'capabilities' => [
                 'view' => 'Tampilkan Menu & Lihat Laporan Keuangan',
             ],
         ],
         'kv_backup' => [
-            'name'         => '13. Backup & Export',
+            'name'         => '16. Cadangan & Ekspor',
             'capabilities' => [
-                'view' => 'Tampilkan Menu Backup DB, Export CSV & Log Aktivitas',
+                'view' => 'Tampilkan Menu Cadangan Basis Data, Ekspor CSV & Log Aktivitas',
+            ],
+        ],
+        'kv_logos' => [
+            'name'         => '17. Pengaturan: Logo Ekspedisi & Bank',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu Pengaturan Logo Ekspedisi & Bank',
+                'edit' => 'Unggah, Aktif/Nonaktifkan & Hapus Logo Ekspedisi/Bank',
+            ],
+        ],
+        'kv_updater' => [
+            'name'         => '18. Pengaturan: Update Pembaruan (GitHub)',
+            'capabilities' => [
+                'view' => 'Tampilkan Menu & Cek Pembaruan GitHub',
+                'edit' => 'Simpan Konfigurasi & Terapkan Update Pembaruan',
             ],
         ],
         'staff' => [
-            'name'         => '14. Pengaturan: Staff & Admin',
+            'name'         => '19. Pengaturan: Staf & Admin',
             'capabilities' => $crudFull,
         ],
         'roles' => [
-            'name'         => '15. Pengaturan: Hak Akses (Role)',
+            'name'         => '20. Pengaturan: Hak Akses (Role)',
             'capabilities' => $crudFull,
         ],
         'settings' => [
-            'name'         => '16. Pengaturan: Pengaturan Umum',
+            'name'         => '21. Pengaturan: Pengaturan Umum',
             'capabilities' => [
                 'view' => 'Tampilkan Menu Pengaturan Umum',
                 'edit' => 'Simpan Perubahan Pengaturan Umum',
