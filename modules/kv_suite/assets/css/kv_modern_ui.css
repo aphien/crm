@@ -4730,19 +4730,19 @@ html, body {
         padding: var(--kv-gr-md) !important;
     }
 
-    /* Equal 50% - 50% Split View on Desktop when Invoice/Estimate preview is open */
+    /* 60% Left - 40% Right Split View on Desktop when Invoice/Estimate preview is open */
     #small-table.col-md-5,
     html[data-desktop-layout="golden"] #small-table.col-md-5,
     html[data-desktop-layout="compact"] #small-table.col-md-5,
     html[data-desktop-layout="wide"] #small-table.col-md-5 {
-        width: 50% !important;
+        width: 60% !important;
     }
 
     .small-table-right-col.col-md-7,
     html[data-desktop-layout="golden"] .small-table-right-col.col-md-7,
     html[data-desktop-layout="compact"] .small-table-right-col.col-md-7,
     html[data-desktop-layout="wide"] .small-table-right-col.col-md-7 {
-        width: 50% !important;
+        width: 40% !important;
     }
 
     /* Compact Desktop Mode */
