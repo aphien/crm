@@ -5,12 +5,40 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /*
 Module Name: Karya Veteran CRM Suite
 Description: Suite operasional & tema Ayasa Light/Dark untuk Karya Veteran: Beranda Analitik, WhatsApp & Tagihan DP, Produksi & SPK, Pengiriman & Resi, Katalog Grosir, Penawaran & Follow-up.
-Version: 7.6.2
+Version: 7.7.0
 Requires at least: 2.9.*
 */
 
 define('KV_SUITE_MODULE_NAME', 'kv_suite');
-define('KV_SUITE_ASSETS_VER', '7.6.2');
+define('KV_SUITE_ASSETS_VER', '7.7.0');
+
+// Global backend safeguard: normalize Indonesian thousand-dot money strings (e.g. "3.000.000" -> "3000000")
+// on known money POST fields so all forms, AJAX calls, invoices, payments, expenses & payroll save exact amounts.
+if (!empty($_POST) && is_array($_POST)) {
+    $kvMoneyKeys = [
+        'rate', 'amount', 'adjustment', 'discount_total', 'subtotal', 'total',
+        'unit_cost', 'sell_price', 'purchase_cost', 'base_salary',
+        'allowance_position', 'allowance_transport', 'allowance_meal',
+        'overtime_rate', 'overtime_pay', 'bonus_production', 'other_allowance',
+        'deduction_absent', 'deduction_advance', 'deduction_bpjs_kes',
+        'deduction_bpjs_tk', 'deduction_tax', 'deduction_other',
+        'shipping_cost', 'price', 'tier_price', 'unit_price',
+    ];
+    $kvSanitizeMoney = function (&$arr) use (&$kvSanitizeMoney, $kvMoneyKeys) {
+        foreach ($arr as $k => &$v) {
+            if (is_array($v)) {
+                $kvSanitizeMoney($v);
+            } elseif (is_string($v) && in_array((string) $k, $kvMoneyKeys, true)) {
+                $t = trim($v);
+                if (preg_match('/^-?\d{1,3}(\.\d{3})+$/', $t)) {
+                    $v = str_replace('.', '', $t);
+                }
+            }
+        }
+        unset($v);
+    };
+    $kvSanitizeMoney($_POST);
+}
 
 $CI = &get_instance();
 if (isset($CI->db)) {

@@ -956,14 +956,48 @@
             window.accounting.settings.currency.precision = 0;
         }
 
+        // Wrap Perfex get_item_preview_values() & add_item_to_table() so rate "30.000" is never parsed as 30.0
+        if (typeof window.get_item_preview_values === 'function' && !window.get_item_preview_values.__kvDotWrapped) {
+            var origGetPreview = window.get_item_preview_values;
+            window.get_item_preview_values = function () {
+                var res = origGetPreview.apply(this, arguments);
+                if (res && typeof res.rate === 'string' && res.rate.indexOf('.') !== -1) {
+                    res.rate = unformatIndonesianDots(res.rate);
+                }
+                return res;
+            };
+            window.get_item_preview_values.__kvDotWrapped = true;
+        }
+
+        if (typeof window.add_item_to_table === 'function' && !window.add_item_to_table.__kvDotWrapped) {
+            var origAddItem = window.add_item_to_table;
+            window.add_item_to_table = function (data, itemid, merge_invoice, bill_expense) {
+                if (data && typeof data === 'object' && typeof data.rate === 'string' && data.rate.indexOf('.') !== -1) {
+                    data.rate = unformatIndonesianDots(data.rate);
+                }
+                var out = origAddItem.apply(this, arguments);
+                setTimeout(function () {
+                    upgradeMoneyInputsIn(document);
+                    if (typeof window.calculate_total === 'function') {
+                        try { window.calculate_total(); } catch (e) {}
+                    }
+                }, 60);
+                return out;
+            };
+            window.add_item_to_table.__kvDotWrapped = true;
+        }
+
         // Wrap Perfex calculate_total() so formatted thousand-dot inputs (3.000.000) compute accurately
         if (typeof window.calculate_total === 'function' && !window.calculate_total.__kvDotWrapped) {
             var origCalcTotal = window.calculate_total;
             window.calculate_total = function () {
-                var moneyEls = document.querySelectorAll('input[data-kv-money="1"]');
+                var moneyEls = document.querySelectorAll('input[data-kv-money="1"], .table.items input[name*="[rate]"], input[name="rate"], input[name="adjustment"], input[name="discount_total"]');
                 var saved = [];
+                var seen = new Set();
                 for (var i = 0; i < moneyEls.length; i++) {
                     var el = moneyEls[i];
+                    if (seen.has(el)) continue;
+                    seen.add(el);
                     saved.push([el, el.value]);
                     if (el.value && el.value.indexOf('.') !== -1) {
                         el.value = unformatIndonesianDots(el.value);
