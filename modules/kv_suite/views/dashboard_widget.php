@@ -22,19 +22,19 @@ $kvSummary = $CI->kv_suite_model->get_dashboard_summary();
         </div>
         <div class="ay-summary-strip">
             <a href="<?php echo admin_url('kv_suite/whatsapp'); ?>" class="ay-metric-card ay-m-exp" style="text-decoration:none;">
-                <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-bell"></i></span>
+                <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-bell"></i></span>
                 <div class="ay-m-lbl">Piutang / DP (<?php echo (int) $kvSummary['receivable_count']; ?>)</div>
                 <div class="ay-m-val"><?php echo kv_rupiah($kvSummary['receivable_amount']); ?></div>
                 <div class="ay-m-foot">Klik untuk tagih via WA</div>
             </a>
             <a href="<?php echo admin_url('kv_suite/production'); ?>" class="ay-metric-card ay-m-inc" style="text-decoration:none;">
-                <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-cogs"></i></span>
+                <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-gears"></i></span>
                 <div class="ay-m-lbl">Antrean Produksi</div>
                 <div class="ay-m-val"><?php echo (int) $kvSummary['prod_active']; ?> SPK Aktif</div>
                 <div class="ay-m-foot"><?php echo (int) $kvSummary['ship_pending']; ?> paket menunggu kirim</div>
             </a>
             <a href="<?php echo admin_url('kv_suite/quotations'); ?>" class="ay-metric-card ay-m-sav" style="text-decoration:none;">
-                <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-file-text-o"></i></span>
+                <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-file-invoice"></i></span>
                 <div class="ay-m-lbl">Follow-up Hari Ini</div>
                 <div class="ay-m-val"><?php echo (int) $kvSummary['followup_due']; ?> Prospek</div>
                 <div class="ay-m-foot">Pipeline penawaran aktif</div>

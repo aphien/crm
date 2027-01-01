@@ -39,7 +39,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
 
             <form method="get" action="<?php echo admin_url('kv_suite'); ?>" class="ay-period-form" aria-label="Pilih periode laporan">
                 <div class="ay-period-pill">
-                    <i class="fa fa-calendar text-muted" aria-hidden="true"></i>
+                    <i class="fa-solid fa-calendar text-muted" aria-hidden="true"></i>
                     <label for="ay_scope_sel" class="sr-only">Rentang waktu</label>
                     <select id="ay_scope_sel" name="scope" onchange="this.form.submit()">
                         <option value="month" <?php echo ($ayasa['scope'] === 'month') ? 'selected' : ''; ?>>Bulan</option>
@@ -141,7 +141,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                                 <div class="ay-hero-label">
                                     <span>Kas Masuk (<?php echo html_escape($ayasa['period_label']); ?>)</span>
                                     <button type="button" class="ay-eye-btn" id="kvAyEyeBtn" aria-label="Sembunyikan atau tampilkan nominal" aria-pressed="false">
-                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
                                     </button>
                                 </div>
                                 <h2 class="ay-hero-val kv-maskable" data-raw="<?php echo html_escape(kv_rupiah($ayasa['income'])); ?>"><?php echo kv_rupiah($ayasa['income']); ?></h2>
@@ -154,14 +154,14 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                                 </div>
                             </div>
                             <div class="ay-hero-wallet" aria-hidden="true">
-                                <i class="fa fa-credit-card"></i>
+                                <i class="fa-solid fa-credit-card"></i>
                             </div>
                         </div>
                     </div>
 
                     <div class="ay-summary-strip">
                         <div class="ay-metric-card ay-m-inc">
-                            <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-arrow-down"></i></span>
+                            <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span>
                             <div class="ay-m-lbl">Pemasukan</div>
                             <div class="ay-m-val kv-maskable" data-raw="<?php echo html_escape(kv_rupiah($ayasa['income'])); ?>"><?php echo kv_rupiah($ayasa['income']); ?></div>
                             <div class="ay-track"><div class="ay-fill" style="width:<?php echo $incPct; ?>%"></div></div>
@@ -169,7 +169,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                         </div>
 
                         <div class="ay-metric-card ay-m-exp">
-                            <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-arrow-up"></i></span>
+                            <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-arrow-up"></i></span>
                             <div class="ay-m-lbl">Biaya / HPP</div>
                             <div class="ay-m-val kv-maskable" data-raw="<?php echo html_escape(kv_rupiah($ayasa['expense'])); ?>"><?php echo kv_rupiah($ayasa['expense']); ?></div>
                             <div class="ay-track"><div class="ay-fill" style="width:<?php echo $expPct; ?>%"></div></div>
@@ -177,7 +177,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                         </div>
 
                         <div class="ay-metric-card ay-m-sav">
-                            <span class="ay-m-ic" aria-hidden="true"><i class="fa fa-briefcase"></i></span>
+                            <span class="ay-m-ic" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
                             <div class="ay-m-lbl">Profit Bersih</div>
                             <div class="ay-m-val kv-maskable" data-raw="<?php echo html_escape(kv_rupiah($ayasa['profit'])); ?>"><?php echo kv_rupiah($ayasa['profit']); ?></div>
                             <div class="ay-track"><div class="ay-fill" style="width:<?php echo $profPct; ?>%"></div></div>
@@ -192,11 +192,11 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                     <section class="ay-card" aria-label="Kondisi Hari Ini">
                         <div class="ay-card-head">
                             <div style="display:flex;align-items:center;gap:10px;">
-                                <span class="ay-soft-ic" aria-hidden="true"><i class="fa fa-home"></i></span>
+                                <span class="ay-soft-ic" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
                                 <span class="ay-eyebrow">KONDISI HARI INI</span>
                             </div>
                             <button type="button" class="ay-pill-outline" data-toggle="modal" data-target="#kvExpenseModal">
-                                Catat HPP <i class="fa fa-pie-chart" aria-hidden="true"></i>
+                                Catat HPP <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
                             </button>
                         </div>
 
@@ -205,7 +205,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                                 <div class="kv-maskable" data-raw="<?php echo html_escape(kv_rupiah($ayasa['today_pay_total'])); ?>" style="font-size:24px;font-weight:700;line-height:1.1;"><?php echo kv_rupiah($ayasa['today_pay_total']); ?></div>
                                 <div style="font-size:12px;font-weight:600;color:var(--ay-amber);margin-top:4px;">masuk hari ini</div>
                             </div>
-                            <span class="ay-navy-pill"><i class="fa fa-file-text-o" aria-hidden="true"></i> <?php echo (int) $ayasa['today_pay_cnt']; ?> transaksi</span>
+                            <span class="ay-navy-pill"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> <?php echo (int) $ayasa['today_pay_cnt']; ?> transaksi</span>
                         </div>
 
                         <div class="ay-inset-row">
@@ -231,7 +231,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
 
                         <div style="display:flex;align-items:center;justify-content:space-between;">
                             <button type="button" id="kvHowToggle" class="btn btn-default btn-xs" aria-expanded="false" aria-controls="kvHowBox">
-                                Cara hitung <i class="fa fa-angle-down" aria-hidden="true"></i>
+                                Cara hitung <i class="fa-solid fa-angle-down" aria-hidden="true"></i>
                             </button>
                             <a href="<?php echo admin_url('kv_suite/whatsapp'); ?>" style="font-size:12.5px;font-weight:700;color:var(--ay-blue-text);">Tagih piutang &rarr;</a>
                         </div>
@@ -285,7 +285,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                         <?php else: foreach (array_slice($ayasa['banks'], 0, 3) as $bk): ?>
                             <div class="ay-acc-card">
                                 <div style="display:flex;align-items:center;gap:10px;">
-                                    <span class="ay-acc-ic" aria-hidden="true"><i class="fa fa-university"></i></span>
+                                    <span class="ay-acc-ic" aria-hidden="true"><i class="fa-solid fa-building-columns"></i></span>
                                     <div>
                                         <div style="font-size:12.5px;font-weight:700;color:var(--ay-blue-text);"><?php echo html_escape($bk['mode_name']); ?></div>
                                         <div style="font-size:11px;color:var(--ay-muted);"><?php echo (int) $bk['tx_count']; ?> transaksi</div>
@@ -318,7 +318,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                     <div id="kvPlanSpk">
                         <?php if (empty($ayasa['active_spk'])): ?>
                             <a href="<?php echo admin_url('kv_suite/production'); ?>" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border:1.5px dashed var(--ay-border-strong);border-radius:16px;text-decoration:none;color:var(--ay-ink);font-weight:700;font-size:13px;">
-                                <i class="fa fa-plus-circle" aria-hidden="true"></i>
+                                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
                                 <span>Belum ada SPK aktif. Klik untuk buat SPK dari Invoice.</span>
                             </a>
                         <?php else: foreach ($ayasa['active_spk'] as $spk): ?>
@@ -335,7 +335,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                     <div id="kvPlanFu" hidden>
                         <?php if (empty($ayasa['active_followups'])): ?>
                             <a href="<?php echo admin_url('kv_suite/quotations'); ?>" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;border:1.5px dashed var(--ay-border-strong);border-radius:16px;text-decoration:none;color:var(--ay-ink);font-weight:700;font-size:13px;">
-                                <i class="fa fa-plus-circle" aria-hidden="true"></i>
+                                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
                                 <span>Belum ada jadwal follow-up prospek. Klik untuk catat.</span>
                             </a>
                         <?php else: foreach ($ayasa['active_followups'] as $fu): ?>
@@ -353,7 +353,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                 <!-- 5. WhatsApp & Retensi Card (Ayasa AYA AI Navy-Border Card) -->
                 <section class="ay-card ay-aya-card" aria-label="WhatsApp dan Retensi Pelanggan" data-kv-detail-card="1">
                     <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-                        <span class="ay-acc-ic" style="width:48px;height:48px;font-size:20px;background:#0d7a5f;" aria-hidden="true"><i class="fa fa-whatsapp"></i></span>
+                        <span class="ay-acc-ic" style="width:48px;height:48px;font-size:20px;background:#0d7a5f;" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
                         <div>
                             <div class="ay-eyebrow ay-eyebrow-blue">WHATSAPP &amp; RETENSI</div>
                             <h3 class="ay-h3">Tagih Piutang &amp; Sapa Repeat Order</h3>
@@ -363,8 +363,8 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                         </div>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-                        <a href="<?php echo admin_url('kv_suite/whatsapp'); ?>" class="btn btn-primary"><i class="fa fa-whatsapp" aria-hidden="true"></i> Buka WhatsApp Center</a>
-                        <button type="button" id="kvShowFullRadar" class="btn btn-default"><i class="fa fa-bar-chart" aria-hidden="true"></i> Lihat Radar &amp; Grafik Lengkap</button>
+                        <a href="<?php echo admin_url('kv_suite/whatsapp'); ?>" class="btn btn-primary"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Buka WhatsApp Center</a>
+                        <button type="button" id="kvShowFullRadar" class="btn btn-default"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Lihat Radar &amp; Grafik Lengkap</button>
                     </div>
                 </section>
             </div>
@@ -450,7 +450,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                 <section class="ay-emergency-card" aria-label="Progres Pelunasan" data-kv-detail-card="1">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="ay-acc-ic" aria-hidden="true"><i class="fa fa-shield"></i></span>
+                            <span class="ay-acc-ic" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
                             <div>
                                 <div style="font-size:14px;font-weight:700;">Progres Pelunasan</div>
                                 <div style="font-size:11px;color:var(--ay-muted);">Kas masuk dibanding tagihan</div>
@@ -540,7 +540,7 @@ $profPct = $ayasa['profit'] > 0 ? min(100, (int) round(($ayasa['profit'] / $maxF
                                             data-client-id="<?php echo (int) $dc['userid']; ?>"
                                             data-category="retention_followup"
                                             data-message="<?php echo html_escape($msg); ?>">
-                                            <i class="fa fa-whatsapp" aria-hidden="true"></i> Sapa
+                                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Sapa
                                         </button>
                                         <?php endif; ?>
                                     </td>

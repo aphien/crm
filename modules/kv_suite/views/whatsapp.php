@@ -8,7 +8,7 @@
                     <div class="panel-body">
                         <div class="row">
                             <div class="col-md-8">
-                                <h4 class="no-margin bold"><i class="fa fa-whatsapp text-success"></i> WhatsApp Center, Tagihan DP & Template Pesan</h4>
+                                <h4 class="no-margin bold"><i class="fa-brands fa-whatsapp text-success"></i> WhatsApp Center, Tagihan DP & Template Pesan</h4>
                                 <p class="text-muted mtop5 no-margin">Kirim invoice, pengingat pelunasan DP, kwitansi lunas, dan notifikasi pesanan via <code>wa.me</code> (gratis) atau API (Fonnte/Wablas).</p>
                             </div>
                             <div class="col-md-4 text-right">
@@ -19,11 +19,11 @@
                         </div>
                         <hr class="hr-panel-heading" />
 
-                        <ul class="nav nav-tabs" role="tablist">
-                            <li role="presentation" class="active"><a href="#tab-receivables" role="tab" data-toggle="tab"><i class="fa fa-bell"></i> Piutang & Tagihan DP (<?php echo count($receivables); ?>)</a></li>
-                            <li role="presentation"><a href="#tab-templates" role="tab" data-toggle="tab"><i class="fa fa-file-text-o"></i> Template Pesan (<?php echo count($templates); ?>)</a></li>
-                            <li role="presentation"><a href="#tab-settings" role="tab" data-toggle="tab"><i class="fa fa-cog"></i> Pengaturan WA & Pengirim</a></li>
-                            <li role="presentation"><a href="#tab-logs" role="tab" data-toggle="tab"><i class="fa fa-history"></i> Riwayat Kirim (<span id="kvWaLogCount"><?php echo count($logs); ?></span>)</a></li>
+                        <ul class="nav nav-tabs kv-pay-tabs mbot15" role="tablist">
+                            <li role="presentation" class="active"><a href="#tab-receivables" role="tab" data-toggle="tab"><i class="fa-solid fa-bell"></i> Piutang & Tagihan DP (<?php echo count($receivables); ?>)</a></li>
+                            <li role="presentation"><a href="#tab-templates" role="tab" data-toggle="tab"><i class="fa-solid fa-file-invoice"></i> Template Pesan (<?php echo count($templates); ?>)</a></li>
+                            <li role="presentation"><a href="#tab-settings" role="tab" data-toggle="tab"><i class="fa-solid fa-gear"></i> Pengaturan WA & Pengirim</a></li>
+                            <li role="presentation"><a href="#tab-logs" role="tab" data-toggle="tab"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Kirim (<span id="kvWaLogCount"><?php echo count($logs); ?></span>)</a></li>
                         </ul>
 
                         <div class="tab-content mtop15">
@@ -34,9 +34,9 @@
                                 <?php else: ?>
                                     <div class="kv-filter-toolbar mbot12">
                                         <div class="kv-live-search-bar">
-                                            <i class="fa fa-search kv-ls-ic" aria-hidden="true"></i>
+                                            <i class="fa-solid fa-magnifying-glass kv-ls-ic" aria-hidden="true"></i>
                                             <input type="search" id="kvWaRecLiveSearch" class="form-control" placeholder="Cari no. invoice, nama klien, atau no. WA..." autocomplete="off" />
-                                            <button type="button" id="kvWaRecClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                            <button type="button" id="kvWaRecClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                                         </div>
                                         <span id="kvWaRecMeta" class="kv-search-meta"><?php echo count($receivables); ?> tagihan tertunggak</span>
                                     </div>
@@ -92,7 +92,7 @@
                                                             data-invoice-id="<?php echo (int) $r['id']; ?>"
                                                             data-category="payment_reminder"
                                                             data-message="<?php echo html_escape($msg); ?>">
-                                                            <i class="fa fa-whatsapp"></i> Tagih WA
+                                                            <i class="fa-brands fa-whatsapp"></i> Tagih WA
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -125,7 +125,7 @@
                                                         <label>Isi Pesan</label>
                                                         <textarea name="body" rows="5" class="form-control" required><?php echo html_escape($tpl['body']); ?></textarea>
                                                     </div>
-                                                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-save"></i> Simpan Template</button>
+                                                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan Template</button>
                                                 <?php echo form_close(); ?>
                                             </div>
                                         </div>
@@ -178,7 +178,7 @@
                                             <label>Alamat Workshop Pengirim</label>
                                             <textarea name="company_sender_address" rows="3" class="form-control"><?php echo html_escape($settings['company_sender_address'] ?? ''); ?></textarea>
                                         </div>
-                                        <button type="submit" class="btn btn-primary mtop10"><i class="fa fa-save"></i> Simpan Semua Pengaturan</button>
+                                        <button type="submit" class="btn btn-primary mtop10"><i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan</button>
                                     </div>
                                 </div>
                                 <?php echo form_close(); ?>
@@ -254,7 +254,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"><i class="fa fa-whatsapp text-success"></i> Kirim Pesan WhatsApp</h4>
+                <h4 class="modal-title"><i class="fa-brands fa-whatsapp text-success"></i> Kirim Pesan WhatsApp</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
@@ -272,7 +272,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-                <button type="button" id="kv_modal_send_btn" class="btn btn-success"><i class="fa fa-paper-plane"></i> Kirim WhatsApp</button>
+                <button type="button" id="kv_modal_send_btn" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Kirim WhatsApp</button>
             </div>
         </div>
     </div>
@@ -316,7 +316,7 @@ $(function() {
     function runWaRecSearch() {
         var q = ($('#kvWaRecLiveSearch').val() || '').trim();
         $('#kvWaRecClear').toggle(q.length > 0);
-        $('#kvWaRecMeta').html('<i class="fa fa-spinner fa-spin"></i> Mencari...');
+        $('#kvWaRecMeta').html('<i class="fa-solid fa-spinner fa-spin"></i> Mencari...');
         fetch(admin_url + 'kv_suite/search_receivables?q=' + encodeURIComponent(q), {
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest' }

@@ -22,7 +22,7 @@
                         </div>
                         <hr class="hr-panel-heading" />
 
-                        <ul class="nav nav-tabs" role="tablist">
+                        <ul class="nav nav-tabs kv-pay-tabs mbot15" role="tablist">
                             <li role="presentation" class="<?php echo ($active_tab !== 'banks') ? 'active' : ''; ?>">
                                 <a href="#tab-courier-logos" role="tab" data-toggle="tab"><i class="fa-solid fa-truck-fast"></i> Logo Pengiriman / Ekspedisi (<?php echo count($couriers); ?>)</a>
                             </li>

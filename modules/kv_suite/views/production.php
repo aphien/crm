@@ -117,13 +117,13 @@
                                         </div>
                                         <div class="bold mbot5" style="font-size:13px;"><?php echo html_escape($c['title']); ?></div>
                                         <div style="font-size:12px;color:var(--ay-ink-soft);">
-                                            <i class="fa fa-user"></i> <?php echo html_escape($c['client_name'] ?: 'Umum'); ?> |
+                                            <i class="fa-solid fa-user"></i> <?php echo html_escape($c['client_name'] ?: 'Umum'); ?> |
                                             Qty: <strong><?php echo rtrim(rtrim(number_format((float)$c['qty_total'], 2, '.', ''), '0'), '.'); ?></strong>
                                         </div>
                                         <?php if (!empty($c['deadline_date'])): ?>
                                             <div class="mtop5" style="font-size:11px;">
                                                 <span class="label <?php echo $isLate ? 'label-danger' : ($isNear ? 'label-warning' : 'label-default'); ?>">
-                                                    <i class="fa fa-calendar"></i> Deadline: <?php echo date('d/m/Y', strtotime($c['deadline_date'])); ?>
+                                                    <i class="fa-solid fa-calendar"></i> Deadline: <?php echo date('d/m/Y', strtotime($c['deadline_date'])); ?>
                                                     <?php echo $isLate ? ' (TERLAMBAT)' : ''; ?>
                                                 </span>
                                             </div>
@@ -160,7 +160,7 @@
                                             </div>
                                         <?php elseif ($dUrl !== ''): ?>
                                             <div class="mtop5">
-                                                <a href="<?php echo html_escape($dUrl); ?>" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a>
+                                                <a href="<?php echo html_escape($dUrl); ?>" target="_blank" class="btn btn-default btn-xs"><i class="fa-solid fa-paperclip"></i> File Desain</a>
                                             </div>
                                         <?php endif; ?>
                                         <hr style="margin:8px 0;" />
@@ -237,7 +237,7 @@
             <?php echo form_open_multipart(admin_url('kv_suite/create_spk')); ?>
             <input type="hidden" name="from_invoice" value="1" />
             <div class="modal-header">
-                <h4 class="modal-title"><i class="fa fa-cogs"></i> Buat SPK Produksi Otomatis dari Invoice</h4>
+                <h4 class="modal-title"><i class="fa-solid fa-gears"></i> Buat SPK Produksi Otomatis dari Invoice</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
@@ -289,7 +289,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Generate SPK</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Generate SPK</button>
             </div>
             <?php echo form_close(); ?>
         </div>
@@ -302,7 +302,7 @@
         <div class="modal-content">
             <?php echo form_open_multipart(admin_url('kv_suite/create_spk')); ?>
             <div class="modal-header">
-                <h4 class="modal-title"><i class="fa fa-plus"></i> Buat SPK Produksi Manual</h4>
+                <h4 class="modal-title"><i class="fa-solid fa-plus"></i> Buat SPK Produksi Manual</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
@@ -364,7 +364,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-info"><i class="fa fa-save"></i> Simpan SPK</button>
+                <button type="submit" class="btn btn-info"><i class="fa-solid fa-floppy-disk"></i> Simpan SPK</button>
             </div>
             <?php echo form_close(); ?>
         </div>
@@ -528,7 +528,7 @@ $(function() {
             ? '<span class="label label-danger pull-right" style="font-size:10px;">EXPRESS</span>'
             : (c.priority === 'urgent' ? '<span class="label label-warning pull-right" style="font-size:10px;">URGENT</span>' : '');
         var dlHtml = c.deadline_fmt
-            ? '<div class="mtop5" style="font-size:11px;"><span class="label ' + (c.is_late ? 'label-danger' : (c.is_near ? 'label-warning' : 'label-default')) + '"><i class="fa fa-calendar"></i> Deadline: ' + esc(c.deadline_fmt) + (c.is_late ? ' (TERLAMBAT)' : '') + '</span></div>'
+            ? '<div class="mtop5" style="font-size:11px;"><span class="label ' + (c.is_late ? 'label-danger' : (c.is_near ? 'label-warning' : 'label-default')) + '"><i class="fa-solid fa-calendar"></i> Deadline: ' + esc(c.deadline_fmt) + (c.is_late ? ' (TERLAMBAT)' : '') + '</span></div>'
             : '';
         var opts = '';
         Object.keys(kvProdStages).forEach(function(sk) {
@@ -541,7 +541,7 @@ $(function() {
                 '<span class="kv-spk-thumb-badge"><i class="fa-solid fa-magnifying-glass-plus"></i> Desain</span>' +
             '</div>';
         } else if (c.design_url) {
-            designHtml = '<div class="mtop5"><a href="' + esc(c.design_url) + '" target="_blank" class="btn btn-default btn-xs"><i class="fa fa-paperclip"></i> File Desain</a></div>';
+            designHtml = '<div class="mtop5"><a href="' + esc(c.design_url) + '" target="_blank" class="btn btn-default btn-xs"><i class="fa-solid fa-paperclip"></i> File Desain</a></div>';
         }
         var editPayload = JSON.stringify({
             id: c.id, spk_number: c.spk_number, invoice_id: c.invoice_id || 0, client_id: c.client_id || 0,
@@ -553,7 +553,7 @@ $(function() {
         return '<div class="kv-spk-card priority-' + esc(c.priority) + '" draggable="true" data-id="' + c.id + '" data-stage="' + esc(c.stage) + '">' +
             '<div class="clearfix mbot5"><span class="kv-drag-grip" title="Seret kartu untuk memindahkan tahap"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span><strong style="font-size:12px;color:var(--ay-ink);">' + esc(c.spk_number) + '</strong>' + prioBadge + '</div>' +
             '<div class="bold mbot5" style="font-size:13px;">' + esc(c.title) + '</div>' +
-            '<div style="font-size:12px;color:var(--ay-ink-soft);"><i class="fa fa-user"></i> ' + esc(c.client_name) + ' | Qty: <strong>' + esc(c.qty_fmt) + '</strong></div>' +
+            '<div style="font-size:12px;color:var(--ay-ink-soft);"><i class="fa-solid fa-user"></i> ' + esc(c.client_name) + ' | Qty: <strong>' + esc(c.qty_fmt) + '</strong></div>' +
             dlHtml +
             (c.specs ? '<div class="mtop5 text-muted" style="font-size:11px;white-space:pre-line;max-height:54px;overflow:hidden;">' + esc(c.specs) + '</div>' : '') +
             designHtml +
@@ -576,7 +576,7 @@ $(function() {
         $('#kvProdSearchClear').toggle(q.length > 0);
         if (prodCtrl) { try { prodCtrl.abort(); } catch (e) {} }
         prodCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        $('#kvProdSearchMeta').html('<i class="fa fa-spinner fa-spin"></i> Mencari...');
+        $('#kvProdSearchMeta').html('<i class="fa-solid fa-spinner fa-spin"></i> Mencari...');
         fetch(admin_url + 'kv_suite/search_production?q=' + encodeURIComponent(q), {
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },

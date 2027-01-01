@@ -4,163 +4,66 @@
 <div class="col-md-12 no-padding">
    <div class="panel_s">
       <div class="panel-body">
-         <div class="horizontal-scrollable-tabs preview-tabs-top">
-            <div class="scroller arrow-left"><i class="fa fa-angle-left"></i></div>
-            <div class="scroller arrow-right"><i class="fa fa-angle-right"></i></div>
-            <div class="horizontal-tabs">
-               <ul class="nav nav-tabs nav-tabs-horizontal mbot15" role="tablist">
-                  <li role="presentation" class="active">
-                     <a href="#tab_estimate" aria-controls="tab_estimate" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation">
-                     <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate_view_activity_tooltip'); ?>
-                     </a>
-                  </li>
-                  <li role="presentation" class="tab-separator">
-                     <a href="#tab_notes" onclick="get_sales_notes(<?php echo $estimate->id; ?>,'estimates'); return false" aria-controls="tab_notes" role="tab" data-toggle="tab">
-                     <?php echo _l('estimate_notes'); ?>
-                     <span class="notes-total">
-                        <?php if($totalNotes > 0){ ?>
-                           <span class="badge"><?php echo $totalNotes; ?></span>
-                        <?php } ?>
-                     </span>
-                     </a>
-                  </li>
-                  <li role="presentation" data-toggle="tooltip" data-title="<?php echo _l('toggle_full_view'); ?>" class="tab-separator toggle_view">
-                     <a href="#" onclick="small_table_full_view(); return false;">
-                     <i class="fa fa-expand"></i></a>
-                  </li>
-               </ul>
-            </div>
-         </div>
-         <div class="row mtop10">
-            <div class="col-md-3">
-               <?php echo format_estimate_status($estimate->status,'mtop5');  ?>
-            </div>
-            <div class="col-md-9">
-               <div class="visible-xs">
-                  <div class="mtop10"></div>
+         <div class="kv-inv-unified-top">
+            <ul class="nav nav-tabs kv-inv-seg-tabs" role="tablist">
+               <li role="presentation" class="active">
+                  <a href="#tab_estimate" aria-controls="tab_estimate" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-file-lines" aria-hidden="true"></i> <?php echo _l('estimate'); ?>
+                  </a>
+               </li>
+               <li role="presentation">
+                  <a href="#tab_activity" aria-controls="tab_activity" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <?php echo _l('estimate_view_activity_tooltip'); ?>
+                  </a>
+               </li>
+               <li role="presentation">
+                  <a href="#tab_notes" onclick="get_sales_notes(<?php echo $estimate->id; ?>,'estimates'); return false" aria-controls="tab_notes" role="tab" data-toggle="tab">
+                     <i class="fa-solid fa-note-sticky" aria-hidden="true"></i> <?php echo _l('estimate_notes'); ?>
+                     <span class="notes-total"><?php if($totalNotes > 0){ ?><span class="badge"><?php echo $totalNotes; ?></span><?php } ?></span>
+                  </a>
+               </li>
+            </ul>
+            <div class="kv-inv-action-btns _buttons">
+               <?php echo format_estimate_status($estimate->status, ''); ?>
+               <?php if(staff_can('edit', 'estimates')){ ?>
+               <a href="<?php echo admin_url('estimates/estimate/'.$estimate->id); ?>" class="btn btn-default kv-act-btn" data-toggle="tooltip" title="<?php echo _l('edit_estimate_tooltip'); ?>" data-placement="bottom"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Edit</span></a>
+               <?php } ?>
+               <div class="btn-group">
+                  <a href="#" class="btn btn-default dropdown-toggle kv-act-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-file-pdf text-danger" aria-hidden="true"></i> <span>PDF</span> <span class="caret"></span></a>
+                  <ul class="dropdown-menu dropdown-menu-right">
+                     <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>"><?php echo _l('view_pdf'); ?></a></li>
+                     <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>" target="_blank"><?php echo _l('view_pdf_in_new_window'); ?></a></li>
+                     <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id); ?>"><?php echo _l('download'); ?></a></li>
+                     <li>
+                        <a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?print=true'); ?>" target="_blank">
+                        <?php echo _l('print'); ?>
+                        </a>
+                     </li>
+                  </ul>
                </div>
-               <div class="pull-right _buttons">
-                  <?php if(staff_can('edit', 'estimates')){ ?>
-                  <a href="<?php echo admin_url('estimates/estimate/'.$estimate->id); ?>" class="btn btn-default btn-with-tooltip" data-toggle="tooltip" title="<?php echo _l('edit_estimate_tooltip'); ?>" data-placement="bottom"><i class="fa fa-pencil-square-o"></i></a>
-                  <?php } ?>
-                  <div class="btn-group">
-                     <a href="#" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-file-pdf-o"></i><?php if(is_mobile()){echo ' PDF';} ?> <span class="caret"></span></a>
-                     <ul class="dropdown-menu dropdown-menu-right">
-                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>"><?php echo _l('view_pdf'); ?></a></li>
-                        <li class="hidden-xs"><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?output_type=I'); ?>" target="_blank"><?php echo _l('view_pdf_in_new_window'); ?></a></li>
-                        <li><a href="<?php echo admin_url('estimates/pdf/'.$estimate->id); ?>"><?php echo _l('download'); ?></a></li>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/pdf/'.$estimate->id.'?print=true'); ?>" target="_blank">
-                           <?php echo _l('print'); ?>
-                           </a>
-                        </li>
-                     </ul>
-                  </div>
-                  <?php
-                     $_tooltip = _l('estimate_sent_to_email_tooltip');
-                     $_tooltip_already_send = '';
-                     if($estimate->sent == 1){
-                        $_tooltip_already_send = _l('estimate_already_send_to_client_tooltip', time_ago($estimate->datesend));
-                     }
-                     ?>
-                  <?php if(!empty($estimate->clientid)){ ?>
-                  <a href="#" class="estimate-send-to-client btn btn-default btn-with-tooltip" data-toggle="tooltip" title="<?php echo $_tooltip; ?>" data-placement="bottom"><span data-toggle="tooltip" data-title="<?php echo $_tooltip_already_send; ?>"><i class="fa fa-envelope"></i></span></a>
-                  <?php } ?>
-                  <div class="btn-group">
-                     <button type="button" class="btn btn-default pull-left dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                     <?php echo _l('more'); ?> <span class="caret"></span>
-                     </button>
-                     <ul class="dropdown-menu dropdown-menu-right">
-                        <li>
-                           <a href="<?php echo site_url('estimate/' . $estimate->id . '/' .  $estimate->hash) ?>" target="_blank">
-                           <?php echo _l('view_estimate_as_client'); ?>
-                           </a>
-                        </li>
-                        <?php hooks()->do_action('after_estimate_view_as_client_link', $estimate); ?>
-                        <?php if((!empty($estimate->expirydate) && date('Y-m-d') < $estimate->expirydate && ($estimate->status == 2 || $estimate->status == 5)) && is_estimates_expiry_reminders_enabled()){ ?>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/send_expiry_reminder/'.$estimate->id); ?>">
-                           <?php echo _l('send_expiry_reminder'); ?>
-                           </a>
-                        </li>
-                        <?php } ?>
-                        <li>
-                           <a href="#" data-toggle="modal" data-target="#sales_attach_file"><?php echo _l('invoice_attach_file'); ?></a>
-                        </li>
-                        <?php if (staff_can('create', 'projects') && $estimate->project_id == 0) { ?>
-                           <li>
-                              <a href="<?php echo admin_url("projects/project?via_estimate_id={$estimate->id}&customer_id={$estimate->clientid}") ?>">
-                                 <?php echo _l('estimate_convert_to_project'); ?>
-                              </a>
-                           </li>
-                        <?php } ?>
-                        <?php if($estimate->invoiceid == NULL){
-                           if(staff_can('edit', 'estimates')){
-                             foreach($estimate_statuses as $status){
-                               if($estimate->status != $status){ ?>
-                        <li>
-                           <a href="<?php echo admin_url() . 'estimates/mark_action_status/'.$status.'/'.$estimate->id; ?>">
-                           <?php echo _l('estimate_mark_as',format_estimate_status($status,'',false)); ?></a>
-                        </li>
-                        <?php }
-                           }
-                           ?>
-                        <?php } ?>
-                        <?php } ?>
-                        <?php if(staff_can('create', 'estimates')){ ?>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/copy/'.$estimate->id); ?>">
-                           <?php echo _l('copy_estimate'); ?>
-                           </a>
-                        </li>
-                        <?php } ?>
-                        <?php if(!empty($estimate->signature) && staff_can('delete', 'estimates')){ ?>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/clear_signature/'.$estimate->id); ?>" class="_delete">
-                           <?php echo _l('clear_signature'); ?>
-                           </a>
-                        </li>
-                        <?php } ?>
-                        <?php if(staff_can('delete', 'estimates')){ ?>
-                        <?php
-                           if((get_option('delete_only_on_last_estimate') == 1 && is_last_estimate($estimate->id)) || (get_option('delete_only_on_last_estimate') == 0)){ ?>
-                        <li>
-                           <a href="<?php echo admin_url('estimates/delete/'.$estimate->id); ?>" class="text-danger delete-text _delete"><?php echo _l('delete_estimate_tooltip'); ?></a>
-                        </li>
-                        <?php
-                           }
-                           }
-                           ?>
-                     </ul>
-                  </div>
-                  <?php if($estimate->invoiceid == NULL){ ?>
-                  <?php if(staff_can('create', 'invoices') && !empty($estimate->clientid)){ ?>
-                  <div class="btn-group pull-right mleft5">
-                     <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                     <?php echo _l('estimate_convert_to_invoice'); ?> <span class="caret"></span>
-                     </button>
-                     <ul class="dropdown-menu">
-                        <li><a href="<?php echo admin_url('estimates/convert_to_invoice/'.$estimate->id.'?save_as_draft=true'); ?>"><?php echo _l('convert_and_save_as_draft'); ?></a></li>
-                        <li class="divider">
-                        <li><a href="<?php echo admin_url('estimates/convert_to_invoice/'.$estimate->id); ?>"><?php echo _l('convert'); ?></a></li>
-                        </li>
-                     </ul>
-                  </div>
-                  <?php } ?>
-                  <?php } else { ?>
-                  <a href="<?php echo admin_url('invoices/list_invoices/'.$estimate->invoice->id); ?>" data-placement="bottom" data-toggle="tooltip" title="<?php echo _l('estimate_invoiced_date',_dt($estimate->invoiced_date)); ?>"class="btn mleft10 btn-info"><?php echo format_invoice_number($estimate->invoice->id); ?></a>
-                  <?php } ?>
+               <?php if($estimate->invoiceid == NULL){ ?>
+               <?php if(staff_can('create', 'invoices') && !empty($estimate->clientid)){ ?>
+               <div class="btn-group">
+                  <button type="button" class="btn btn-success dropdown-toggle kv-act-btn kv-act-pay-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                     <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> <span><?php echo _l('estimate_convert_to_invoice'); ?></span> <span class="caret"></span>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-right">
+                     <li><a href="<?php echo admin_url('estimates/convert_to_invoice/'.$estimate->id.'?save_as_draft=true'); ?>"><?php echo _l('convert_and_save_as_draft'); ?></a></li>
+                     <li class="divider"></li>
+                     <li><a href="<?php echo admin_url('estimates/convert_to_invoice/'.$estimate->id); ?>"><?php echo _l('convert'); ?></a></li>
+                  </ul>
                </div>
+               <?php } ?>
+               <?php } else { ?>
+               <a href="<?php echo admin_url('invoices/list_invoices/'.$estimate->invoice->id); ?>" data-placement="bottom" data-toggle="tooltip" title="<?php echo _l('estimate_invoiced_date',_dt($estimate->invoiced_date)); ?>" class="btn btn-info kv-act-btn"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> <span><?php echo format_invoice_number($estimate->invoice->id); ?></span></a>
+               <?php } ?>
+               <a href="#" onclick="small_table_full_view(); return false;" class="btn btn-default kv-act-btn kv-act-expand-btn hidden-xs" data-toggle="tooltip" data-placement="bottom" title="<?php echo _l('toggle_full_view'); ?>" aria-label="<?php echo _l('toggle_full_view'); ?>">
+                  <i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+               </a>
             </div>
          </div>
          <div class="clearfix"></div>
-         <hr class="hr-panel-heading" />
-         <div class="tab-content">
+         <div class="tab-content mtop15">
             <div role="tabpanel" class="tab-pane ptop10 active" id="tab_estimate">
                <?php if(isset($estimate->scheduled_email) && $estimate->scheduled_email) { ?>
                      <div class="alert alert-warning">

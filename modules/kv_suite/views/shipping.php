@@ -8,20 +8,20 @@
                     <div class="panel-body">
                         <div class="kv-page-head">
                             <div class="kv-page-head-info">
-                                <h4 class="no-margin bold"><i class="fa fa-truck text-info"></i> Manajemen Pengiriman, Resi, Label A6 &amp; Surat Jalan</h4>
+                                <h4 class="no-margin bold"><i class="fa-solid fa-truck text-info"></i> Manajemen Pengiriman, Resi, Label A6 &amp; Surat Jalan</h4>
                                 <p class="text-muted mtop5 no-margin">Catat &amp; edit kurir/ekspedisi, nomor resi, biaya ongkir, cetak label thermal A6, surat jalan, dan kirim resi ke WhatsApp klien.</p>
                             </div>
                             <div class="kv-page-head-actions">
-                                <button type="button" id="kvAddShipBtn" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Tambah Pengiriman / Resi</button>
+                                <button type="button" id="kvAddShipBtn" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Tambah Pengiriman / Resi</button>
                             </div>
                         </div>
                         <hr class="hr-panel-heading" />
 
                         <div class="kv-filter-toolbar mbot15">
                             <div class="kv-live-search-bar">
-                                <i class="fa fa-search kv-ls-ic" aria-hidden="true"></i>
+                                <i class="fa-solid fa-magnifying-glass kv-ls-ic" aria-hidden="true"></i>
                                 <input type="search" id="kvShipLiveSearch" class="form-control" placeholder="Cari penerima, no. resi, kurir, atau invoice..." value="<?php echo html_escape($q); ?>" autocomplete="off" />
-                                <button type="button" id="kvShipSearchClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa fa-times" aria-hidden="true"></i></button>
+                                <button type="button" id="kvShipSearchClear" class="kv-ls-btn" aria-label="Bersihkan pencarian" style="display:none;"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                             </div>
                             <select id="kvShipStatusFilter" class="form-control kv-filter-select" aria-label="Filter status pengiriman">
                                 <option value="">Semua Status</option>
@@ -80,7 +80,7 @@
                                         </td>
                                         <td>
                                             <strong><?php echo html_escape($sh['recipient_name']); ?></strong>
-                                            <?php if (!empty($sh['recipient_phone'])): ?><br/><small><i class="fa fa-phone"></i> <?php echo html_escape($sh['recipient_phone']); ?></small><?php endif; ?>
+                                            <?php if (!empty($sh['recipient_phone'])): ?><br/><small><i class="fa-solid fa-phone"></i> <?php echo html_escape($sh['recipient_phone']); ?></small><?php endif; ?>
                                             <?php if (!empty($sh['recipient_address'])): ?><br/><small class="text-muted"><?php echo html_escape($sh['recipient_address']); ?></small><?php endif; ?>
                                         </td>
                                         <td>
@@ -105,20 +105,20 @@
                                                 <button type="button" class="btn btn-warning btn-xs kv-ship-edit-btn"
                                                     data-ship="<?php echo html_escape(json_encode($editPayload)); ?>"
                                                     title="Edit Data Pengiriman, Resi, Label & Surat Jalan">
-                                                    <i class="fa fa-pencil"></i> Edit
+                                                    <i class="fa-solid fa-pen"></i> Edit
                                                 </button>
-                                                <a href="<?php echo admin_url('kv_suite/print_label/' . $sh['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Cetak Label Thermal A6"><i class="fa fa-barcode"></i> Label A6</a>
-                                                <a href="<?php echo admin_url('kv_suite/print_surat_jalan/' . $sh['id']); ?>" target="_blank" class="btn btn-info btn-xs" title="Cetak Surat Jalan"><i class="fa fa-file-text-o"></i> Surat Jalan</a>
+                                                <a href="<?php echo admin_url('kv_suite/print_label/' . $sh['id']); ?>" target="_blank" class="btn btn-default btn-xs" title="Cetak Label Thermal A6"><i class="fa-solid fa-barcode"></i> Label A6</a>
+                                                <a href="<?php echo admin_url('kv_suite/print_surat_jalan/' . $sh['id']); ?>" target="_blank" class="btn btn-info btn-xs" title="Cetak Surat Jalan"><i class="fa-solid fa-file-invoice"></i> Surat Jalan</a>
                                                 <?php if (!empty($sh['recipient_phone'])): ?>
                                                 <button type="button" class="btn btn-success btn-xs kv-ship-wa-btn"
                                                     data-phone="<?php echo html_escape($sh['recipient_phone']); ?>"
                                                     data-client-id="<?php echo (int) $sh['client_id']; ?>"
                                                     data-invoice-id="<?php echo (int) $sh['invoice_id']; ?>"
                                                     data-message="<?php echo html_escape($waMsg); ?>">
-                                                    <i class="fa fa-whatsapp"></i> Kirim Resi
+                                                    <i class="fa-brands fa-whatsapp"></i> Kirim Resi
                                                 </button>
                                                 <?php endif; ?>
-                                                <a href="<?php echo admin_url('kv_suite/delete_shipment/' . $sh['id']); ?>" class="btn btn-danger btn-xs" onclick="return confirm('Hapus data pengiriman ini?');" title="Hapus"><i class="fa fa-trash"></i></a>
+                                                <a href="<?php echo admin_url('kv_suite/delete_shipment/' . $sh['id']); ?>" class="btn btn-danger btn-xs" onclick="return confirm('Hapus data pengiriman ini?');" title="Hapus"><i class="fa-solid fa-trash"></i></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -141,7 +141,7 @@
             <input type="hidden" name="id" id="kv_ship_id" value="" />
             <input type="hidden" name="client_id" id="kv_ship_client_id" value="" />
             <div class="modal-header">
-                <h4 class="modal-title" id="kvShipModalTitle"><i class="fa fa-truck"></i> Tambah Data Pengiriman &amp; Resi</h4>
+                <h4 class="modal-title" id="kvShipModalTitle"><i class="fa-solid fa-truck"></i> Tambah Data Pengiriman &amp; Resi</h4>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
@@ -221,7 +221,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
-                <button type="submit" id="kvShipSaveBtn" class="btn btn-primary"><i class="fa fa-save"></i> Simpan Pengiriman</button>
+                <button type="submit" id="kvShipSaveBtn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengiriman</button>
             </div>
             <?php echo form_close(); ?>
         </div>
@@ -235,8 +235,8 @@ $(function() {
     }
 
     function openAddModal() {
-        $('#kvShipModalTitle').html('<i class="fa fa-truck"></i> Tambah Data Pengiriman &amp; Resi');
-        $('#kvShipSaveBtn').html('<i class="fa fa-save"></i> Simpan Pengiriman');
+        $('#kvShipModalTitle').html('<i class="fa-solid fa-truck"></i> Tambah Data Pengiriman &amp; Resi');
+        $('#kvShipSaveBtn').html('<i class="fa-solid fa-floppy-disk"></i> Simpan Pengiriman');
         $('#kv_ship_id').val('');
         $('#kv_ship_client_id').val('');
         $('#kv_ship_inv_sel').val('').selectpicker('refresh');
@@ -252,8 +252,8 @@ $(function() {
     }
 
     function openEditModal(d) {
-        $('#kvShipModalTitle').html('<i class="fa fa-pencil"></i> Edit Data Pengiriman, Resi, Label &amp; Surat Jalan');
-        $('#kvShipSaveBtn').html('<i class="fa fa-save"></i> Perbarui Pengiriman');
+        $('#kvShipModalTitle').html('<i class="fa-solid fa-pen"></i> Edit Data Pengiriman, Resi, Label &amp; Surat Jalan');
+        $('#kvShipSaveBtn').html('<i class="fa-solid fa-floppy-disk"></i> Perbarui Pengiriman');
         $('#kv_ship_id').val(d.id || '');
         $('#kv_ship_client_id').val(d.client_id || '');
         $('#kv_ship_inv_sel').val(d.invoice_id ? String(d.invoice_id) : '').selectpicker('refresh');
@@ -329,7 +329,7 @@ $(function() {
             html += '<tr>' +
                 '<td>' + (sh.invoice_url ? '<a href="' + esc(sh.invoice_url) + '" class="bold">' + esc(sh.inv_number) + '</a>' : '-') + '</td>' +
                 '<td><strong>' + esc(sh.recipient_name) + '</strong>' +
-                    (sh.recipient_phone ? '<br/><small><i class="fa fa-phone"></i> ' + esc(sh.recipient_phone) + '</small>' : '') +
+                    (sh.recipient_phone ? '<br/><small><i class="fa-solid fa-phone"></i> ' + esc(sh.recipient_phone) + '</small>' : '') +
                     (sh.recipient_address ? '<br/><small class="text-muted">' + esc(sh.recipient_address) + '</small>' : '') +
                 '</td>' +
                 '<td><div class="kv-courier-cell">' +
@@ -339,11 +339,11 @@ $(function() {
                 '<td class="text-right">' + esc(sh.shipping_cost_fmt) + '</td>' +
                 '<td><span class="label ' + esc(sh.status_class) + '">' + esc(sh.status_label) + '</span></td>' +
                 '<td class="text-center"><div class="kv-row-actions">' +
-                    '<button type="button" class="btn btn-warning btn-xs kv-ship-edit-btn" data-ship="' + esc(payload) + '" title="Edit Pengiriman"><i class="fa fa-pencil"></i> Edit</button>' +
-                    '<a href="' + esc(sh.label_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak Label Thermal A6"><i class="fa fa-barcode"></i> Label A6</a>' +
-                    '<a href="' + esc(sh.sj_url) + '" target="_blank" class="btn btn-info btn-xs" title="Cetak Surat Jalan"><i class="fa fa-file-text-o"></i> Surat Jalan</a>' +
-                    (sh.recipient_phone ? '<button type="button" class="btn btn-success btn-xs kv-ship-wa-btn" data-phone="' + esc(sh.recipient_phone) + '" data-client-id="' + sh.client_id + '" data-invoice-id="' + sh.invoice_id + '" data-message="' + esc(sh.wa_message) + '"><i class="fa fa-whatsapp"></i> Kirim Resi</button>' : '') +
-                    '<a href="' + esc(sh.delete_url) + '" class="btn btn-danger btn-xs" onclick="return confirm(\'Hapus data pengiriman ini?\');" title="Hapus"><i class="fa fa-trash"></i></a>' +
+                    '<button type="button" class="btn btn-warning btn-xs kv-ship-edit-btn" data-ship="' + esc(payload) + '" title="Edit Pengiriman"><i class="fa-solid fa-pen"></i> Edit</button>' +
+                    '<a href="' + esc(sh.label_url) + '" target="_blank" class="btn btn-default btn-xs" title="Cetak Label Thermal A6"><i class="fa-solid fa-barcode"></i> Label A6</a>' +
+                    '<a href="' + esc(sh.sj_url) + '" target="_blank" class="btn btn-info btn-xs" title="Cetak Surat Jalan"><i class="fa-solid fa-file-invoice"></i> Surat Jalan</a>' +
+                    (sh.recipient_phone ? '<button type="button" class="btn btn-success btn-xs kv-ship-wa-btn" data-phone="' + esc(sh.recipient_phone) + '" data-client-id="' + sh.client_id + '" data-invoice-id="' + sh.invoice_id + '" data-message="' + esc(sh.wa_message) + '"><i class="fa-brands fa-whatsapp"></i> Kirim Resi</button>' : '') +
+                    '<a href="' + esc(sh.delete_url) + '" class="btn btn-danger btn-xs" onclick="return confirm(\'Hapus data pengiriman ini?\');" title="Hapus"><i class="fa-solid fa-trash"></i></a>' +
                 '</div></td>' +
             '</tr>';
         });
@@ -356,7 +356,7 @@ $(function() {
         $('#kvShipSearchClear').toggle(q.length > 0);
         if (shipCtrl) { try { shipCtrl.abort(); } catch (e) {} }
         shipCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        $('#kvShipSearchMeta').html('<i class="fa fa-spinner fa-spin"></i> Mencari...');
+        $('#kvShipSearchMeta').html('<i class="fa-solid fa-spinner fa-spin"></i> Mencari...');
         fetch(admin_url + 'kv_suite/search_shipments?q=' + encodeURIComponent(q) + '&status=' + encodeURIComponent(st), {
             credentials: 'same-origin',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
