@@ -152,13 +152,24 @@
                                                 <tr class="kv-empty-row"><td colspan="9" class="text-center text-muted">Belum ada slip gaji untuk periode ini. Klik "Generate Massal" atau "Buat Slip Gaji" untuk memulai.</td></tr>
                                             <?php else: foreach ($slips as $sl):
                                                 $st = $statuses[$sl['status']] ?? ['label' => $sl['status'], 'class' => 'label-default'];
-                                                $waText = "Halo " . $sl['full_name'] . ",\n\nBerikut ringkasan Slip Gaji Anda periode *" . $sl['period_ym'] . "* (" . $sl['slip_number'] . "):\n"
+                                                $slipLinkUrl = admin_url('kv_suite/print_payroll_slip/' . (int) $sl['id']);
+                                                $empAdvRem = 0.0;
+                                                foreach ($employees as $empRow) {
+                                                    if ((int) $empRow['id'] === (int) $sl['employee_id']) {
+                                                        $empAdvRem = (float) ($empRow['active_advance'] ?? 0);
+                                                        break;
+                                                    }
+                                                }
+                                                $waText = "Halo " . $sl['full_name'] . ",\n\nBerikut ringkasan Slip Gaji Anda periode *" . ($sl['period_label'] ?: $sl['period_ym']) . "* (" . $sl['slip_number'] . "):\n"
                                                     . "• Gaji Pokok: " . kv_rupiah($sl['base_salary']) . "\n"
                                                     . "• Tunjangan & Bonus: " . kv_rupiah((float)$sl['allowance_position'] + (float)$sl['allowance_transport'] + (float)$sl['allowance_meal'] + (float)$sl['bonus_production'] + (float)$sl['other_allowance']) . "\n"
                                                     . "• Uang Lembur (" . (float)$sl['overtime_hours'] . " jam): " . kv_rupiah($sl['overtime_pay']) . "\n"
                                                     . "• Total Potongan: " . kv_rupiah($sl['total_deductions']) . "\n"
                                                     . "• *Gaji Bersih (Take Home Pay): " . kv_rupiah($sl['net_salary']) . "*\n"
-                                                    . "• Status: " . $st['label'] . (!empty($sl['paid_at']) ? (' (' . date('d/m/Y', strtotime($sl['paid_at'])) . ')') : '') . "\n\nTerima kasih atas kerja kerasnya - " . ($settings['wa_sender_name'] ?? 'Karya Veteran');
+                                                    . ($empAdvRem > 0 ? ("• Sisa Kasbon Aktif: " . kv_rupiah($empAdvRem) . "\n") : "")
+                                                    . "• Status: " . $st['label'] . (!empty($sl['paid_at']) ? (' (' . date('d/m/Y', strtotime($sl['paid_at'])) . ')') : '') . "\n\n"
+                                                    . "Link Cetak / PDF Slip Gaji:\n" . $slipLinkUrl . "\n\n"
+                                                    . "Terima kasih atas kerja kerasnya - " . ($settings['wa_sender_name'] ?? 'Karya Veteran');
                                             ?>
                                             <tr class="kv-pay-slip-row" data-id="<?php echo (int) $sl['id']; ?>">
                                                 <td class="text-center" style="vertical-align:middle;">
@@ -217,7 +228,8 @@
                                                         <button type="button" class="btn btn-info btn-xs kv-pay-wa-btn"
                                                             data-phone="<?php echo html_escape($sl['phone']); ?>"
                                                             data-message="<?php echo html_escape($waText); ?>"
-                                                            title="Kirim Slip via WhatsApp">
+                                                            data-pdf-url="<?php echo html_escape($slipLinkUrl); ?>"
+                                                            title="Kirim Slip &amp; Link via WhatsApp">
                                                             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WA
                                                         </button>
                                                         <?php endif; ?>
