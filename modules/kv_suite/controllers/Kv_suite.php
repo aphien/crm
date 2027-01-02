@@ -1348,6 +1348,7 @@ class Kv_suite extends AdminController
         if (!$slip) {
             show_404();
         }
+        $data['slips']            = [$slip];
         $data['slip']             = $slip;
         $data['statuses']         = kv_payroll_statuses();
         $data['salary_types']     = kv_salary_types();
@@ -1355,6 +1356,170 @@ class Kv_suite extends AdminController
         $data['settings']         = $this->kv_suite_model->get_settings();
         $data['company_logo_url'] = $this->_get_company_logo_url();
         $this->load->view('kv_suite/print_payroll_slip', $data);
+    }
+
+    public function print_payroll_slips_bulk()
+    {
+        if (!has_permission('kv_payroll', '', 'view')) {
+            access_denied('kv_payroll');
+        }
+        $rawIds = trim((string) ($this->input->get('ids') ?? $this->input->post('ids') ?? ''));
+        $ids = is_array($this->input->post('slip_ids'))
+            ? $this->input->post('slip_ids')
+            : array_filter(array_map('intval', explode(',', $rawIds)));
+        $slips = $this->kv_suite_model->get_payroll_slips_by_ids($ids);
+        if (empty($slips)) {
+            set_alert('warning', 'Pilih minimal satu slip gaji untuk dicetak massal.');
+            redirect(admin_url('kv_suite/payroll'));
+            return;
+        }
+        $data['slips']            = $slips;
+        $data['slip']             = $slips[0];
+        $data['statuses']         = kv_payroll_statuses();
+        $data['salary_types']     = kv_salary_types();
+        $data['pay_cycles']       = kv_pay_cycles();
+        $data['settings']         = $this->kv_suite_model->get_settings();
+        $data['company_logo_url'] = $this->_get_company_logo_url();
+        $this->load->view('kv_suite/print_payroll_slip', $data);
+    }
+
+    public function bulk_edit_payroll_slips()
+    {
+        if (!has_permission('kv_payroll', '', 'edit')) {
+            access_denied('kv_payroll');
+        }
+        $period = trim((string) ($this->input->post('redirect_period') ?: date('Y-m')));
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_update_payroll_slips($ids, $this->input->post());
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' slip gaji berhasil diperbarui secara massal.')
+                : 'Pilih minimal satu slip gaji untuk diedit massal.');
+        }
+        redirect(admin_url('kv_suite/payroll?period=' . urlencode($period)));
+    }
+
+    public function bulk_delete_payroll_slips()
+    {
+        if (!has_permission('kv_payroll', '', 'delete')) {
+            access_denied('kv_payroll');
+        }
+        $period = trim((string) ($this->input->post('redirect_period') ?: date('Y-m')));
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_delete_payroll_slips($ids);
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' slip gaji berhasil dihapus secara massal.')
+                : 'Tidak ada slip gaji yang dipilih untuk dihapus.');
+        }
+        redirect(admin_url('kv_suite/payroll?period=' . urlencode($period)));
+    }
+
+    public function bulk_edit_payroll_employees()
+    {
+        if (!has_permission('kv_payroll', '', 'edit')) {
+            access_denied('kv_payroll');
+        }
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_update_payroll_employees($ids, $this->input->post());
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' data karyawan berhasil diperbarui secara massal.')
+                : 'Pilih karyawan dan isi minimal satu kolom perubahan.');
+        }
+        redirect(admin_url('kv_suite/payroll?tab=employees'));
+    }
+
+    public function bulk_delete_payroll_employees()
+    {
+        if (!has_permission('kv_payroll', '', 'delete')) {
+            access_denied('kv_payroll');
+        }
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_delete_payroll_employees($ids);
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' data karyawan berhasil dihapus / dinonaktifkan secara massal.')
+                : 'Tidak ada karyawan yang dipilih.');
+        }
+        redirect(admin_url('kv_suite/payroll?tab=employees'));
+    }
+
+    public function print_payroll_employees_bulk()
+    {
+        if (!has_permission('kv_payroll', '', 'view')) {
+            access_denied('kv_payroll');
+        }
+        $rawIds = trim((string) ($this->input->get('ids') ?? ''));
+        $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+        $rows = $this->kv_suite_model->get_payroll_employees_by_ids($ids);
+        if (empty($rows)) {
+            set_alert('warning', 'Pilih minimal satu karyawan untuk dicetak.');
+            redirect(admin_url('kv_suite/payroll?tab=employees'));
+            return;
+        }
+        $data['report_type']      = 'employees';
+        $data['rows']             = $rows;
+        $data['salary_types']     = kv_salary_types();
+        $data['settings']         = $this->kv_suite_model->get_settings();
+        $data['company_logo_url'] = $this->_get_company_logo_url();
+        $this->load->view('kv_suite/print_payroll_bulk_report', $data);
+    }
+
+    public function bulk_edit_payroll_advances()
+    {
+        if (!has_permission('kv_payroll', '', 'edit')) {
+            access_denied('kv_payroll');
+        }
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_update_payroll_advances($ids, $this->input->post());
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' data kasbon berhasil diperbarui secara massal.')
+                : 'Pilih minimal satu data kasbon untuk diedit massal.');
+        }
+        redirect(admin_url('kv_suite/payroll?tab=advances'));
+    }
+
+    public function bulk_delete_payroll_advances()
+    {
+        if (!has_permission('kv_payroll', '', 'delete')) {
+            access_denied('kv_payroll');
+        }
+        if ($this->input->method() === 'post') {
+            $rawIds = trim((string) ($this->input->post('bulk_ids') ?? ''));
+            $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+            $cnt = $this->kv_suite_model->bulk_delete_payroll_advances($ids);
+            set_alert($cnt > 0 ? 'success' : 'warning', $cnt > 0
+                ? ($cnt . ' data kasbon berhasil dihapus secara massal.')
+                : 'Tidak ada data kasbon yang dipilih.');
+        }
+        redirect(admin_url('kv_suite/payroll?tab=advances'));
+    }
+
+    public function print_payroll_advances_bulk()
+    {
+        if (!has_permission('kv_payroll', '', 'view')) {
+            access_denied('kv_payroll');
+        }
+        $rawIds = trim((string) ($this->input->get('ids') ?? ''));
+        $ids = array_filter(array_map('intval', explode(',', $rawIds)));
+        $rows = $this->kv_suite_model->get_payroll_advances_by_ids($ids);
+        if (empty($rows)) {
+            set_alert('warning', 'Pilih minimal satu data kasbon untuk dicetak.');
+            redirect(admin_url('kv_suite/payroll?tab=advances'));
+            return;
+        }
+        $data['report_type']      = 'advances';
+        $data['rows']             = $rows;
+        $data['settings']         = $this->kv_suite_model->get_settings();
+        $data['company_logo_url'] = $this->_get_company_logo_url();
+        $this->load->view('kv_suite/print_payroll_bulk_report', $data);
     }
 
     public function export_payroll_csv()

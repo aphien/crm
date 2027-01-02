@@ -2030,16 +2030,308 @@ class Kv_suite_model extends App_Model
         return $this->db->order_by('s.period_ym', 'DESC')->order_by('e.full_name', 'ASC')->get()->result_array();
     }
 
+    public function get_employee_advance_summary($employeeId)
+    {
+        $this->ensure_payroll_tables();
+        $empId = (int) $employeeId;
+        if ($empId <= 0) {
+            return ['total_advance' => 0.0, 'total_paid' => 0.0, 'remaining_active' => 0.0, 'active_count' => 0];
+        }
+        $row = $this->db->select(
+            "COALESCE(SUM(amount), 0) AS total_advance,
+             COALESCE(SUM(paid_amount), 0) AS total_paid,
+             COALESCE(SUM(CASE WHEN status = 'active' THEN remaining_amount ELSE 0 END), 0) AS remaining_active,
+             SUM(CASE WHEN status = 'active' AND remaining_amount > 0 THEN 1 ELSE 0 END) AS active_count",
+            false
+        )->where('employee_id', $empId)->get($this->p . 'kv_payroll_advances')->row_array();
+
+        return [
+            'total_advance'    => (float) ($row['total_advance'] ?? 0),
+            'total_paid'       => (float) ($row['total_paid'] ?? 0),
+            'remaining_active' => (float) ($row['remaining_active'] ?? 0),
+            'active_count'     => (int) ($row['active_count'] ?? 0),
+        ];
+    }
+
     public function get_payroll_slip($id)
     {
         $this->ensure_payroll_tables();
-        return $this->db
+        $row = $this->db
             ->select('s.*, e.employee_code, e.full_name, e.position, e.department, e.phone, e.bank_name, e.bank_account, e.bank_holder, e.salary_type, e.join_date', false)
             ->from($this->p . 'kv_payroll_slips s')
             ->join($this->p . 'kv_payroll_employees e', 'e.id = s.employee_id', 'left')
             ->where('s.id', (int) $id)
             ->get()
             ->row_array();
+        if ($row) {
+            $row['kasbon_summary'] = $this->get_employee_advance_summary((int) ($row['employee_id'] ?? 0));
+        }
+        return $row;
+    }
+
+    public function get_payroll_slips_by_ids(array $ids)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return [];
+        }
+        $rows = $this->db
+            ->select('s.*, e.employee_code, e.full_name, e.position, e.department, e.phone, e.bank_name, e.bank_account, e.bank_holder, e.salary_type, e.join_date', false)
+            ->from($this->p . 'kv_payroll_slips s')
+            ->join($this->p . 'kv_payroll_employees e', 'e.id = s.employee_id', 'left')
+            ->where_in('s.id', $cleanIds)
+            ->order_by('e.full_name', 'ASC')
+            ->order_by('s.id', 'ASC')
+            ->get()
+            ->result_array();
+        foreach ($rows as &$r) {
+            $r['kasbon_summary'] = $this->get_employee_advance_summary((int) ($r['employee_id'] ?? 0));
+        }
+        unset($r);
+        return $rows;
+    }
+
+    public function bulk_update_payroll_slips(array $ids, array $data)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return 0;
+        }
+        $parseMoney = function ($raw) {
+            $s = trim((string) $raw);
+            if ($s === '') return null;
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $s)) {
+                $s = str_replace('.', '', $s);
+            }
+            return (float) $s;
+        };
+
+        $newStatus   = trim((string) ($data['status'] ?? ''));
+        $bonusVal    = $parseMoney($data['bonus_production'] ?? '');
+        $mealVal     = $parseMoney($data['allowance_meal'] ?? '');
+        $transVal    = $parseMoney($data['allowance_transport'] ?? '');
+        $dedOtherVal = $parseMoney($data['deduction_other'] ?? '');
+        $notesVal    = trim((string) ($data['notes'] ?? ''));
+        $payMethod   = trim((string) ($data['payment_method'] ?: 'Transfer Bank'));
+        $paidAt      = trim((string) ($data['paid_at'] ?: date('Y-m-d')));
+        $recExp      = !empty($data['record_expense']);
+
+        $updated = 0;
+        foreach ($cleanIds as $sid) {
+            $slip = $this->db->where('id', $sid)->get($this->p . 'kv_payroll_slips')->row_array();
+            if (!$slip) continue;
+
+            $upd = [];
+            if ($bonusVal !== null)    $upd['bonus_production']    = $bonusVal;
+            if ($mealVal !== null)     $upd['allowance_meal']      = $mealVal;
+            if ($transVal !== null)    $upd['allowance_transport'] = $transVal;
+            if ($dedOtherVal !== null) $upd['deduction_other']     = $dedOtherVal;
+            if ($notesVal !== '')      $upd['notes']               = $notesVal;
+
+            if (!empty($upd)) {
+                $merged = array_merge($slip, $upd);
+                $gross = (float) $merged['base_salary']
+                    + (float) $merged['allowance_position']
+                    + (float) $merged['allowance_transport']
+                    + (float) $merged['allowance_meal']
+                    + (float) $merged['overtime_pay']
+                    + (float) $merged['bonus_production']
+                    + (float) $merged['other_allowance'];
+                $ded = (float) $merged['deduction_absent']
+                    + (float) $merged['deduction_advance']
+                    + (float) $merged['deduction_bpjs_kes']
+                    + (float) $merged['deduction_bpjs_tk']
+                    + (float) $merged['deduction_tax']
+                    + (float) $merged['deduction_other'];
+                $upd['gross_salary']     = $gross;
+                $upd['total_deductions'] = $ded;
+                $upd['net_salary']       = max(0.0, $gross - $ded);
+                $upd['updated_at']       = date('Y-m-d H:i:s');
+                $this->db->where('id', $sid)->update($this->p . 'kv_payroll_slips', $upd);
+            }
+
+            if ($newStatus === 'paid' && ($slip['status'] ?? '') !== 'paid') {
+                $this->mark_payroll_slip_paid($sid, $payMethod, '', $paidAt, $recExp);
+            } elseif (in_array($newStatus, ['draft', 'approved'], true) && ($slip['status'] ?? '') !== $newStatus) {
+                $this->db->where('id', $sid)->update($this->p . 'kv_payroll_slips', [
+                    'status'     => $newStatus,
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+            $updated++;
+        }
+        return $updated;
+    }
+
+    public function bulk_delete_payroll_slips(array $ids)
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        $deleted = 0;
+        foreach ($cleanIds as $sid) {
+            if ($this->delete_payroll_slip($sid)) {
+                $deleted++;
+            }
+        }
+        return $deleted;
+    }
+
+    public function get_payroll_employees_by_ids(array $ids)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return [];
+        }
+        return $this->db
+            ->select("e.*, COALESCE((SELECT SUM(a.remaining_amount) FROM {$this->p}kv_payroll_advances a WHERE a.employee_id = e.id AND a.status = 'active'), 0) AS active_advance", false)
+            ->from($this->p . 'kv_payroll_employees e')
+            ->where_in('e.id', $cleanIds)
+            ->order_by('e.full_name', 'ASC')
+            ->get()
+            ->result_array();
+    }
+
+    public function bulk_update_payroll_employees(array $ids, array $data)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return 0;
+        }
+        $parseMoney = function ($raw) {
+            $s = trim((string) $raw);
+            if ($s === '') return null;
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $s)) {
+                $s = str_replace('.', '', $s);
+            }
+            return (float) $s;
+        };
+
+        $upd = [];
+        if (isset($data['is_active']) && $data['is_active'] !== '') {
+            $upd['is_active'] = ((int) $data['is_active'] === 1) ? 1 : 0;
+        }
+        if (!empty($data['salary_type'])) {
+            $upd['salary_type'] = trim((string) $data['salary_type']);
+        }
+        if (trim((string) ($data['department'] ?? '')) !== '') {
+            $upd['department'] = trim((string) $data['department']);
+        }
+        foreach (['base_salary', 'allowance_position', 'allowance_transport', 'allowance_meal', 'overtime_rate'] as $mk) {
+            $v = $parseMoney($data[$mk] ?? '');
+            if ($v !== null) {
+                $upd[$mk] = $v;
+            }
+        }
+        if (empty($upd)) {
+            return 0;
+        }
+        $upd['updated_at'] = date('Y-m-d H:i:s');
+        $this->db->where_in('id', $cleanIds)->update($this->p . 'kv_payroll_employees', $upd);
+        return count($cleanIds);
+    }
+
+    public function bulk_delete_payroll_employees(array $ids)
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        $cnt = 0;
+        foreach ($cleanIds as $eid) {
+            if ($this->delete_payroll_employee($eid)) {
+                $cnt++;
+            }
+        }
+        return $cnt;
+    }
+
+    public function get_payroll_advances_by_ids(array $ids)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return [];
+        }
+        return $this->db
+            ->select('a.*, e.employee_code, e.full_name, e.position, e.department', false)
+            ->from($this->p . 'kv_payroll_advances a')
+            ->join($this->p . 'kv_payroll_employees e', 'e.id = a.employee_id', 'left')
+            ->where_in('a.id', $cleanIds)
+            ->order_by('a.advance_date', 'DESC')
+            ->order_by('a.id', 'DESC')
+            ->get()
+            ->result_array();
+    }
+
+    public function bulk_update_payroll_advances(array $ids, array $data)
+    {
+        $this->ensure_payroll_tables();
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        if (empty($cleanIds)) {
+            return 0;
+        }
+        $rawPay = trim((string) ($data['pay_installment'] ?? ''));
+        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $rawPay)) {
+            $rawPay = str_replace('.', '', $rawPay);
+        }
+        $payAdd    = $rawPay !== '' ? max(0.0, (float) $rawPay) : 0.0;
+        $newStatus = trim((string) ($data['status'] ?? ''));
+        $newNotes  = trim((string) ($data['notes'] ?? ''));
+
+        $updated = 0;
+        foreach ($cleanIds as $aid) {
+            $row = $this->db->where('id', $aid)->get($this->p . 'kv_payroll_advances')->row_array();
+            if (!$row) continue;
+
+            $amt  = (float) $row['amount'];
+            $paid = (float) $row['paid_amount'];
+            $rem  = (float) $row['remaining_amount'];
+            $st   = (string) $row['status'];
+
+            if ($payAdd > 0 && $rem > 0) {
+                $add = min($rem, $payAdd);
+                $paid += $add;
+                $rem  = max(0.0, $amt - $paid);
+                if ($rem <= 0.0) {
+                    $st = 'settled';
+                }
+            }
+            if ($newStatus === 'settled') {
+                $paid = $amt;
+                $rem  = 0.0;
+                $st   = 'settled';
+            } elseif ($newStatus === 'active') {
+                $st = 'active';
+                if ($rem <= 0.0 && $amt > 0) {
+                    $rem = max(0.0, $amt - $paid);
+                }
+            }
+
+            $upd = [
+                'paid_amount'      => $paid,
+                'remaining_amount' => $rem,
+                'status'           => $st,
+                'updated_at'       => date('Y-m-d H:i:s'),
+            ];
+            if ($newNotes !== '') {
+                $upd['notes'] = $newNotes;
+            }
+            $this->db->where('id', $aid)->update($this->p . 'kv_payroll_advances', $upd);
+            $updated++;
+        }
+        return $updated;
+    }
+
+    public function bulk_delete_payroll_advances(array $ids)
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids), function ($v) { return $v > 0; })));
+        $cnt = 0;
+        foreach ($cleanIds as $aid) {
+            if ($this->delete_payroll_advance($aid)) {
+                $cnt++;
+            }
+        }
+        return $cnt;
     }
 
     public function save_payroll_slip($data, $id = null)

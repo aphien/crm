@@ -115,10 +115,28 @@
                                     <span id="kvPaySlipMeta" class="kv-search-meta"><?php echo count($slips); ?> slip gaji</span>
                                 </div>
 
+                                <!-- Bulk Action Toolbar (Edit Massal, Cetak Massal, Hapus Massal) -->
+                                <div id="kvPayBulkBar" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--ay-blue-soft,#eff6ff);border:1.5px solid var(--ay-blue-border,#bfdbfe);align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                    <div style="font-size:13px;font-weight:700;color:var(--ay-blue-text,#1e3a8a);">
+                                        <i class="fa-solid fa-square-check" aria-hidden="true"></i> <span id="kvPayBulkCount">0</span> slip gaji dipilih
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <?php if (has_permission('kv_payroll', '', 'edit')): ?>
+                                        <button type="button" id="kvPayBulkEditBtn" class="btn btn-warning btn-xs"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvPayBulkPrintBtn" class="btn btn-primary btn-xs"><i class="fa-solid fa-print" aria-hidden="true"></i> Cetak Massal</button>
+                                        <?php if (has_permission('kv_payroll', '', 'delete')): ?>
+                                        <button type="button" id="kvPayBulkDeleteBtn" class="btn btn-danger btn-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvPayBulkClearBtn" class="btn btn-default btn-xs">Batal</button>
+                                    </div>
+                                </div>
+
                                 <div class="table-responsive">
                                     <table class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
+                                                <th class="text-center" width="34"><input type="checkbox" id="kvPaySelectAll" aria-label="Pilih semua slip gaji" /></th>
                                                 <th>No. Slip &amp; Periode</th>
                                                 <th>Karyawan &amp; Jabatan</th>
                                                 <th>Kehadiran &amp; Lembur</th>
@@ -131,7 +149,7 @@
                                         </thead>
                                         <tbody id="kvPaySlipTbody">
                                             <?php if (empty($slips)): ?>
-                                                <tr class="kv-empty-row"><td colspan="8" class="text-center text-muted">Belum ada slip gaji untuk periode ini. Klik "Generate Massal" atau "Buat Slip Gaji" untuk memulai.</td></tr>
+                                                <tr class="kv-empty-row"><td colspan="9" class="text-center text-muted">Belum ada slip gaji untuk periode ini. Klik "Generate Massal" atau "Buat Slip Gaji" untuk memulai.</td></tr>
                                             <?php else: foreach ($slips as $sl):
                                                 $st = $statuses[$sl['status']] ?? ['label' => $sl['status'], 'class' => 'label-default'];
                                                 $waText = "Halo " . $sl['full_name'] . ",\n\nBerikut ringkasan Slip Gaji Anda periode *" . $sl['period_ym'] . "* (" . $sl['slip_number'] . "):\n"
@@ -143,6 +161,9 @@
                                                     . "• Status: " . $st['label'] . (!empty($sl['paid_at']) ? (' (' . date('d/m/Y', strtotime($sl['paid_at'])) . ')') : '') . "\n\nTerima kasih atas kerja kerasnya - " . ($settings['wa_sender_name'] ?? 'Karya Veteran');
                                             ?>
                                             <tr class="kv-pay-slip-row" data-id="<?php echo (int) $sl['id']; ?>">
+                                                <td class="text-center" style="vertical-align:middle;">
+                                                    <input type="checkbox" class="kv-pay-slip-cb" value="<?php echo (int) $sl['id']; ?>" aria-label="Pilih slip <?php echo html_escape($sl['slip_number']); ?>" />
+                                                </td>
                                                 <td>
                                                     <strong><?php echo html_escape($sl['slip_number']); ?></strong>
                                                     <span class="label <?php echo (($sl['pay_cycle'] ?? 'monthly') === 'weekly') ? 'label-warning' : 'label-info'; ?>" style="margin-left:4px;">
@@ -230,10 +251,28 @@
                                     <span id="kvPayEmpMeta" class="kv-search-meta"><?php echo count($employees); ?> karyawan</span>
                                 </div>
 
+                                <!-- Bulk Action Toolbar: Master Karyawan -->
+                                <div id="kvEmpBulkBar" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--ay-blue-soft,#eff6ff);border:1.5px solid var(--ay-blue-border,#bfdbfe);align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                    <div style="font-size:13px;font-weight:700;color:var(--ay-blue-text,#1e3a8a);">
+                                        <i class="fa-solid fa-square-check" aria-hidden="true"></i> <span id="kvEmpBulkCount">0</span> karyawan dipilih
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <?php if (has_permission('kv_payroll', '', 'edit')): ?>
+                                        <button type="button" id="kvEmpBulkEditBtn" class="btn btn-warning btn-xs"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvEmpBulkPrintBtn" class="btn btn-primary btn-xs"><i class="fa-solid fa-print" aria-hidden="true"></i> Cetak Massal</button>
+                                        <?php if (has_permission('kv_payroll', '', 'delete')): ?>
+                                        <button type="button" id="kvEmpBulkDeleteBtn" class="btn btn-danger btn-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvEmpBulkClearBtn" class="btn btn-default btn-xs">Batal</button>
+                                    </div>
+                                </div>
+
                                 <div class="table-responsive">
                                     <table class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
+                                                <th class="text-center" width="34"><input type="checkbox" id="kvEmpSelectAll" aria-label="Pilih semua karyawan" /></th>
                                                 <th>Kode &amp; Nama</th>
                                                 <th>Jabatan &amp; Divisi</th>
                                                 <th class="text-right">Gaji Pokok</th>
@@ -247,11 +286,14 @@
                                         </thead>
                                         <tbody id="kvPayEmpTbody">
                                             <?php if (empty($employees)): ?>
-                                                <tr><td colspan="9" class="text-center text-muted">Belum ada data master karyawan. Klik "Tambah Karyawan" untuk mendaftarkan.</td></tr>
+                                                <tr><td colspan="10" class="text-center text-muted">Belum ada data master karyawan. Klik "Tambah Karyawan" untuk mendaftarkan.</td></tr>
                                             <?php else: foreach ($employees as $em):
                                                 $tunjTotal = (float)$em['allowance_position'] + (float)$em['allowance_transport'] + (float)$em['allowance_meal'];
                                             ?>
                                             <tr class="kv-pay-emp-row" data-id="<?php echo (int) $em['id']; ?>">
+                                                <td class="text-center" style="vertical-align:middle;">
+                                                    <input type="checkbox" class="kv-pay-emp-cb" value="<?php echo (int) $em['id']; ?>" aria-label="Pilih karyawan <?php echo html_escape($em['full_name']); ?>" />
+                                                </td>
                                                 <td>
                                                     <strong><?php echo html_escape($em['full_name']); ?></strong><br/>
                                                     <code><?php echo html_escape($em['employee_code']); ?></code>
@@ -315,10 +357,28 @@
                                     <span id="kvPayAdvMeta" class="kv-search-meta"><?php echo count($advances); ?> data kasbon</span>
                                 </div>
 
+                                <!-- Bulk Action Toolbar: Kasbon & Pinjaman -->
+                                <div id="kvAdvBulkBar" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--ay-blue-soft,#eff6ff);border:1.5px solid var(--ay-blue-border,#bfdbfe);align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                    <div style="font-size:13px;font-weight:700;color:var(--ay-blue-text,#1e3a8a);">
+                                        <i class="fa-solid fa-square-check" aria-hidden="true"></i> <span id="kvAdvBulkCount">0</span> data kasbon dipilih
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <?php if (has_permission('kv_payroll', '', 'edit')): ?>
+                                        <button type="button" id="kvAdvBulkEditBtn" class="btn btn-warning btn-xs"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvAdvBulkPrintBtn" class="btn btn-primary btn-xs"><i class="fa-solid fa-print" aria-hidden="true"></i> Cetak Massal</button>
+                                        <?php if (has_permission('kv_payroll', '', 'delete')): ?>
+                                        <button type="button" id="kvAdvBulkDeleteBtn" class="btn btn-danger btn-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus Massal</button>
+                                        <?php endif; ?>
+                                        <button type="button" id="kvAdvBulkClearBtn" class="btn btn-default btn-xs">Batal</button>
+                                    </div>
+                                </div>
+
                                 <div class="table-responsive">
                                     <table class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
+                                                <th class="text-center" width="34"><input type="checkbox" id="kvAdvSelectAll" aria-label="Pilih semua kasbon" /></th>
                                                 <th>Tanggal</th>
                                                 <th>Karyawan</th>
                                                 <th>Keperluan / Catatan</th>
@@ -331,9 +391,12 @@
                                         </thead>
                                         <tbody id="kvPayAdvTbody">
                                             <?php if (empty($advances)): ?>
-                                                <tr><td colspan="8" class="text-center text-muted">Belum ada catatan kasbon atau pinjaman karyawan.</td></tr>
+                                                <tr><td colspan="9" class="text-center text-muted">Belum ada catatan kasbon atau pinjaman karyawan.</td></tr>
                                             <?php else: foreach ($advances as $ad): ?>
                                             <tr class="kv-pay-adv-row" data-id="<?php echo (int) $ad['id']; ?>">
+                                                <td class="text-center" style="vertical-align:middle;">
+                                                    <input type="checkbox" class="kv-pay-adv-cb" value="<?php echo (int) $ad['id']; ?>" aria-label="Pilih kasbon <?php echo html_escape($ad['full_name']); ?>" />
+                                                </td>
                                                 <td><?php echo date('d/m/Y', strtotime($ad['advance_date'])); ?></td>
                                                 <td>
                                                     <strong><?php echo html_escape($ad['full_name']); ?></strong><br/>
@@ -1141,7 +1204,333 @@ $(function() {
     wirePayrollAjaxSearch('#kvPaySlipSearch', '#kvPaySlipSearchClear', '#kvPaySlipMeta', '.kv-pay-slip-row', 'slips', '#kvPaySlipStatusFilter', 'slip gaji');
     wirePayrollAjaxSearch('#kvPayEmpSearch', '#kvPayEmpSearchClear', '#kvPayEmpMeta', '.kv-pay-emp-row', 'employees', null, 'karyawan');
     wirePayrollAjaxSearch('#kvPayAdvSearch', '#kvPayAdvSearchClear', '#kvPayAdvMeta', '.kv-pay-adv-row', 'advances', '#kvPayAdvStatusFilter', 'data kasbon');
+
+    // Bulk Edit, Bulk Print & Bulk Delete Payroll Slips
+    function kvGetSelectedSlipIds() {
+        var ids = [];
+        $('.kv-pay-slip-row:visible .kv-pay-slip-cb:checked').each(function() {
+            ids.push($(this).val());
+        });
+        return ids;
+    }
+    function kvUpdateBulkBar() {
+        var ids = kvGetSelectedSlipIds();
+        $('#kvPayBulkCount').text(ids.length);
+        $('#kvPayBulkBar').css('display', ids.length > 0 ? 'flex' : 'none');
+        var totalVis = $('.kv-pay-slip-row:visible .kv-pay-slip-cb').length;
+        $('#kvPaySelectAll').prop('checked', totalVis > 0 && ids.length === totalVis);
+    }
+    $('#kvPaySelectAll').on('change', function() {
+        var chk = $(this).is(':checked');
+        $('.kv-pay-slip-row:visible .kv-pay-slip-cb').prop('checked', chk);
+        kvUpdateBulkBar();
+    });
+    $(document).on('change', '.kv-pay-slip-cb', kvUpdateBulkBar);
+    $('#kvPayBulkClearBtn').on('click', function() {
+        $('.kv-pay-slip-cb, #kvPaySelectAll').prop('checked', false);
+        kvUpdateBulkBar();
+    });
+    $('#kvPayBulkPrintBtn').on('click', function() {
+        var ids = kvGetSelectedSlipIds();
+        if (!ids.length) return;
+        window.open(admin_url + 'kv_suite/print_payroll_slips_bulk?ids=' + encodeURIComponent(ids.join(',')), '_blank');
+    });
+    $('#kvPayBulkEditBtn').on('click', function() {
+        var ids = kvGetSelectedSlipIds();
+        if (!ids.length) return;
+        $('#kv_bulk_edit_ids').val(ids.join(','));
+        $('#kv_bulk_edit_cnt').text(ids.length);
+        $('#kv_bulk_status').val('').trigger('change');
+        $('#kvPayBulkEditModal input[data-kv-money="1"], #kvPayBulkEditModal input[name="notes"]').val('');
+        $('#kvPayBulkEditModal').modal('show');
+    });
+    $('#kv_bulk_status').on('change', function() {
+        $('#kv_bulk_paid_opts').toggle($(this).val() === 'paid');
+    });
+    $('#kvPayBulkDeleteBtn').on('click', function() {
+        var ids = kvGetSelectedSlipIds();
+        if (!ids.length) return;
+        if (!confirm('Hapus ' + ids.length + ' slip gaji yang dipilih secara permanen?')) return;
+        $('#kv_bulk_del_ids').val(ids.join(','));
+        $('#kvPayBulkDeleteForm').submit();
+    });
+
+    // Bulk Actions: Master Karyawan
+    function kvGetSelectedEmpIds() {
+        var ids = [];
+        $('.kv-pay-emp-row:visible .kv-pay-emp-cb:checked').each(function() { ids.push($(this).val()); });
+        return ids;
+    }
+    function kvUpdateEmpBulkBar() {
+        var ids = kvGetSelectedEmpIds();
+        $('#kvEmpBulkCount').text(ids.length);
+        $('#kvEmpBulkBar').css('display', ids.length > 0 ? 'flex' : 'none');
+        var totalVis = $('.kv-pay-emp-row:visible .kv-pay-emp-cb').length;
+        $('#kvEmpSelectAll').prop('checked', totalVis > 0 && ids.length === totalVis);
+    }
+    $('#kvEmpSelectAll').on('change', function() {
+        $('.kv-pay-emp-row:visible .kv-pay-emp-cb').prop('checked', $(this).is(':checked'));
+        kvUpdateEmpBulkBar();
+    });
+    $(document).on('change', '.kv-pay-emp-cb', kvUpdateEmpBulkBar);
+    $('#kvEmpBulkClearBtn').on('click', function() {
+        $('.kv-pay-emp-cb, #kvEmpSelectAll').prop('checked', false);
+        kvUpdateEmpBulkBar();
+    });
+    $('#kvEmpBulkPrintBtn').on('click', function() {
+        var ids = kvGetSelectedEmpIds();
+        if (!ids.length) return;
+        window.open(admin_url + 'kv_suite/print_payroll_employees_bulk?ids=' + encodeURIComponent(ids.join(',')), '_blank');
+    });
+    $('#kvEmpBulkEditBtn').on('click', function() {
+        var ids = kvGetSelectedEmpIds();
+        if (!ids.length) return;
+        $('#kv_emp_bulk_ids').val(ids.join(','));
+        $('#kv_emp_bulk_cnt').text(ids.length);
+        $('#kvEmpBulkEditModal').find('select, input[type="text"]').val('');
+        $('#kvEmpBulkEditModal').modal('show');
+    });
+    $('#kvEmpBulkDeleteBtn').on('click', function() {
+        var ids = kvGetSelectedEmpIds();
+        if (!ids.length) return;
+        if (!confirm('Hapus / nonaktifkan ' + ids.length + ' data karyawan yang dipilih?')) return;
+        $('#kv_emp_del_ids').val(ids.join(','));
+        $('#kvEmpBulkDeleteForm').submit();
+    });
+
+    // Bulk Actions: Kasbon & Pinjaman
+    function kvGetSelectedAdvIds() {
+        var ids = [];
+        $('.kv-pay-adv-row:visible .kv-pay-adv-cb:checked').each(function() { ids.push($(this).val()); });
+        return ids;
+    }
+    function kvUpdateAdvBulkBar() {
+        var ids = kvGetSelectedAdvIds();
+        $('#kvAdvBulkCount').text(ids.length);
+        $('#kvAdvBulkBar').css('display', ids.length > 0 ? 'flex' : 'none');
+        var totalVis = $('.kv-pay-adv-row:visible .kv-pay-adv-cb').length;
+        $('#kvAdvSelectAll').prop('checked', totalVis > 0 && ids.length === totalVis);
+    }
+    $('#kvAdvSelectAll').on('change', function() {
+        $('.kv-pay-adv-row:visible .kv-pay-adv-cb').prop('checked', $(this).is(':checked'));
+        kvUpdateAdvBulkBar();
+    });
+    $(document).on('change', '.kv-pay-adv-cb', kvUpdateAdvBulkBar);
+    $('#kvAdvBulkClearBtn').on('click', function() {
+        $('.kv-pay-adv-cb, #kvAdvSelectAll').prop('checked', false);
+        kvUpdateAdvBulkBar();
+    });
+    $('#kvAdvBulkPrintBtn').on('click', function() {
+        var ids = kvGetSelectedAdvIds();
+        if (!ids.length) return;
+        window.open(admin_url + 'kv_suite/print_payroll_advances_bulk?ids=' + encodeURIComponent(ids.join(',')), '_blank');
+    });
+    $('#kvAdvBulkEditBtn').on('click', function() {
+        var ids = kvGetSelectedAdvIds();
+        if (!ids.length) return;
+        $('#kv_adv_bulk_ids').val(ids.join(','));
+        $('#kv_adv_bulk_cnt').text(ids.length);
+        $('#kvAdvBulkEditModal').find('select, input[type="text"]').val('');
+        $('#kvAdvBulkEditModal').modal('show');
+    });
+    $('#kvAdvBulkDeleteBtn').on('click', function() {
+        var ids = kvGetSelectedAdvIds();
+        if (!ids.length) return;
+        if (!confirm('Hapus ' + ids.length + ' data kasbon yang dipilih secara permanen?')) return;
+        $('#kv_adv_del_ids').val(ids.join(','));
+        $('#kvAdvBulkDeleteForm').submit();
+    });
 });
 </script>
+
+<!-- Modal Edit Massal Slip Gaji -->
+<div class="modal fade" id="kvPayBulkEditModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <?php echo form_open(admin_url('kv_suite/bulk_edit_payroll_slips')); ?>
+        <input type="hidden" name="bulk_ids" id="kv_bulk_edit_ids" value="" />
+        <input type="hidden" name="redirect_period" value="<?php echo html_escape($period_ym); ?>" />
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa-solid fa-pen-to-square text-warning" aria-hidden="true"></i> Edit Massal (<span id="kv_bulk_edit_cnt">0</span> Slip Gaji)</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mbot12" style="font-size:12.5px;">Biarkan kolom kosong jika tidak ingin mengubah nilai lama pada slip yang dipilih.</p>
+                <div class="form-group">
+                    <label>Ubah Status Slip</label>
+                    <select name="status" id="kv_bulk_status" class="form-control">
+                        <option value="">-- Tidak Diubah --</option>
+                        <option value="draft">Draf</option>
+                        <option value="approved">Disetujui</option>
+                        <option value="paid">Dibayar (Lunas)</option>
+                    </select>
+                </div>
+                <div id="kv_bulk_paid_opts" style="display:none;padding:10px 12px;border-radius:10px;background:var(--ay-surface,#f8fafc);border:1px solid var(--ay-border,#e2e8f0);margin-bottom:12px;">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Tanggal Pembayaran</label>
+                            <input type="date" name="paid_at" class="form-control" value="<?php echo date('Y-m-d'); ?>" />
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Metode Pembayaran</label>
+                            <input type="text" name="payment_method" class="form-control" value="Transfer Bank" />
+                        </div>
+                    </div>
+                    <div class="checkbox checkbox-primary no-mbot">
+                        <input type="checkbox" name="record_expense" id="kv_bulk_rec_exp" value="1" checked />
+                        <label for="kv_bulk_rec_exp">Catat otomatis ke Pengeluaran / HPP</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Bonus Produksi (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="bonus_production" class="form-control" placeholder="Kosongkan = tetap" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label>Tunjangan Makan (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="allowance_meal" class="form-control" placeholder="Kosongkan = tetap" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Tunjangan Transport (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="allowance_transport" class="form-control" placeholder="Kosongkan = tetap" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label>Potongan Lainnya (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="deduction_other" class="form-control" placeholder="Kosongkan = tetap" />
+                    </div>
+                </div>
+                <div class="form-group no-mbot">
+                    <label>Catatan Slip (Opsional)</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Kosongkan = tetap" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-warning"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Terapkan Edit Massal</button>
+            </div>
+        </div>
+        <?php echo form_close(); ?>
+    </div>
+</div>
+
+<!-- Hidden Form Hapus Massal Slip Gaji -->
+<?php echo form_open(admin_url('kv_suite/bulk_delete_payroll_slips'), ['id' => 'kvPayBulkDeleteForm', 'style' => 'display:none;']); ?>
+    <input type="hidden" name="bulk_ids" id="kv_bulk_del_ids" value="" />
+    <input type="hidden" name="redirect_period" value="<?php echo html_escape($period_ym); ?>" />
+<?php echo form_close(); ?>
+
+<!-- Modal Edit Massal Master Karyawan -->
+<div class="modal fade" id="kvEmpBulkEditModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <?php echo form_open(admin_url('kv_suite/bulk_edit_payroll_employees')); ?>
+        <input type="hidden" name="bulk_ids" id="kv_emp_bulk_ids" value="" />
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa-solid fa-pen-to-square text-warning" aria-hidden="true"></i> Edit Massal (<span id="kv_emp_bulk_cnt">0</span> Karyawan)</h4>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mbot12" style="font-size:12.5px;">Biarkan kolom kosong jika tidak ingin mengubah nilai lama pada karyawan yang dipilih.</p>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label>Status Karyawan</label>
+                        <select name="is_active" class="form-control">
+                            <option value="">-- Tetap --</option>
+                            <option value="1">Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>Sistem Gaji</label>
+                        <select name="salary_type" class="form-control">
+                            <option value="">-- Tetap --</option>
+                            <?php foreach ($salary_types as $stKey => $stLbl): ?>
+                                <option value="<?php echo html_escape($stKey); ?>"><?php echo html_escape($stLbl); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label>Divisi</label>
+                        <input type="text" name="department" class="form-control" placeholder="Kosong = tetap" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label>Gaji Pokok (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="base_salary" class="form-control" placeholder="Kosong = tetap" />
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label>Tarif Lembur / Jam (Rp)</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="overtime_rate" class="form-control" placeholder="Kosong = tetap" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group no-mbot">
+                        <label>Tunj. Jabatan</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="allowance_position" class="form-control" placeholder="Tetap" />
+                    </div>
+                    <div class="col-md-4 form-group no-mbot">
+                        <label>Tunj. Transport</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="allowance_transport" class="form-control" placeholder="Tetap" />
+                    </div>
+                    <div class="col-md-4 form-group no-mbot">
+                        <label>Tunj. Makan</label>
+                        <input type="text" inputmode="numeric" data-kv-money="1" name="allowance_meal" class="form-control" placeholder="Tetap" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-warning"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Terapkan Edit Massal</button>
+            </div>
+        </div>
+        <?php echo form_close(); ?>
+    </div>
+</div>
+<?php echo form_open(admin_url('kv_suite/bulk_delete_payroll_employees'), ['id' => 'kvEmpBulkDeleteForm', 'style' => 'display:none;']); ?>
+    <input type="hidden" name="bulk_ids" id="kv_emp_del_ids" value="" />
+<?php echo form_close(); ?>
+
+<!-- Modal Edit Massal Kasbon & Pinjaman -->
+<div class="modal fade" id="kvAdvBulkEditModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <?php echo form_open(admin_url('kv_suite/bulk_edit_payroll_advances')); ?>
+        <input type="hidden" name="bulk_ids" id="kv_adv_bulk_ids" value="" />
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa-solid fa-pen-to-square text-warning" aria-hidden="true"></i> Edit Massal (<span id="kv_adv_bulk_cnt">0</span> Kasbon)</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Ubah Status Kasbon</label>
+                    <select name="status" class="form-control">
+                        <option value="">-- Tidak Diubah --</option>
+                        <option value="settled">Tandai Lunas Semua</option>
+                        <option value="active">Aktif / Belum Lunas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tambah Bayar Cicilan (Rp)</label>
+                    <input type="text" inputmode="numeric" data-kv-money="1" name="pay_installment" class="form-control" placeholder="Kosong = tidak mencicil" />
+                </div>
+                <div class="form-group no-mbot">
+                    <label>Catatan (Opsional)</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Kosong = tetap" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-warning"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Terapkan</button>
+            </div>
+        </div>
+        <?php echo form_close(); ?>
+    </div>
+</div>
+<?php echo form_open(admin_url('kv_suite/bulk_delete_payroll_advances'), ['id' => 'kvAdvBulkDeleteForm', 'style' => 'display:none;']); ?>
+    <input type="hidden" name="bulk_ids" id="kv_adv_del_ids" value="" />
+<?php echo form_close(); ?>
 </body>
 </html>
